@@ -1,5 +1,5 @@
 import type { OAuthProviderInterface } from "@mariozechner/pi-ai";
-import { getOAuthProviders } from "@mariozechner/pi-ai/oauth"; 
+import { getOAuthProviders } from "@mariozechner/pi-ai/oauth";
 import { Container, getKeybindings, Spacer, TruncatedText } from "@mariozechner/pi-tui";
 import type { AuthStorage } from "../../../core/auth-storage.js";
 import { theme } from "../theme/theme.js";
@@ -9,22 +9,20 @@ import { DynamicBorder } from "./dynamic-border.js";
  * Component that renders an OAuth provider selector
  */
 export class OAuthSelectorComponent extends Container {
-
 	private listContainer: Container;
 	private allProviders: OAuthProviderInterface[] = [];
 	private selectedIndex: number = 0;
-
 	private mode: "login" | "logout";
 	private authStorage: AuthStorage;
-	private onSelectCallback: (providerId: string) => void;  
+	private onSelectCallback: (providerId: string) => void;
 	private onCancelCallback: () => void;
 
 	constructor(
-		mode: "login" | "logout", 
+		mode: "login" | "logout",
 		authStorage: AuthStorage,
 		onSelect: (providerId: string) => void,
 		onCancel: () => void,
-	) { 
+	) {
 		super();
 
 		this.mode = mode;
@@ -40,7 +38,7 @@ export class OAuthSelectorComponent extends Container {
 		this.addChild(new Spacer(1));
 
 		// Add title
-		const title = mode === "login" ? "Select provider to login:" : "Select provider to logout:";   
+		const title = mode === "login" ? "Select provider to login:" : "Select provider to logout:";
 		this.addChild(new TruncatedText(theme.bold(title)));
 		this.addChild(new Spacer(1));
 
@@ -65,7 +63,7 @@ export class OAuthSelectorComponent extends Container {
 		this.listContainer.clear();
 
 		for (let i = 0; i < this.allProviders.length; i++) {
-			const provider = this.allProviders[i];   
+			const provider = this.allProviders[i];
 			if (!provider) continue;
 
 			const isSelected = i === this.selectedIndex;
@@ -73,19 +71,16 @@ export class OAuthSelectorComponent extends Container {
 			// Check if user is logged in for this provider
 			const credentials = this.authStorage.get(provider.id);
 			const isLoggedIn = credentials?.type === "oauth";
-
 			const statusIndicator = isLoggedIn ? theme.fg("success", " ✓ logged in") : "";
 
 			let line = "";
 			if (isSelected) {
 				const prefix = theme.fg("accent", "→ ");
-
 				const text = theme.fg("accent", provider.name);
 				line = prefix + text + statusIndicator;
 			} else {
 				const text = `  ${provider.name}`;
 				line = text + statusIndicator;
-
 			}
 
 			this.listContainer.addChild(new TruncatedText(line, 0, 0));
@@ -96,12 +91,11 @@ export class OAuthSelectorComponent extends Container {
 			const message =
 				this.mode === "login" ? "No OAuth providers available" : "No OAuth providers logged in. Use /login first.";
 			this.listContainer.addChild(new TruncatedText(theme.fg("muted", `  ${message}`), 0, 0));
-		}   
+		}
 	}
 
 	handleInput(keyData: string): void {
 		const kb = getKeybindings();
-
 		// Up arrow
 		if (kb.matches(keyData, "tui.select.up")) {
 			this.selectedIndex = Math.max(0, this.selectedIndex - 1);
@@ -110,15 +104,13 @@ export class OAuthSelectorComponent extends Container {
 		// Down arrow
 		else if (kb.matches(keyData, "tui.select.down")) {
 			this.selectedIndex = Math.min(this.allProviders.length - 1, this.selectedIndex + 1);
-			this.updateList();   
+			this.updateList();
 		}
 		// Enter
-
 		else if (kb.matches(keyData, "tui.select.confirm")) {
 			const selectedProvider = this.allProviders[this.selectedIndex];
 			if (selectedProvider) {
 				this.onSelectCallback(selectedProvider.id);
-
 			}
 		}
 		// Escape or Ctrl+C
@@ -126,4 +118,4 @@ export class OAuthSelectorComponent extends Container {
 			this.onCancelCallback();
 		}
 	}
-}  
+}

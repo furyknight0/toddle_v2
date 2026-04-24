@@ -8,8 +8,7 @@ OSS weekend runs Friday, March 27, 2026 through Monday, April 6, 2026. New issue
 
 ---
 
-<p align="center">  
-
+<p align="center">
   <a href="https://shittycodingagent.ai">
     <img src="https://shittycodingagent.ai/logo.svg" alt="pi logo" width="128">
   </a>
@@ -31,7 +30,7 @@ Pi ships with powerful defaults but skips features like sub agents and plan mode
 
 Pi runs in four modes: interactive, print or JSON, RPC for process integration, and an SDK for embedding in your own apps. See [openclaw/openclaw](https://github.com/openclaw/openclaw) for a real-world SDK integration.
 
-## Table of Contents  
+## Table of Contents
 
 - [Quick Start](#quick-start)
 - [Providers & Models](#providers--models)
@@ -42,17 +41,17 @@ Pi runs in four modes: interactive, print or JSON, RPC for process integration, 
   - [Message Queue](#message-queue)
 - [Sessions](#sessions)
   - [Branching](#branching)
-  - [Compaction](#compaction) 
+  - [Compaction](#compaction)
 - [Settings](#settings)
 - [Context Files](#context-files)
-- [Customization](#customization) 
-  - [Prompt Templates](#prompt-templates) 
-  - [Skills](#skills)  
+- [Customization](#customization)
+  - [Prompt Templates](#prompt-templates)
+  - [Skills](#skills)
   - [Extensions](#extensions)
   - [Themes](#themes)
   - [Pi Packages](#pi-packages)
 - [Programmatic Usage](#programmatic-usage)
-- [Philosophy](#philosophy) 
+- [Philosophy](#philosophy)
 - [CLI Reference](#cli-reference)
 
 ---
@@ -74,7 +73,7 @@ Or use your existing subscription:
 
 ```bash
 pi
-/login  # Then select provider  
+/login  # Then select provider
 ```
 
 Then just talk to pi. By default, pi gives the model four tools: `read`, `write`, `edit`, and `bash`. The model uses these to fulfill your requests. Add capabilities via [skills](#skills), [prompt templates](#prompt-templates), [extensions](#extensions), or [pi packages](#pi-packages).
@@ -87,29 +86,26 @@ Then just talk to pi. By default, pi gives the model four tools: `read`, `write`
 
 For each built-in provider, pi maintains a list of tool-capable models, updated with every release. Authenticate via subscription (`/login`) or API key, then select any model from that provider via `/model` (or Ctrl+L).
 
-**Subscriptions:** 
+**Subscriptions:**
 - Anthropic Claude Pro/Max
 - OpenAI ChatGPT Plus/Pro (Codex)
-
 - GitHub Copilot
 - Google Gemini CLI
 - Google Antigravity
 
 **API keys:**
-
 - Anthropic
-
 - OpenAI
 - Azure OpenAI
 - Google Gemini
 - Google Vertex
 - Amazon Bedrock
-- Mistral   
+- Mistral
 - Groq
 - Cerebras
 - xAI
-- OpenRouter  
-- Vercel AI Gateway   
+- OpenRouter
+- Vercel AI Gateway
 - ZAI
 - OpenCode Zen
 - OpenCode Go
@@ -119,11 +115,11 @@ For each built-in provider, pi maintains a list of tool-capable models, updated 
 
 See [docs/providers.md](docs/providers.md) for detailed setup instructions.
 
-**Custom providers & models:** Add providers via `~/.pi/agent/models.json` if they speak a supported API (OpenAI, Anthropic, Google). For custom APIs or OAuth, use extensions. See [docs/models.md](docs/models.md) and [docs/custom-provider.md](docs/custom-provider.md).  
+**Custom providers & models:** Add providers via `~/.pi/agent/models.json` if they speak a supported API (OpenAI, Anthropic, Google). For custom APIs or OAuth, use extensions. See [docs/models.md](docs/models.md) and [docs/custom-provider.md](docs/custom-provider.md).
 
 ---
 
-## Interactive Mode   
+## Interactive Mode
 
 <p align="center"><img src="docs/images/interactive-mode.png" alt="Interactive Mode" width="600"></p>
 
@@ -139,14 +135,14 @@ The editor can be temporarily replaced by other UI, like built-in `/settings` or
 ### Editor
 
 | Feature | How |
-|---------|-----|   
+|---------|-----|
 | File reference | Type `@` to fuzzy-search project files |
 | Path completion | Tab to complete paths |
 | Multi-line | Shift+Enter (or Ctrl+Enter on Windows Terminal) |
 | Images | Ctrl+V to paste (Alt+V on Windows), or drag onto terminal |
 | Bash commands | `!command` runs and sends output to LLM, `!!command` runs without sending |
 
-Standard editing keybindings for delete word, undo, etc. See [docs/keybindings.md](docs/keybindings.md). 
+Standard editing keybindings for delete word, undo, etc. See [docs/keybindings.md](docs/keybindings.md).
 
 ### Commands
 
@@ -154,8 +150,8 @@ Type `/` in the editor to trigger commands. [Extensions](#extensions) can regist
 
 | Command | Description |
 |---------|-------------|
-| `/login`, `/logout` | OAuth authentication | 
-| `/model` | Switch models |  
+| `/login`, `/logout` | OAuth authentication |
+| `/model` | Switch models |
 | `/scoped-models` | Enable/disable models for Ctrl+P cycling |
 | `/settings` | Thinking level, theme, message delivery, transport |
 | `/resume` | Pick from previous sessions |
@@ -171,7 +167,7 @@ Type `/` in the editor to trigger commands. [Extensions](#extensions) can regist
 | `/reload` | Reload keybindings, extensions, skills, prompts, and context files (themes hot-reload automatically) |
 | `/hotkeys` | Show all keyboard shortcuts |
 | `/changelog` | Display version history |
-| `/quit`, `/exit` | Quit pi |  
+| `/quit`, `/exit` | Quit pi |
 
 ### Keyboard Shortcuts
 
@@ -186,8 +182,7 @@ See `/hotkeys` for the full list. Customize via `~/.pi/agent/keybindings.json`. 
 | Escape | Cancel/abort |
 | Escape twice | Open `/tree` |
 | Ctrl+L | Open model selector |
-| Ctrl+P / Shift+Ctrl+P | Cycle scoped models forward/backward | 
-
+| Ctrl+P / Shift+Ctrl+P | Cycle scoped models forward/backward |
 | Shift+Tab | Cycle thinking level |
 | Ctrl+O | Collapse/expand tool output |
 | Ctrl+T | Collapse/expand thinking blocks |
@@ -196,8 +191,8 @@ See `/hotkeys` for the full list. Customize via `~/.pi/agent/keybindings.json`. 
 
 Submit messages while the agent is working:
 
-- **Enter** queues a *steering* message, delivered after the current assistant turn finishes executing its tool calls   
-- **Alt+Enter** queues a *follow-up* message, delivered only after the agent finishes all work   
+- **Enter** queues a *steering* message, delivered after the current assistant turn finishes executing its tool calls
+- **Alt+Enter** queues a *follow-up* message, delivered only after the agent finishes all work
 - **Escape** aborts and restores queued messages to editor
 - **Alt+Up** retrieves queued messages back to editor
 
@@ -217,7 +212,7 @@ Sessions auto-save to `~/.pi/agent/sessions/` organized by working directory.
 
 ```bash
 pi -c                  # Continue most recent session
-pi -r                  # Browse and select from past sessions   
+pi -r                  # Browse and select from past sessions
 pi --no-session        # Ephemeral mode (don't save)
 pi --session <path>    # Use specific session file or ID
 pi --fork <path>       # Fork specific session file or ID into a new session
@@ -239,7 +234,7 @@ pi --fork <path>       # Fork specific session file or ID into a new session
 
 ### Compaction
 
-Long sessions can exhaust context windows. Compaction summarizes older messages while keeping recent ones.   
+Long sessions can exhaust context windows. Compaction summarizes older messages while keeping recent ones.
 
 **Manual:** `/compact` or `/compact <custom instructions>`
 
@@ -271,7 +266,7 @@ Pi loads `AGENTS.md` (or `CLAUDE.md`) at startup from:
 
 Use for project instructions, conventions, common commands. All matching files are concatenated.
 
-### System Prompt  
+### System Prompt
 
 Replace the default system prompt with `.pi/SYSTEM.md` (project) or `~/.pi/agent/SYSTEM.md` (global). Append without replacing via `APPEND_SYSTEM.md`.
 
@@ -298,13 +293,11 @@ On-demand capability packages following the [Agent Skills standard](https://agen
 ```markdown
 <!-- ~/.pi/agent/skills/my-skill/SKILL.md -->
 # My Skill
-Use this skill when the user asks about X.   
+Use this skill when the user asks about X.
 
 ## Steps
 1. Do this
-
 2. Then that
-
 ```
 
 Place in `~/.pi/agent/skills/`, `~/.agents/skills/`, `.pi/skills/`, or `.agents/skills/` (from `cwd` up through parent directories) or a [pi package](#pi-packages) to share with others. See [docs/skills.md](docs/skills.md).
@@ -313,29 +306,27 @@ Place in `~/.pi/agent/skills/`, `~/.agents/skills/`, `.pi/skills/`, or `.agents/
 
 <p align="center"><img src="docs/images/doom-extension.png" alt="Doom Extension" width="600"></p>
 
-TypeScript modules that extend pi with custom tools, commands, keyboard shortcuts, event handlers, and UI components. 
+TypeScript modules that extend pi with custom tools, commands, keyboard shortcuts, event handlers, and UI components.
 
 ```typescript
 export default function (pi: ExtensionAPI) {
-  pi.registerTool({ name: "deploy", ... });   
-  pi.registerCommand("stats", { ... });  
-  pi.on("tool_call", async (event, ctx) => { ... }); 
+  pi.registerTool({ name: "deploy", ... });
+  pi.registerCommand("stats", { ... });
+  pi.on("tool_call", async (event, ctx) => { ... });
 }
 ```
 
 **What's possible:**
 - Custom tools (or replace built-in tools entirely)
-
 - Sub-agents and plan mode
 - Custom compaction and summarization
 - Permission gates and path protection
 - Custom editors and UI components
-- Status lines, headers, footers   
+- Status lines, headers, footers
 - Git checkpointing and auto-commit
 - SSH and sandbox execution
 - MCP server integration
 - Make pi look like Claude Code
-
 - Games while waiting (yes, Doom runs)
 - ...anything you can dream up
 
@@ -351,7 +342,7 @@ Place in `~/.pi/agent/themes/`, `.pi/themes/`, or a [pi package](#pi-packages) t
 
 Bundle and share extensions, skills, prompts, and themes via npm or git. Find packages on [npmjs.com](https://www.npmjs.com/search?q=keywords%3Api-package) or [Discord](https://discord.com/channels/1456806362351669492/1457744485428629628).
 
-> **Security:** Pi packages run with full system access. Extensions execute arbitrary code, and skills can instruct the model to perform any action including running executables. Review source code before installing third-party packages. 
+> **Security:** Pi packages run with full system access. Extensions execute arbitrary code, and skills can instruct the model to perform any action including running executables. Review source code before installing third-party packages.
 
 ```bash
 pi install npm:@foo/pi-tools
@@ -363,9 +354,9 @@ pi install git:git@github.com:user/repo@v1  # tag or commit
 pi install https://github.com/user/repo
 pi install https://github.com/user/repo@v1      # tag or commit
 pi install ssh://git@github.com/user/repo
-pi install ssh://git@github.com/user/repo@v1    # tag or commit   
+pi install ssh://git@github.com/user/repo@v1    # tag or commit
 pi remove npm:@foo/pi-tools
-pi uninstall npm:@foo/pi-tools          # alias for remove   
+pi uninstall npm:@foo/pi-tools          # alias for remove
 pi list
 pi update                               # skips pinned packages
 pi config                               # enable/disable extensions, skills, prompts, themes
@@ -376,14 +367,13 @@ Packages install to `~/.pi/agent/git/` (git) or global npm. Use `-l` for project
 Create a package by adding a `pi` key to `package.json`:
 
 ```json
-{  
+{
   "name": "my-pi-package",
   "keywords": ["pi-package"],
   "pi": {
     "extensions": ["./extensions"],
     "skills": ["./skills"],
     "prompts": ["./prompts"],
-
     "themes": ["./themes"]
   }
 }
@@ -393,15 +383,14 @@ Without a `pi` manifest, pi auto-discovers from conventional directories (`exten
 
 See [docs/packages.md](docs/packages.md).
 
---- 
+---
 
 ## Programmatic Usage
 
 ### SDK
 
 ```typescript
-
-import { AuthStorage, createAgentSession, ModelRegistry, SessionManager } from "@mariozechner/pi-coding-agent";  
+import { AuthStorage, createAgentSession, ModelRegistry, SessionManager } from "@mariozechner/pi-coding-agent";
 
 const authStorage = AuthStorage.create();
 const modelRegistry = ModelRegistry.create(authStorage);
@@ -409,7 +398,7 @@ const { session } = await createAgentSession({
   sessionManager: SessionManager.inMemory(),
   authStorage,
   modelRegistry,
-});  
+});
 
 await session.prompt("What files are in the current directory?");
 ```
@@ -434,7 +423,7 @@ See [docs/rpc.md](docs/rpc.md) for the protocol.
 
 ## Philosophy
 
-Pi is aggressively extensible so it doesn't have to dictate your workflow. Features that other tools bake in can be built with [extensions](#extensions), [skills](#skills), or installed from third-party [pi packages](#pi-packages). This keeps the core minimal while letting you shape pi to fit how you work.   
+Pi is aggressively extensible so it doesn't have to dictate your workflow. Features that other tools bake in can be built with [extensions](#extensions), [skills](#skills), or installed from third-party [pi packages](#pi-packages). This keeps the core minimal while letting you shape pi to fit how you work.
 
 **No MCP.** Build CLI tools with READMEs (see [Skills](#skills)), or build an extension that adds MCP support. [Why?](https://mariozechner.at/posts/2025-11-02-what-if-you-dont-need-mcp/)
 
@@ -448,7 +437,7 @@ Pi is aggressively extensible so it doesn't have to dictate your workflow. Featu
 
 **No background bash.** Use tmux. Full observability, direct interaction.
 
-Read the [blog post](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) for the full rationale.   
+Read the [blog post](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) for the full rationale.
 
 ---
 
@@ -458,17 +447,16 @@ Read the [blog post](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) 
 pi [options] [@files...] [messages...]
 ```
 
-### Package Commands 
+### Package Commands
 
 ```bash
 pi install <source> [-l]     # Install package, -l for project-local
 pi remove <source> [-l]      # Remove package
 pi uninstall <source> [-l]   # Alias for remove
 pi update [source]           # Update packages (skips pinned)
-pi list                      # List installed packages 
-
+pi list                      # List installed packages
 pi config                    # Enable/disable package resources
-```  
+```
 
 ### Modes
 
@@ -490,10 +478,9 @@ cat README.md | pi -p "Summarize this text"
 
 | Option | Description |
 |--------|-------------|
-
 | `--provider <name>` | Provider (anthropic, openai, google, etc.) |
-| `--model <pattern>` | Model pattern or ID (supports `provider/id` and optional `:<thinking>`) | 
-| `--api-key <key>` | API key (overrides env vars) |   
+| `--model <pattern>` | Model pattern or ID (supports `provider/id` and optional `:<thinking>`) |
+| `--api-key <key>` | API key (overrides env vars) |
 | `--thinking <level>` | `off`, `minimal`, `low`, `medium`, `high`, `xhigh` |
 | `--models <patterns>` | Comma-separated patterns for Ctrl+P cycling |
 | `--list-models [search]` | List available models |
@@ -502,9 +489,8 @@ cat README.md | pi -p "Summarize this text"
 
 | Option | Description |
 |--------|-------------|
-
-| `-c`, `--continue` | Continue most recent session | 
-| `-r`, `--resume` | Browse and select session |  
+| `-c`, `--continue` | Continue most recent session |
+| `-r`, `--resume` | Browse and select session |
 | `--session <path>` | Use specific session file or partial UUID |
 | `--fork <path>` | Fork specific session file or partial UUID into a new session |
 | `--session-dir <dir>` | Custom session storage directory |
@@ -514,7 +500,7 @@ cat README.md | pi -p "Summarize this text"
 
 | Option | Description |
 |--------|-------------|
-| `--tools <list>` | Enable specific built-in tools (default: `read,bash,edit,write`) |   
+| `--tools <list>` | Enable specific built-in tools (default: `read,bash,edit,write`) |
 | `--no-tools` | Disable all built-in tools (extension tools still work) |
 
 Available built-in tools: `read`, `bash`, `edit`, `write`, `grep`, `find`, `ls`
@@ -525,10 +511,10 @@ Available built-in tools: `read`, `bash`, `edit`, `write`, `grep`, `find`, `ls`
 |--------|-------------|
 | `-e`, `--extension <source>` | Load extension from path, npm, or git (repeatable) |
 | `--no-extensions` | Disable extension discovery |
-| `--skill <path>` | Load skill (repeatable) |  
+| `--skill <path>` | Load skill (repeatable) |
 | `--no-skills` | Disable skill discovery |
 | `--prompt-template <path>` | Load prompt template (repeatable) |
-| `--no-prompt-templates` | Disable prompt template discovery | 
+| `--no-prompt-templates` | Disable prompt template discovery |
 | `--theme <path>` | Load theme (repeatable) |
 | `--no-themes` | Disable theme discovery |
 
@@ -544,11 +530,11 @@ Combine `--no-*` with explicit flags to load exactly what you need, ignoring set
 | `-h`, `--help` | Show help |
 | `-v`, `--version` | Show version |
 
-### File Arguments  
+### File Arguments
 
 Prefix files with `@` to include in the message:
 
-```bash 
+```bash
 pi @prompt.md "Answer this"
 pi -p @screenshot.png "What's in this image?"
 pi @code.ts @test.ts "Review these files"
@@ -557,7 +543,6 @@ pi @code.ts @test.ts "Review these files"
 ### Examples
 
 ```bash
-
 # Interactive with initial prompt
 pi "List all .ts files in src/"
 
@@ -565,7 +550,7 @@ pi "List all .ts files in src/"
 pi -p "Summarize this codebase"
 
 # Non-interactive with piped stdin
-cat README.md | pi -p "Summarize this text" 
+cat README.md | pi -p "Summarize this text"
 
 # Different model
 pi --provider openai --model gpt-4o "Help me refactor"
@@ -574,17 +559,17 @@ pi --provider openai --model gpt-4o "Help me refactor"
 pi --model openai/gpt-4o "Help me refactor"
 
 # Model with thinking level shorthand
-pi --model sonnet:high "Solve this complex problem"   
+pi --model sonnet:high "Solve this complex problem"
 
-# Limit model cycling  
+# Limit model cycling
 pi --models "claude-*,gpt-4o"
 
 # Read-only mode
 pi --tools read,grep,find,ls -p "Review the code"
 
-# High thinking level  
+# High thinking level
 pi --thinking high "Solve this complex problem"
-```  
+```
 
 ### Environment Variables
 
@@ -593,7 +578,7 @@ pi --thinking high "Solve this complex problem"
 | `PI_CODING_AGENT_DIR` | Override config directory (default: `~/.pi/agent`) |
 | `PI_PACKAGE_DIR` | Override package directory (useful for Nix/Guix where store paths tokenize poorly) |
 | `PI_SKIP_VERSION_CHECK` | Skip version check at startup |
-| `PI_CACHE_RETENTION` | Set to `long` for extended prompt cache (Anthropic: 1h, OpenAI: 24h) |   
+| `PI_CACHE_RETENTION` | Set to `long` for extended prompt cache (Anthropic: 1h, OpenAI: 24h) |
 | `VISUAL`, `EDITOR` | External editor for Ctrl+G |
 
 ---

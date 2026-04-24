@@ -1,15 +1,14 @@
-/**  
+/**
  * Custom message types and transformers for the coding agent.
  *
- * Extends the base AgentMessage type with coding-agent specific message types, 
-
+ * Extends the base AgentMessage type with coding-agent specific message types,
  * and provides a transformer to convert them to LLM-compatible messages.
  */
 
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import type { ImageContent, Message, TextContent } from "@mariozechner/pi-ai";
 
-export const COMPACTION_SUMMARY_PREFIX = `The conversation history before this point was compacted into the following summary:  
+export const COMPACTION_SUMMARY_PREFIX = `The conversation history before this point was compacted into the following summary:
 
 <summary>
 `;
@@ -25,29 +24,25 @@ export const BRANCH_SUMMARY_PREFIX = `The following is a summary of a branch tha
 export const BRANCH_SUMMARY_SUFFIX = `</summary>`;
 
 /**
-
  * Message type for bash executions via the ! command.
  */
-
 export interface BashExecutionMessage {
-
 	role: "bashExecution";
-	command: string;  
+	command: string;
 	output: string;
-	exitCode: number | undefined;   
-	cancelled: boolean;   
+	exitCode: number | undefined;
+	cancelled: boolean;
 	truncated: boolean;
 	fullOutputPath?: string;
 	timestamp: number;
 	/** If true, this message is excluded from LLM context (!! prefix) */
 	excludeFromContext?: boolean;
-
 }
 
 /**
  * Message type for extension-injected messages via sendMessage().
  * These are custom messages that extensions can inject into the conversation.
- */ 
+ */
 export interface CustomMessage<T = unknown> {
 	role: "custom";
 	customType: string;
@@ -55,15 +50,13 @@ export interface CustomMessage<T = unknown> {
 	display: boolean;
 	details?: T;
 	timestamp: number;
-
-}   
+}
 
 export interface BranchSummaryMessage {
 	role: "branchSummary";
 	summary: string;
-
 	fromId: string;
-	timestamp: number;   
+	timestamp: number;
 }
 
 export interface CompactionSummaryMessage {
@@ -74,15 +67,14 @@ export interface CompactionSummaryMessage {
 }
 
 // Extend CustomAgentMessages via declaration merging
-declare module "@mariozechner/pi-agent-core" { 
+declare module "@mariozechner/pi-agent-core" {
 	interface CustomAgentMessages {
 		bashExecution: BashExecutionMessage;
 		custom: CustomMessage;
-		branchSummary: BranchSummaryMessage; 
+		branchSummary: BranchSummaryMessage;
 		compactionSummary: CompactionSummaryMessage;
-
-	}  
-} 
+	}
+}
 
 /**
  * Convert a BashExecutionMessage to user message text for LLM context.
@@ -90,7 +82,6 @@ declare module "@mariozechner/pi-agent-core" {
 export function bashExecutionToText(msg: BashExecutionMessage): string {
 	let text = `Ran \`${msg.command}\`\n`;
 	if (msg.output) {
-
 		text += `\`\`\`\n${msg.output}\n\`\`\``;
 	} else {
 		text += "(no output)";
@@ -102,29 +93,26 @@ export function bashExecutionToText(msg: BashExecutionMessage): string {
 	}
 	if (msg.truncated && msg.fullOutputPath) {
 		text += `\n\n[Output truncated. Full output: ${msg.fullOutputPath}]`;
-	}  
-	return text;  
+	}
+	return text;
 }
 
 export function createBranchSummaryMessage(summary: string, fromId: string, timestamp: string): BranchSummaryMessage {
 	return {
-
 		role: "branchSummary",
 		summary,
 		fromId,
 		timestamp: new Date(timestamp).getTime(),
-
-	};   
+	};
 }
 
 export function createCompactionSummaryMessage(
-
 	summary: string,
 	tokensBefore: number,
 	timestamp: string,
 ): CompactionSummaryMessage {
 	return {
-		role: "compactionSummary",  
+		role: "compactionSummary",
 		summary: summary,
 		tokensBefore,
 		timestamp: new Date(timestamp).getTime(),
@@ -133,18 +121,16 @@ export function createCompactionSummaryMessage(
 
 /** Convert CustomMessageEntry to AgentMessage format */
 export function createCustomMessage(
-	customType: string,  
+	customType: string,
 	content: string | (TextContent | ImageContent)[],
-
 	display: boolean,
-	details: unknown | undefined, 
-	timestamp: string,   
+	details: unknown | undefined,
+	timestamp: string,
 ): CustomMessage {
 	return {
 		role: "custom",
 		customType,
 		content,
-
 		display,
 		details,
 		timestamp: new Date(timestamp).getTime(),
@@ -159,7 +145,7 @@ export function createCustomMessage(
  * - Compaction's generateSummary (for summarization)
  * - Custom extensions and tools
  */
-export function convertToLlm(messages: AgentMessage[]): Message[] {   
+export function convertToLlm(messages: AgentMessage[]): Message[] {
 	return messages
 		.map((m): Message | undefined => {
 			switch (m.role) {
@@ -170,37 +156,33 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
 					}
 					return {
 						role: "user",
-						content: [{ type: "text", text: bashExecutionToText(m) }], 
+						content: [{ type: "text", text: bashExecutionToText(m) }],
 						timestamp: m.timestamp,
 					};
 				case "custom": {
 					const content = typeof m.content === "string" ? [{ type: "text" as const, text: m.content }] : m.content;
 					return {
-						role: "user",  
-
+						role: "user",
 						content,
 						timestamp: m.timestamp,
 					};
 				}
 				case "branchSummary":
-					return {   
+					return {
 						role: "user",
 						content: [{ type: "text" as const, text: BRANCH_SUMMARY_PREFIX + m.summary + BRANCH_SUMMARY_SUFFIX }],
 						timestamp: m.timestamp,
 					};
 				case "compactionSummary":
 					return {
-
 						role: "user",
-
 						content: [
-							{ type: "text" as const, text: COMPACTION_SUMMARY_PREFIX + m.summary + COMPACTION_SUMMARY_SUFFIX },  
-
+							{ type: "text" as const, text: COMPACTION_SUMMARY_PREFIX + m.summary + COMPACTION_SUMMARY_SUFFIX },
 						],
 						timestamp: m.timestamp,
-					};  
+					};
 				case "user":
-				case "assistant":   
+				case "assistant":
 				case "toolResult":
 					return m;
 				default:

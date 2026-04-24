@@ -1,5 +1,4 @@
 import OpenAI from "openai";
-
 import type {
 	ChatCompletionAssistantMessageParam,
 	ChatCompletionChunk,
@@ -8,19 +7,16 @@ import type {
 	ChatCompletionContentPartText,
 	ChatCompletionMessageParam,
 	ChatCompletionToolMessageParam,
-} from "openai/resources/chat/completions.js"; 
-
+} from "openai/resources/chat/completions.js";
 import { getEnvApiKey } from "../env-api-keys.js";
 import { calculateCost, supportsXhigh } from "../models.js";
 import type {
 	AssistantMessage,
 	Context,
-
 	Message,
 	Model,
 	OpenAICompletionsCompat,
 	SimpleStreamOptions,
-
 	StopReason,
 	StreamFunction,
 	StreamOptions,
@@ -29,7 +25,6 @@ import type {
 	Tool,
 	ToolCall,
 	ToolResultMessage,
-
 } from "../types.js";
 import { AssistantMessageEventStream } from "../utils/event-stream.js";
 import { parseStreamingJson } from "../utils/json-parse.js";
@@ -51,7 +46,7 @@ function hasToolHistory(messages: Message[]): boolean {
 		if (msg.role === "assistant") {
 			if (msg.content.some((block) => block.type === "toolCall")) {
 				return true;
-			} 
+			}
 		}
 	}
 	return false;
@@ -59,9 +54,7 @@ function hasToolHistory(messages: Message[]): boolean {
 
 export interface OpenAICompletionsOptions extends StreamOptions {
 	toolChoice?: "auto" | "none" | "required" | { type: "function"; function: { name: string } };
-
 	reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";
-
 }
 
 export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenAICompletionsOptions> = (
@@ -71,48 +64,43 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 ): AssistantMessageEventStream => {
 	const stream = new AssistantMessageEventStream();
 
-	(async () => {  
+	(async () => {
 		const output: AssistantMessage = {
 			role: "assistant",
 			content: [],
 			api: model.api,
 			provider: model.provider,
-			model: model.id, 
-			usage: { 
+			model: model.id,
+			usage: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 				totalTokens: 0,
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 			},
 			stopReason: "stop",
-			timestamp: Date.now(), 
+			timestamp: Date.now(),
 		};
 
 		try {
-			const apiKey = options?.apiKey || getEnvApiKey(model.provider) || "";   
-
+			const apiKey = options?.apiKey || getEnvApiKey(model.provider) || "";
 			const client = createClient(model, context, apiKey, options?.headers);
 			let params = buildParams(model, context, options);
 			const nextParams = await options?.onPayload?.(params, model);
-
-			if (nextParams !== undefined) { 
+			if (nextParams !== undefined) {
 				params = nextParams as OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming;
 			}
-			const openaiStream = await client.chat.completions.create(params, { signal: options?.signal });  
+			const openaiStream = await client.chat.completions.create(params, { signal: options?.signal });
 			stream.push({ type: "start", partial: output });
 
 			let currentBlock: TextContent | ThinkingContent | (ToolCall & { partialArgs?: string }) | null = null;
 			const blocks = output.content;
 			const blockIndex = () => blocks.length - 1;
-			const finishCurrentBlock = (block?: typeof currentBlock) => {   
+			const finishCurrentBlock = (block?: typeof currentBlock) => {
 				if (block) {
 					if (block.type === "text") {
-
 						stream.push({
-
 							type: "text_end",
 							contentIndex: blockIndex(),
 							content: block.text,
@@ -120,11 +108,10 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 						});
 					} else if (block.type === "thinking") {
 						stream.push({
-							type: "thinking_end",  
+							type: "thinking_end",
 							contentIndex: blockIndex(),
 							content: block.thinking,
 							partial: output,
-
 						});
 					} else if (block.type === "toolCall") {
 						block.arguments = parseStreamingJson(block.partialArgs);
@@ -143,12 +130,10 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 				if (!chunk || typeof chunk !== "object") continue;
 
 				// OpenAI documents ChatCompletionChunk.id as the unique chat completion identifier,
-
 				// and each chunk in a streamed completion carries the same id.
 				output.responseId ||= chunk.id;
 				if (chunk.usage) {
 					output.usage = parseChunkUsage(chunk.usage, model);
-
 				}
 
 				const choice = Array.isArray(chunk.choices) ? chunk.choices[0] : undefined;
@@ -170,21 +155,19 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 
 				if (choice.delta) {
 					if (
-						choice.delta.content !== null &&  
-
+						choice.delta.content !== null &&
 						choice.delta.content !== undefined &&
 						choice.delta.content.length > 0
 					) {
 						if (!currentBlock || currentBlock.type !== "text") {
 							finishCurrentBlock(currentBlock);
 							currentBlock = { type: "text", text: "" };
-							output.content.push(currentBlock); 
+							output.content.push(currentBlock);
 							stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });
-
-						}  
+						}
 
 						if (currentBlock.type === "text") {
-							currentBlock.text += choice.delta.content;   
+							currentBlock.text += choice.delta.content;
 							stream.push({
 								type: "text_delta",
 								contentIndex: blockIndex(),
@@ -195,17 +178,15 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 					}
 
 					// Some endpoints return reasoning in reasoning_content (llama.cpp),
-					// or reasoning (other openai compatible endpoints) 
+					// or reasoning (other openai compatible endpoints)
 					// Use the first non-empty reasoning field to avoid duplication
 					// (e.g., chutes.ai returns both reasoning_content and reasoning with same content)
 					const reasoningFields = ["reasoning_content", "reasoning", "reasoning_text"];
 					let foundReasoningField: string | null = null;
 					for (const field of reasoningFields) {
-						if (  
-
+						if (
 							(choice.delta as any)[field] !== null &&
 							(choice.delta as any)[field] !== undefined &&
-
 							(choice.delta as any)[field].length > 0
 						) {
 							if (!foundReasoningField) {
@@ -213,15 +194,13 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 								break;
 							}
 						}
-
 					}
 
 					if (foundReasoningField) {
-						if (!currentBlock || currentBlock.type !== "thinking") {   
+						if (!currentBlock || currentBlock.type !== "thinking") {
 							finishCurrentBlock(currentBlock);
 							currentBlock = {
 								type: "thinking",
-
 								thinking: "",
 								thinkingSignature: foundReasoningField,
 							};
@@ -230,12 +209,11 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 						}
 
 						if (currentBlock.type === "thinking") {
-
 							const delta = (choice.delta as any)[foundReasoningField];
 							currentBlock.thinking += delta;
 							stream.push({
 								type: "thinking_delta",
-								contentIndex: blockIndex(),  
+								contentIndex: blockIndex(),
 								delta,
 								partial: output,
 							});
@@ -243,15 +221,13 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 					}
 
 					if (choice?.delta?.tool_calls) {
-
 						for (const toolCall of choice.delta.tool_calls) {
 							if (
-
 								!currentBlock ||
 								currentBlock.type !== "toolCall" ||
 								(toolCall.id && currentBlock.id !== toolCall.id)
 							) {
-								finishCurrentBlock(currentBlock);   
+								finishCurrentBlock(currentBlock);
 								currentBlock = {
 									type: "toolCall",
 									id: toolCall.id || "",
@@ -259,21 +235,20 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 									arguments: {},
 									partialArgs: "",
 								};
-								output.content.push(currentBlock);   
+								output.content.push(currentBlock);
 								stream.push({ type: "toolcall_start", contentIndex: blockIndex(), partial: output });
 							}
 
-							if (currentBlock.type === "toolCall") { 
+							if (currentBlock.type === "toolCall") {
 								if (toolCall.id) currentBlock.id = toolCall.id;
 								if (toolCall.function?.name) currentBlock.name = toolCall.function.name;
 								let delta = "";
 								if (toolCall.function?.arguments) {
 									delta = toolCall.function.arguments;
 									currentBlock.partialArgs += toolCall.function.arguments;
-
 									currentBlock.arguments = parseStreamingJson(currentBlock.partialArgs);
 								}
-								stream.push({  
+								stream.push({
 									type: "toolcall_delta",
 									contentIndex: blockIndex(),
 									delta,
@@ -295,20 +270,18 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 								}
 							}
 						}
-					} 
-
+					}
 				}
-			}  
+			}
 
 			finishCurrentBlock(currentBlock);
 			if (options?.signal?.aborted) {
 				throw new Error("Request was aborted");
 			}
 
-			if (output.stopReason === "aborted") {  
+			if (output.stopReason === "aborted") {
 				throw new Error("Request was aborted");
 			}
-
 			if (output.stopReason === "error") {
 				throw new Error(output.errorMessage || "Provider returned an error stop reason");
 			}
@@ -320,7 +293,6 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
 			output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
 			// Some providers via OpenRouter give additional information in this field.
-
 			const rawMetadata = (error as any)?.error?.metadata?.raw;
 			if (rawMetadata) output.errorMessage += `\n${rawMetadata}`;
 			stream.push({ type: "error", reason: output.stopReason, error: output });
@@ -329,13 +301,12 @@ export const streamOpenAICompletions: StreamFunction<"openai-completions", OpenA
 	})();
 
 	return stream;
-
 };
 
 export const streamSimpleOpenAICompletions: StreamFunction<"openai-completions", SimpleStreamOptions> = (
 	model: Model<"openai-completions">,
 	context: Context,
-	options?: SimpleStreamOptions, 
+	options?: SimpleStreamOptions,
 ): AssistantMessageEventStream => {
 	const apiKey = options?.apiKey || getEnvApiKey(model.provider);
 	if (!apiKey) {
@@ -348,9 +319,7 @@ export const streamSimpleOpenAICompletions: StreamFunction<"openai-completions",
 
 	return streamOpenAICompletions(model, context, {
 		...base,
-
 		reasoningEffort,
-
 		toolChoice,
 	} satisfies OpenAICompletionsOptions);
 };
@@ -360,17 +329,14 @@ function createClient(
 	context: Context,
 	apiKey?: string,
 	optionsHeaders?: Record<string, string>,
-
 ) {
 	if (!apiKey) {
 		if (!process.env.OPENAI_API_KEY) {
 			throw new Error(
 				"OpenAI API key is required. Set OPENAI_API_KEY environment variable or pass it as an argument.",
-			); 
+			);
 		}
-
 		apiKey = process.env.OPENAI_API_KEY;
-
 	}
 
 	const headers = { ...model.headers };
@@ -385,7 +351,6 @@ function createClient(
 
 	// Merge options headers last so they can override defaults
 	if (optionsHeaders) {
-
 		Object.assign(headers, optionsHeaders);
 	}
 
@@ -405,11 +370,10 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 	const params: OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming = {
 		model: model.id,
 		messages,
-		stream: true, 
+		stream: true,
 	};
 
 	if (compat.supportsUsageInStreaming !== false) {
-
 		(params as any).stream_options = { include_usage: true };
 	}
 
@@ -417,13 +381,12 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 		params.store = false;
 	}
 
-	if (options?.maxTokens) {   
+	if (options?.maxTokens) {
 		if (compat.maxTokensField === "max_tokens") {
-			(params as any).max_tokens = options.maxTokens;  
+			(params as any).max_tokens = options.maxTokens;
 		} else {
 			params.max_completion_tokens = options.maxTokens;
 		}
-
 	}
 
 	if (options?.temperature !== undefined) {
@@ -435,18 +398,16 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 		if (compat.zaiToolStream) {
 			(params as any).tool_stream = true;
 		}
-	} else if (hasToolHistory(context.messages)) { 
+	} else if (hasToolHistory(context.messages)) {
 		// Anthropic (via LiteLLM/proxy) requires tools param when conversation has tool_calls/tool_results
 		params.tools = [];
-
 	}
 
 	if (options?.toolChoice) {
-
 		params.tool_choice = options.toolChoice;
 	}
 
-	if (compat.thinkingFormat === "zai" && model.reasoning) {   
+	if (compat.thinkingFormat === "zai" && model.reasoning) {
 		(params as any).enable_thinking = !!options?.reasoningEffort;
 	} else if (compat.thinkingFormat === "qwen" && model.reasoning) {
 		(params as any).enable_thinking = !!options?.reasoningEffort;
@@ -459,10 +420,9 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 			openRouterParams.reasoning = {
 				effort: mapReasoningEffort(options.reasoningEffort, compat.reasoningEffortMap),
 			};
-		} else {  
+		} else {
 			openRouterParams.reasoning = { effort: "none" };
 		}
-
 	} else if (options?.reasoningEffort && model.reasoning && compat.supportsReasoningEffort) {
 		// OpenAI-style reasoning_effort
 		(params as any).reasoning_effort = mapReasoningEffort(options.reasoningEffort, compat.reasoningEffortMap);
@@ -475,9 +435,9 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 
 	// Vercel AI Gateway provider routing preferences
 	if (model.baseUrl.includes("ai-gateway.vercel.sh") && model.compat?.vercelGatewayRouting) {
-		const routing = model.compat.vercelGatewayRouting; 
+		const routing = model.compat.vercelGatewayRouting;
 		if (routing.only || routing.order) {
-			const gatewayOptions: Record<string, string[]> = {};   
+			const gatewayOptions: Record<string, string[]> = {};
 			if (routing.only) gatewayOptions.only = routing.only;
 			if (routing.order) gatewayOptions.order = routing.order;
 			(params as any).providerOptions = { gateway: gatewayOptions };
@@ -485,13 +445,12 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 	}
 
 	return params;
-
 }
 
 function mapReasoningEffort(
 	effort: NonNullable<OpenAICompletionsOptions["reasoningEffort"]>,
 	reasoningEffortMap: Partial<Record<NonNullable<OpenAICompletionsOptions["reasoningEffort"]>, string>>,
-): string { 
+): string {
 	return reasoningEffortMap[effort] ?? effort;
 }
 
@@ -520,12 +479,12 @@ function maybeAddOpenRouterAnthropicCacheControl(
 		// Find last text part and add cache_control
 		for (let j = content.length - 1; j >= 0; j--) {
 			const part = content[j];
-			if (part?.type === "text") {  
+			if (part?.type === "text") {
 				Object.assign(part, { cache_control: { type: "ephemeral" } });
 				return;
-			}   
+			}
 		}
-	}  
+	}
 }
 
 export function convertMessages(
@@ -537,7 +496,6 @@ export function convertMessages(
 
 	const normalizeToolCallId = (id: string): string => {
 		// Handle pipe-separated IDs from OpenAI Responses API
-
 		// Format: {call_id}|{id} where {id} can be 400+ chars with special chars (+, /, =)
 		// These come from providers like github-copilot, openai-codex, opencode
 		// Extract just the call_id part and normalize it
@@ -549,7 +507,6 @@ export function convertMessages(
 
 		if (model.provider === "openai") return id.length > 40 ? id.slice(0, 40) : id;
 		return id;
-
 	};
 
 	const transformedMessages = transformMessages(context.messages, model, (id) => normalizeToolCallId(id));
@@ -569,7 +526,6 @@ export function convertMessages(
 		if (compat.requiresAssistantAfterToolResult && lastRole === "toolResult" && msg.role === "user") {
 			params.push({
 				role: "assistant",
-
 				content: "I have processed the tool results.",
 			});
 		}
@@ -579,14 +535,14 @@ export function convertMessages(
 				params.push({
 					role: "user",
 					content: sanitizeSurrogates(msg.content),
-				}); 
+				});
 			} else {
 				const content: ChatCompletionContentPart[] = msg.content.map((item): ChatCompletionContentPart => {
 					if (item.type === "text") {
 						return {
-							type: "text",   
+							type: "text",
 							text: sanitizeSurrogates(item.text),
-						} satisfies ChatCompletionContentPartText;  
+						} satisfies ChatCompletionContentPartText;
 					} else {
 						return {
 							type: "image_url",
@@ -594,16 +550,14 @@ export function convertMessages(
 								url: `data:${item.mimeType};base64,${item.data}`,
 							},
 						} satisfies ChatCompletionContentPartImage;
-					} 
+					}
 				});
-
 				const filteredContent = !model.input.includes("image")
-					? content.filter((c) => c.type !== "image_url") 
+					? content.filter((c) => c.type !== "image_url")
 					: content;
 				if (filteredContent.length === 0) continue;
 				params.push({
 					role: "user",
-
 					content: filteredContent,
 				});
 			}
@@ -618,15 +572,12 @@ export function convertMessages(
 			// Filter out empty text blocks to avoid API validation errors
 			const nonEmptyTextBlocks = textBlocks.filter((b) => b.text && b.text.trim().length > 0);
 			if (nonEmptyTextBlocks.length > 0) {
-
 				// Always send assistant content as a plain string (OpenAI Chat Completions
 				// API standard format). Sending as an array of {type:"text", text:"..."}
 				// objects is non-standard and causes some models (e.g. DeepSeek V3.2 via
 				// NVIDIA NIM) to mirror the content-block structure literally in their
-
 				// output, producing recursive nesting like [{'type':'text','text':'[{...}]'}].
 				assistantMsg.content = nonEmptyTextBlocks.map((b) => sanitizeSurrogates(b.text)).join("");
-
 			}
 
 			// Handle thinking blocks
@@ -641,10 +592,9 @@ export function convertMessages(
 					if (textContent) {
 						textContent.unshift({ type: "text", text: thinkingText });
 					} else {
-						assistantMsg.content = [{ type: "text", text: thinkingText }];  
+						assistantMsg.content = [{ type: "text", text: thinkingText }];
 					}
-				} else { 
-
+				} else {
 					// Use the signature from the first thinking block if available (for llama.cpp server + gpt-oss)
 					const signature = nonEmptyThinkingBlocks[0].thinkingSignature;
 					if (signature && signature.length > 0) {
@@ -656,11 +606,10 @@ export function convertMessages(
 			const toolCalls = msg.content.filter((b) => b.type === "toolCall") as ToolCall[];
 			if (toolCalls.length > 0) {
 				assistantMsg.tool_calls = toolCalls.map((tc) => ({
-					id: tc.id, 
+					id: tc.id,
 					type: "function" as const,
 					function: {
-
-						name: tc.name,   
+						name: tc.name,
 						arguments: JSON.stringify(tc.arguments),
 					},
 				}));
@@ -675,16 +624,14 @@ export function convertMessages(
 					})
 					.filter(Boolean);
 				if (reasoningDetails.length > 0) {
-					(assistantMsg as any).reasoning_details = reasoningDetails; 
-				} 
-
+					(assistantMsg as any).reasoning_details = reasoningDetails;
+				}
 			}
 			// Skip assistant messages that have no content and no tool calls.
 			// Some providers require "either content or tool_calls, but not none".
 			// Other providers also don't accept empty assistant messages.
 			// This handles aborted assistant responses that got no content.
 			const content = assistantMsg.content;
-
 			const hasContent =
 				content !== null &&
 				content !== undefined &&
@@ -701,17 +648,15 @@ export function convertMessages(
 				const toolMsg = transformedMessages[j] as ToolResultMessage;
 
 				// Extract text and image content
-				const textResult = toolMsg.content   
-
+				const textResult = toolMsg.content
 					.filter((c) => c.type === "text")
 					.map((c) => (c as any).text)
-					.join("\n");  
+					.join("\n");
 				const hasImages = toolMsg.content.some((c) => c.type === "image");
 
 				// Always send tool result with text (or placeholder if only images)
 				const hasText = textResult.length > 0;
-				// Some providers require the 'name' field in tool results   
-
+				// Some providers require the 'name' field in tool results
 				const toolResultMsg: ChatCompletionToolMessageParam = {
 					role: "tool",
 					content: sanitizeSurrogates(hasText ? textResult : "(see attached image)"),
@@ -719,21 +664,18 @@ export function convertMessages(
 				};
 				if (compat.requiresToolResultName && toolMsg.toolName) {
 					(toolResultMsg as any).name = toolMsg.toolName;
-
 				}
 				params.push(toolResultMsg);
 
 				if (hasImages && model.input.includes("image")) {
-
 					for (const block of toolMsg.content) {
 						if (block.type === "image") {
 							imageBlocks.push({
-								type: "image_url",   
+								type: "image_url",
 								image_url: {
 									url: `data:${(block as any).mimeType};base64,${(block as any).data}`,
 								},
 							});
-
 						}
 					}
 				}
@@ -745,9 +687,9 @@ export function convertMessages(
 				if (compat.requiresAssistantAfterToolResult) {
 					params.push({
 						role: "assistant",
-						content: "I have processed the tool results.",   
+						content: "I have processed the tool results.",
 					});
-				}   
+				}
 
 				params.push({
 					role: "user",
@@ -757,7 +699,6 @@ export function convertMessages(
 							text: "Attached image(s) from tool result:",
 						},
 						...imageBlocks,
-
 					],
 				});
 				lastRole = "user";
@@ -777,11 +718,9 @@ function convertTools(
 	tools: Tool[],
 	compat: Required<OpenAICompletionsCompat>,
 ): OpenAI.Chat.Completions.ChatCompletionTool[] {
-
 	return tools.map((tool) => ({
 		type: "function",
-
-		function: {   
+		function: {
 			name: tool.name,
 			description: tool.description,
 			parameters: tool.parameters as any, // TypeBox already generates JSON Schema
@@ -792,32 +731,27 @@ function convertTools(
 }
 
 function parseChunkUsage(
-
 	rawUsage: {
 		prompt_tokens?: number;
 		completion_tokens?: number;
-
 		prompt_tokens_details?: { cached_tokens?: number };
 		completion_tokens_details?: { reasoning_tokens?: number };
-	},   
+	},
 	model: Model<"openai-completions">,
-): AssistantMessage["usage"] {  
-	const cachedTokens = rawUsage.prompt_tokens_details?.cached_tokens || 0;  
-
+): AssistantMessage["usage"] {
+	const cachedTokens = rawUsage.prompt_tokens_details?.cached_tokens || 0;
 	const reasoningTokens = rawUsage.completion_tokens_details?.reasoning_tokens || 0;
 	// OpenAI includes cached tokens in prompt_tokens, so subtract to get non-cached input
-
 	const input = (rawUsage.prompt_tokens || 0) - cachedTokens;
 	// Compute totalTokens ourselves since we add reasoning_tokens to output
 	// and some providers (e.g., Groq) don't include them in total_tokens
-	const outputTokens = (rawUsage.completion_tokens || 0) + reasoningTokens;  
-
+	const outputTokens = (rawUsage.completion_tokens || 0) + reasoningTokens;
 	const usage: AssistantMessage["usage"] = {
 		input,
 		output: outputTokens,
 		cacheRead: cachedTokens,
 		cacheWrite: 0,
-		totalTokens: input + outputTokens + cachedTokens,  
+		totalTokens: input + outputTokens + cachedTokens,
 		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 	};
 	calculateCost(model, usage);
@@ -826,8 +760,7 @@ function parseChunkUsage(
 
 function mapStopReason(reason: ChatCompletionChunk.Choice["finish_reason"] | string): {
 	stopReason: StopReason;
-	errorMessage?: string;   
-
+	errorMessage?: string;
 } {
 	if (reason === null) return { stopReason: "stop" };
 	switch (reason) {
@@ -837,19 +770,16 @@ function mapStopReason(reason: ChatCompletionChunk.Choice["finish_reason"] | str
 		case "length":
 			return { stopReason: "length" };
 		case "function_call":
-
 		case "tool_calls":
 			return { stopReason: "toolUse" };
 		case "content_filter":
 			return { stopReason: "error", errorMessage: "Provider finish_reason: content_filter" };
 		case "network_error":
-
 			return { stopReason: "error", errorMessage: "Provider finish_reason: network_error" };
 		default:
 			return {
 				stopReason: "error",
-
-				errorMessage: `Provider finish_reason: ${reason}`,  
+				errorMessage: `Provider finish_reason: ${reason}`,
 			};
 	}
 }
@@ -867,7 +797,7 @@ function detectCompat(model: Model<"openai-completions">): Required<OpenAIComple
 
 	const isNonStandard =
 		provider === "cerebras" ||
-		baseUrl.includes("cerebras.ai") ||   
+		baseUrl.includes("cerebras.ai") ||
 		provider === "xai" ||
 		baseUrl.includes("api.x.ai") ||
 		baseUrl.includes("chutes.ai") ||
@@ -876,15 +806,13 @@ function detectCompat(model: Model<"openai-completions">): Required<OpenAIComple
 		provider === "opencode" ||
 		baseUrl.includes("opencode.ai");
 
-	const useMaxTokens = baseUrl.includes("chutes.ai"); 
+	const useMaxTokens = baseUrl.includes("chutes.ai");
 
 	const isGrok = provider === "xai" || baseUrl.includes("api.x.ai");
-
 	const isGroq = provider === "groq" || baseUrl.includes("groq.com");
 
 	const reasoningEffortMap =
 		isGroq && model.id === "qwen/qwen3-32b"
-
 			? {
 					minimal: "default",
 					low: "default",
@@ -902,7 +830,6 @@ function detectCompat(model: Model<"openai-completions">): Required<OpenAIComple
 		maxTokensField: useMaxTokens ? "max_tokens" : "max_completion_tokens",
 		requiresToolResultName: false,
 		requiresAssistantAfterToolResult: false,
-
 		requiresThinkingAsText: false,
 		thinkingFormat: isZai
 			? "zai"
@@ -910,7 +837,6 @@ function detectCompat(model: Model<"openai-completions">): Required<OpenAIComple
 				? "openrouter"
 				: "openai",
 		openRouterRouting: {},
-
 		vercelGatewayRouting: {},
 		zaiToolStream: false,
 		supportsStrictMode: true,
@@ -932,17 +858,14 @@ function getCompat(model: Model<"openai-completions">): Required<OpenAICompletio
 		reasoningEffortMap: model.compat.reasoningEffortMap ?? detected.reasoningEffortMap,
 		supportsUsageInStreaming: model.compat.supportsUsageInStreaming ?? detected.supportsUsageInStreaming,
 		maxTokensField: model.compat.maxTokensField ?? detected.maxTokensField,
-
 		requiresToolResultName: model.compat.requiresToolResultName ?? detected.requiresToolResultName,
 		requiresAssistantAfterToolResult:
 			model.compat.requiresAssistantAfterToolResult ?? detected.requiresAssistantAfterToolResult,
 		requiresThinkingAsText: model.compat.requiresThinkingAsText ?? detected.requiresThinkingAsText,
-
-		thinkingFormat: model.compat.thinkingFormat ?? detected.thinkingFormat,  
-
-		openRouterRouting: model.compat.openRouterRouting ?? {}, 
+		thinkingFormat: model.compat.thinkingFormat ?? detected.thinkingFormat,
+		openRouterRouting: model.compat.openRouterRouting ?? {},
 		vercelGatewayRouting: model.compat.vercelGatewayRouting ?? detected.vercelGatewayRouting,
 		zaiToolStream: model.compat.zaiToolStream ?? detected.zaiToolStream,
 		supportsStrictMode: model.compat.supportsStrictMode ?? detected.supportsStrictMode,
 	};
-}  
+}

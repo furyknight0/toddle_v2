@@ -24,7 +24,7 @@ interface Component {
 | `render(width)` | Return array of strings (one per line). Each line **must not exceed `width`**. |
 | `handleInput?(data)` | Receive keyboard input when component has focus. |
 | `wantsKeyRelease?` | If true, component receives key release events (Kitty protocol). Default: false. |
-| `invalidate()` | Clear cached render state. Called on theme changes. |   
+| `invalidate()` | Clear cached render state. Called on theme changes. |
 
 The TUI appends a full SGR reset and OSC 8 reset at the end of each rendered line. Styles do not carry across lines. If you emit multi-line text with styling, reapply styles per line or use `wrapTextWithAnsi()` so styles are preserved for each wrapped line.
 
@@ -43,8 +43,7 @@ class MyInput implements Component, Focusable {
     // Emit marker right before the fake cursor
     return [`> ${beforeCursor}${marker}\x1b[7m${atCursor}\x1b[27m${afterCursor}`];
   }
-}  
-
+}
 ```
 
 When a `Focusable` component has focus, TUI:
@@ -68,14 +67,12 @@ class SearchDialog extends Container implements Focusable {
   // Focusable implementation - propagate to child input for IME cursor positioning
   private _focused = false;
   get focused(): boolean {
-
     return this._focused;
   }
   set focused(value: boolean) {
-
-    this._focused = value;  
+    this._focused = value;
     this.searchInput.focused = value;
-  } 
+  }
 
   constructor() {
     super();
@@ -94,7 +91,7 @@ Without this propagation, typing with an IME (Chinese, Japanese, Korean, etc.) w
 ```typescript
 pi.on("session_start", async (_event, ctx) => {
   const handle = ctx.ui.custom(myComponent);
-  // handle.requestRender() - trigger re-render  
+  // handle.requestRender() - trigger re-render
   // handle.close() - restore normal UI
 });
 ```
@@ -127,17 +124,15 @@ const result = await ctx.ui.custom<string | null>(
   (tui, theme, keybindings, done) => new SidePanel({ onClose: done }),
   {
     overlay: true,
-    overlayOptions: {   
+    overlayOptions: {
       // Size: number or percentage string
       width: "50%",          // 50% of terminal width
       minWidth: 40,          // minimum 40 columns
-
       maxHeight: "80%",      // max 80% of terminal height
 
       // Position: anchor-based (default: "center")
       anchor: "right-center", // 9 positions: center, top-left, top-center, etc.
       offsetX: -2,            // offset from anchor
-
       offsetY: 0,
 
       // Or percentage/absolute positioning
@@ -145,18 +140,17 @@ const result = await ctx.ui.custom<string | null>(
       col: 10,               // column 10
 
       // Margins
-
       margin: 2,             // all sides, or { top, right, bottom, left }
 
       // Responsive: hide on narrow terminals
-      visible: (termWidth, termHeight) => termWidth >= 80, 
-    },   
+      visible: (termWidth, termHeight) => termWidth >= 80,
+    },
     // Get handle for programmatic visibility control
     onHandle: (handle) => {
       // handle.setHidden(true/false) - toggle visibility
       // handle.hide() - permanently remove
     },
-  }  
+  }
 );
 ```
 
@@ -167,10 +161,10 @@ Overlay components are disposed when closed. Don't reuse references - create fre
 ```typescript
 // Wrong - stale reference
 let menu: MenuComponent;
-await ctx.ui.custom((_, __, ___, done) => { 
+await ctx.ui.custom((_, __, ___, done) => {
   menu = new MenuComponent(done);
   return menu;
-}, { overlay: true }); 
+}, { overlay: true });
 setActiveComponent(menu);  // Disposed
 
 // Correct - re-call to re-show
@@ -178,7 +172,7 @@ const showMenu = () => ctx.ui.custom((_, __, ___, done) =>
   new MenuComponent(done), { overlay: true });
 
 await showMenu();  // First show
-await showMenu();  // "Back" = just call again 
+await showMenu();  // "Back" = just call again
 ```
 
 See [overlay-qa-tests.ts](../examples/extensions/overlay-qa-tests.ts) for comprehensive examples covering anchors, margins, stacking, responsive visibility, and animation.
@@ -203,24 +197,23 @@ const text = new Text(
   (s) => bgGray(s)  // optional background function
 );
 text.setText("Updated");
-``` 
+```
 
 ### Box
 
 Container with padding and background color.
 
-```typescript   
+```typescript
 const box = new Box(
   1,                // paddingX
   1,                // paddingY
   (s) => bgGray(s)  // background function
 );
 box.addChild(new Text("Content", 0, 0));
-
 box.setBgFn((s) => bgBlue(s));
 ```
 
-### Container   
+### Container
 
 Groups child components vertically.
 
@@ -236,11 +229,10 @@ container.removeChild(component1);
 Empty vertical space.
 
 ```typescript
-const spacer = new Spacer(2);  // 2 empty lines   
-
+const spacer = new Spacer(2);  // 2 empty lines
 ```
 
-### Markdown 
+### Markdown
 
 Renders markdown with syntax highlighting.
 
@@ -250,7 +242,7 @@ const md = new Markdown(
   1,        // paddingX
   1,        // paddingY
   theme     // MarkdownTheme (see below)
-);  
+);
 md.setText("Updated markdown");
 ```
 
@@ -258,7 +250,7 @@ md.setText("Updated markdown");
 
 Renders images in supported terminals (Kitty, iTerm2, Ghostty, WezTerm).
 
-```typescript  
+```typescript
 const image = new Image(
   base64Data,   // base64-encoded image
   "image/png",  // MIME type
@@ -275,19 +267,19 @@ Use `matchesKey()` for key detection:
 import { matchesKey, Key } from "@mariozechner/pi-tui";
 
 handleInput(data: string) {
-  if (matchesKey(data, Key.up)) {   
+  if (matchesKey(data, Key.up)) {
     this.selectedIndex--;
   } else if (matchesKey(data, Key.enter)) {
     this.onSelect?.(this.selectedIndex);
   } else if (matchesKey(data, Key.escape)) {
     this.onCancel?.();
-  } else if (matchesKey(data, Key.ctrl("c"))) { 
+  } else if (matchesKey(data, Key.ctrl("c"))) {
     // Ctrl+C
   }
 }
 ```
 
-**Key identifiers** (use `Key.*` for autocomplete, or string literals): 
+**Key identifiers** (use `Key.*` for autocomplete, or string literals):
 - Basic keys: `Key.enter`, `Key.escape`, `Key.tab`, `Key.space`, `Key.backspace`, `Key.delete`, `Key.home`, `Key.end`
 - Arrow keys: `Key.up`, `Key.down`, `Key.left`, `Key.right`
 - With modifiers: `Key.ctrl("c")`, `Key.shift("tab")`, `Key.alt("left")`, `Key.ctrlShift("p")`
@@ -301,15 +293,13 @@ handleInput(data: string) {
 import { visibleWidth, truncateToWidth } from "@mariozechner/pi-tui";
 
 render(width: number): string[] {
-
   // Truncate long lines
-  return [truncateToWidth(this.text, width)];  
+  return [truncateToWidth(this.text, width)];
 }
 ```
 
 Utilities:
-- `visibleWidth(str)` - Get display width (ignores ANSI codes) 
-
+- `visibleWidth(str)` - Get display width (ignores ANSI codes)
 - `truncateToWidth(str, width, ellipsis?)` - Truncate with optional ellipsis
 - `wrapTextWithAnsi(str, width)` - Word wrap preserving ANSI codes
 
@@ -319,24 +309,20 @@ Example: Interactive selector
 
 ```typescript
 import {
-  matchesKey, Key,  
-
+  matchesKey, Key,
   truncateToWidth, visibleWidth
-
 } from "@mariozechner/pi-tui";
 
 class MySelector {
   private items: string[];
-  private selected = 0;  
+  private selected = 0;
   private cachedWidth?: number;
-
   private cachedLines?: string[];
   
   public onSelect?: (item: string) => void;
   public onCancel?: () => void;
 
   constructor(items: string[]) {
-
     this.items = items;
   }
 
@@ -345,13 +331,11 @@ class MySelector {
       this.selected--;
       this.invalidate();
     } else if (matchesKey(data, Key.down) && this.selected < this.items.length - 1) {
-      this.selected++;  
-
+      this.selected++;
       this.invalidate();
     } else if (matchesKey(data, Key.enter)) {
-      this.onSelect?.(this.items[this.selected]); 
+      this.onSelect?.(this.items[this.selected]);
     } else if (matchesKey(data, Key.escape)) {
-
       this.onCancel?.();
     }
   }
@@ -397,11 +381,9 @@ pi.registerCommand("pick", {
         handle.close();
         resolve();
       };
-
       handle = ctx.ui.custom(selector);
     });
   }
-
 });
 ```
 
@@ -428,7 +410,6 @@ renderResult(result, options, theme, context) {
 | General | `text`, `accent`, `muted`, `dim` |
 | Status | `success`, `error`, `warning` |
 | Borders | `border`, `borderAccent`, `borderMuted` |
-
 | Messages | `userMessageText`, `customMessageText`, `customMessageLabel` |
 | Tools | `toolTitle`, `toolOutput` |
 | Diffs | `toolDiffAdded`, `toolDiffRemoved`, `toolDiffContext` |
@@ -448,7 +429,7 @@ import { getMarkdownTheme } from "@mariozechner/pi-coding-agent";
 import { Markdown } from "@mariozechner/pi-tui";
 
 renderResult(result, options, theme, context) {
-  const mdTheme = getMarkdownTheme();  
+  const mdTheme = getMarkdownTheme();
   return new Markdown(result.details.markdown, 0, 0, mdTheme);
 }
 ```
@@ -462,42 +443,39 @@ interface MyTheme {
 }
 ```
 
-## Debug logging   
+## Debug logging
 
 Set `PI_TUI_WRITE_LOG` to capture the raw ANSI stream written to stdout.
 
 ```bash
 PI_TUI_WRITE_LOG=/tmp/tui-ansi.log npx tsx packages/tui/test/chat-simple.ts
-``` 
+```
 
 ## Performance
 
 Cache rendered output when possible:
 
-```typescript   
-
+```typescript
 class CachedComponent {
   private cachedWidth?: number;
-  private cachedLines?: string[]; 
+  private cachedLines?: string[];
 
   render(width: number): string[] {
-    if (this.cachedLines && this.cachedWidth === width) { 
+    if (this.cachedLines && this.cachedWidth === width) {
       return this.cachedLines;
-    }   
+    }
     // ... compute lines ...
-
     this.cachedWidth = width;
     this.cachedLines = lines;
     return lines;
-
   }
 
   invalidate(): void {
     this.cachedWidth = undefined;
     this.cachedLines = undefined;
-  }  
+  }
 }
-```  
+```
 
 Call `invalidate()` when state changes, then `handle.requestRender()` to trigger re-render.
 
@@ -512,17 +490,16 @@ If a component pre-bakes theme colors into strings (via `theme.fg()`, `theme.bg(
 **Wrong approach** (theme colors won't update):
 
 ```typescript
-class BadComponent extends Container { 
+class BadComponent extends Container {
   private content: Text;
 
-  constructor(message: string, theme: Theme) {   
+  constructor(message: string, theme: Theme) {
     super();
     // Pre-baked theme colors stored in Text component
     this.content = new Text(theme.fg("accent", message), 1, 0);
     this.addChild(this.content);
   }
   // No invalidate override - parent's invalidate only clears
-
   // child render caches, not the pre-baked content
 }
 ```
@@ -538,18 +515,16 @@ class GoodComponent extends Container {
 
   constructor(message: string) {
     super();
-    this.message = message;   
-    this.content = new Text("", 1, 0); 
+    this.message = message;
+    this.content = new Text("", 1, 0);
     this.addChild(this.content);
     this.updateDisplay();
-
   }
 
   private updateDisplay(): void {
     // Rebuild content with current theme
-
     this.content.setText(theme.fg("accent", this.message));
-  }   
+  }
 
   override invalidate(): void {
     super.invalidate();  // Clear child caches
@@ -560,7 +535,7 @@ class GoodComponent extends Container {
 
 ### Pattern: Rebuild on Invalidate
 
-For components with complex content:   
+For components with complex content:
 
 ```typescript
 class ComplexComponent extends Container {
@@ -603,14 +578,14 @@ This pattern is needed when:
 This pattern is NOT needed when:
 
 1. **Using theme callbacks** - Passing functions like `(text) => theme.fg("accent", text)` that are called during render
-2. **Simple containers** - Just grouping other components without adding themed content  
+2. **Simple containers** - Just grouping other components without adding themed content
 3. **Stateless render** - Computing themed output fresh in every `render()` call (no caching)
 
-## Common Patterns   
+## Common Patterns
 
 These patterns cover the most common UI needs in extensions. **Copy these patterns instead of building from scratch.**
 
-### Pattern 1: Selection Dialog (SelectList)  
+### Pattern 1: Selection Dialog (SelectList)
 
 For letting users pick from a list of options. Use `SelectList` from `@mariozechner/pi-tui` with `DynamicBorder` for framing.
 
@@ -623,8 +598,7 @@ pi.registerCommand("pick", {
   handler: async (_args, ctx) => {
     const items: SelectItem[] = [
       { value: "opt1", label: "Option 1", description: "First option" },
-      { value: "opt2", label: "Option 2", description: "Second option" }, 
-
+      { value: "opt2", label: "Option 2", description: "Second option" },
       { value: "opt3", label: "Option 3" },  // description is optional
     ];
 
@@ -635,18 +609,16 @@ pi.registerCommand("pick", {
       container.addChild(new DynamicBorder((s: string) => theme.fg("accent", s)));
 
       // Title
-
       container.addChild(new Text(theme.fg("accent", theme.bold("Pick an Option")), 1, 0));
 
       // SelectList with theme
       const selectList = new SelectList(items, Math.min(items.length, 10), {
         selectedPrefix: (t) => theme.fg("accent", t),
-        selectedText: (t) => theme.fg("accent", t), 
+        selectedText: (t) => theme.fg("accent", t),
         description: (t) => theme.fg("muted", t),
         scrollInfo: (t) => theme.fg("dim", t),
         noMatch: (t) => theme.fg("warning", t),
       });
-
       selectList.onSelect = (item) => done(item.value);
       selectList.onCancel = () => done(null);
       container.addChild(selectList);
@@ -665,11 +637,10 @@ pi.registerCommand("pick", {
     });
 
     if (result) {
-
       ctx.ui.notify(`Selected: ${result}`, "info");
     }
   },
-});  
+});
 ```
 
 **Examples:** [preset.ts](../examples/extensions/preset.ts), [tools.ts](../examples/extensions/tools.ts)
@@ -679,33 +650,29 @@ pi.registerCommand("pick", {
 For operations that take time and should be cancellable. `BorderedLoader` shows a spinner and handles escape to cancel.
 
 ```typescript
-import { BorderedLoader } from "@mariozechner/pi-coding-agent"; 
+import { BorderedLoader } from "@mariozechner/pi-coding-agent";
 
 pi.registerCommand("fetch", {
   handler: async (_args, ctx) => {
-    const result = await ctx.ui.custom<string | null>((tui, theme, _kb, done) => {  
+    const result = await ctx.ui.custom<string | null>((tui, theme, _kb, done) => {
       const loader = new BorderedLoader(tui, theme, "Fetching data...");
-
       loader.onAbort = () => done(null);
 
       // Do async work
       fetchData(loader.signal)
-
         .then((data) => done(data))
         .catch(() => done(null));
 
-      return loader;  
-
+      return loader;
     });
 
     if (result === null) {
-
       ctx.ui.notify("Cancelled", "info");
     } else {
       ctx.ui.setEditorText(result);
     }
   },
-});  
+});
 ```
 
 **Examples:** [qna.ts](../examples/extensions/qna.ts), [handoff.ts](../examples/extensions/handoff.ts)
@@ -722,28 +689,24 @@ pi.registerCommand("settings", {
   handler: async (_args, ctx) => {
     const items: SettingItem[] = [
       { id: "verbose", label: "Verbose mode", currentValue: "off", values: ["on", "off"] },
-
       { id: "color", label: "Color output", currentValue: "on", values: ["on", "off"] },
     ];
 
     await ctx.ui.custom((_tui, theme, _kb, done) => {
-
-      const container = new Container();  
-      container.addChild(new Text(theme.fg("accent", theme.bold("Settings")), 1, 1));   
+      const container = new Container();
+      container.addChild(new Text(theme.fg("accent", theme.bold("Settings")), 1, 1));
 
       const settingsList = new SettingsList(
         items,
         Math.min(items.length + 2, 15),
-        getSettingsListTheme(),   
+        getSettingsListTheme(),
         (id, newValue) => {
           // Handle value change
-
           ctx.ui.notify(`${id} = ${newValue}`, "info");
         },
-        () => done(undefined),  // On close 
-
+        () => done(undefined),  // On close
         { enableSearch: true }, // Optional: enable fuzzy search by label
-      );   
+      );
       container.addChild(settingsList);
 
       return {
@@ -763,7 +726,7 @@ pi.registerCommand("settings", {
 Show status in the footer that persists across renders. Good for mode indicators.
 
 ```typescript
-// Set status (shown in footer) 
+// Set status (shown in footer)
 ctx.ui.setStatus("my-ext", ctx.ui.theme.fg("accent", "● active"));
 
 // Clear status
@@ -776,7 +739,7 @@ ctx.ui.setStatus("my-ext", undefined);
 
 Show persistent content above or below the input editor. Good for todo lists, progress.
 
-```typescript 
+```typescript
 // Simple string array (above editor by default)
 ctx.ui.setWidget("my-widget", ["Line 1", "Line 2"]);
 
@@ -793,12 +756,12 @@ ctx.ui.setWidget("my-widget", (_tui, theme) => {
   return {
     render: () => lines,
     invalidate: () => {},
-  };   
+  };
 });
 
 // Clear
 ctx.ui.setWidget("my-widget", undefined);
-```   
+```
 
 **Examples:** [plan-mode.ts](../examples/extensions/plan-mode.ts)
 
@@ -810,11 +773,10 @@ Replace the footer. `footerData` exposes data not otherwise accessible to extens
 ctx.ui.setFooter((tui, theme, footerData) => ({
   invalidate() {},
   render(width: number): string[] {
-    // footerData.getGitBranch(): string | null   
+    // footerData.getGitBranch(): string | null
     // footerData.getExtensionStatuses(): ReadonlyMap<string, string>
     return [`${ctx.model?.id} (${footerData.getGitBranch() || "no git"})`];
-
-  },  
+  },
   dispose: footerData.onBranchChange(() => tui.requestRender()), // reactive
 }));
 
@@ -823,14 +785,14 @@ ctx.ui.setFooter(undefined); // restore default
 
 Token stats available via `ctx.sessionManager.getBranch()` and `ctx.model`.
 
-**Examples:** [custom-footer.ts](../examples/extensions/custom-footer.ts) 
+**Examples:** [custom-footer.ts](../examples/extensions/custom-footer.ts)
 
 ### Pattern 7: Custom Editor (vim mode, etc.)
 
 Replace the main input editor with a custom implementation. Useful for modal editing (vim), different keybindings (emacs), or specialized input handling.
 
 ```typescript
-import { CustomEditor, type ExtensionAPI } from "@mariozechner/pi-coding-agent"; 
+import { CustomEditor, type ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import { matchesKey, truncateToWidth } from "@mariozechner/pi-tui";
 
 type Mode = "normal" | "insert";
@@ -843,28 +805,25 @@ class VimEditor extends CustomEditor {
     if (matchesKey(data, "escape")) {
       if (this.mode === "insert") {
         this.mode = "normal";
-        return;   
-
+        return;
       }
       // In normal mode, escape aborts agent (handled by CustomEditor)
       super.handleInput(data);
       return;
     }
 
-    // Insert mode: pass everything to CustomEditor  
+    // Insert mode: pass everything to CustomEditor
     if (this.mode === "insert") {
       super.handleInput(data);
       return;
     }
 
-    // Normal mode: vim-style navigation 
+    // Normal mode: vim-style navigation
     switch (data) {
       case "i": this.mode = "insert"; return;
-
       case "h": super.handleInput("\x1b[D"); return; // Left
       case "j": super.handleInput("\x1b[B"); return; // Down
       case "k": super.handleInput("\x1b[A"); return; // Up
-
       case "l": super.handleInput("\x1b[C"); return; // Right
     }
     // Pass unhandled keys to super (ctrl+c, etc.), but filter printable chars
@@ -886,7 +845,6 @@ class VimEditor extends CustomEditor {
 }
 
 export default function (pi: ExtensionAPI) {
-
   pi.on("session_start", (_event, ctx) => {
     // Factory receives theme and keybindings from the app
     ctx.ui.setEditorComponent((tui, theme, keybindings) =>
@@ -894,20 +852,18 @@ export default function (pi: ExtensionAPI) {
     );
   });
 }
-
 ```
 
-**Key points:**   
+**Key points:**
 
 - **Extend `CustomEditor`** (not base `Editor`) to get app keybindings (escape to abort, ctrl+d to exit, model switching, etc.)
 - **Call `super.handleInput(data)`** for keys you don't handle
-
 - **Factory pattern**: `setEditorComponent` receives a factory function that gets `tui`, `theme`, and `keybindings`
 - **Pass `undefined`** to restore the default editor: `ctx.ui.setEditorComponent(undefined)`
 
 **Examples:** [modal-editor.ts](../examples/extensions/modal-editor.ts)
 
-## Key Rules  
+## Key Rules
 
 1. **Always use theme from callback** - Don't import theme directly. Use `theme` from the `ctx.ui.custom((tui, theme, keybindings, done) => ...)` callback.
 
@@ -917,15 +873,15 @@ export default function (pi: ExtensionAPI) {
 
 4. **Return the three-method object** - Custom components need `{ render, invalidate, handleInput }`.
 
-5. **Use existing components** - `SelectList`, `SettingsList`, `BorderedLoader` cover 90% of cases. Don't rebuild them. 
+5. **Use existing components** - `SelectList`, `SettingsList`, `BorderedLoader` cover 90% of cases. Don't rebuild them.
 
 ## Examples
 
 - **Selection UI**: [examples/extensions/preset.ts](../examples/extensions/preset.ts) - SelectList with DynamicBorder framing
 - **Async with cancel**: [examples/extensions/qna.ts](../examples/extensions/qna.ts) - BorderedLoader for LLM calls
-- **Settings toggles**: [examples/extensions/tools.ts](../examples/extensions/tools.ts) - SettingsList for tool enable/disable   
+- **Settings toggles**: [examples/extensions/tools.ts](../examples/extensions/tools.ts) - SettingsList for tool enable/disable
 - **Status indicators**: [examples/extensions/plan-mode.ts](../examples/extensions/plan-mode.ts) - setStatus and setWidget
 - **Custom footer**: [examples/extensions/custom-footer.ts](../examples/extensions/custom-footer.ts) - setFooter with stats
-- **Custom editor**: [examples/extensions/modal-editor.ts](../examples/extensions/modal-editor.ts) - Vim-like modal editing 
+- **Custom editor**: [examples/extensions/modal-editor.ts](../examples/extensions/modal-editor.ts) - Vim-like modal editing
 - **Snake game**: [examples/extensions/snake.ts](../examples/extensions/snake.ts) - Full game with keyboard input, game loop
 - **Custom tool rendering**: [examples/extensions/todo.ts](../examples/extensions/todo.ts) - renderCall and renderResult

@@ -1,5 +1,5 @@
 import { getKeybindings } from "../keybindings.js";
-import { decodeKittyPrintable } from "../keys.js";   
+import { decodeKittyPrintable } from "../keys.js";
 import { KillRing } from "../kill-ring.js";
 import { type Component, CURSOR_MARKER, type Focusable } from "../tui.js";
 import { UndoStack } from "../undo-stack.js";
@@ -10,7 +10,7 @@ const segmenter = getSegmenter();
 interface InputState {
 	value: string;
 	cursor: number;
-}  
+}
 
 /**
  * Input component - single-line text input with horizontal scrolling
@@ -21,7 +21,7 @@ export class Input implements Component, Focusable {
 	public onSubmit?: (value: string) => void;
 	public onEscape?: () => void;
 
-	/** Focusable interface - set by TUI when focus changes */   
+	/** Focusable interface - set by TUI when focus changes */
 	focused: boolean = false;
 
 	// Bracketed paste mode buffering
@@ -30,18 +30,16 @@ export class Input implements Component, Focusable {
 
 	// Kill ring for Emacs-style kill/yank operations
 	private killRing = new KillRing();
-
 	private lastAction: "kill" | "yank" | "type-word" | null = null;
 
 	// Undo support
 	private undoStack = new UndoStack<InputState>();
 
 	getValue(): string {
-		return this.value;  
+		return this.value;
 	}
 
 	setValue(value: string): void {
-
 		this.value = value;
 		this.cursor = Math.min(this.cursor, value.length);
 	}
@@ -55,13 +53,13 @@ export class Input implements Component, Focusable {
 		if (data.includes("\x1b[200~")) {
 			this.isInPaste = true;
 			this.pasteBuffer = "";
-			data = data.replace("\x1b[200~", "");  
+			data = data.replace("\x1b[200~", "");
 		}
 
 		// If we're in a paste, buffer the data
-		if (this.isInPaste) {   
+		if (this.isInPaste) {
 			// Check if this chunk contains the end marker
-			this.pasteBuffer += data;  
+			this.pasteBuffer += data;
 
 			const endIndex = this.pasteBuffer.indexOf("\x1b[201~");
 			if (endIndex !== -1) {
@@ -72,23 +70,21 @@ export class Input implements Component, Focusable {
 				this.handlePaste(pasteContent);
 
 				// Reset paste state
-				this.isInPaste = false; 
+				this.isInPaste = false;
 
 				// Handle any remaining input after the paste marker
-				const remaining = this.pasteBuffer.substring(endIndex + 6); // 6 = length of \x1b[201~ 
+				const remaining = this.pasteBuffer.substring(endIndex + 6); // 6 = length of \x1b[201~
 				this.pasteBuffer = "";
 				if (remaining) {
 					this.handleInput(remaining);
 				}
-
 			}
-
 			return;
 		}
 
 		const kb = getKeybindings();
 
-		// Escape/Cancel   
+		// Escape/Cancel
 		if (kb.matches(data, "tui.select.cancel")) {
 			if (this.onEscape) this.onEscape();
 			return;
@@ -107,11 +103,10 @@ export class Input implements Component, Focusable {
 		}
 
 		// Deletion
-
 		if (kb.matches(data, "tui.editor.deleteCharBackward")) {
 			this.handleBackspace();
 			return;
-		}  
+		}
 
 		if (kb.matches(data, "tui.editor.deleteCharForward")) {
 			this.handleForwardDelete();
@@ -130,13 +125,12 @@ export class Input implements Component, Focusable {
 
 		if (kb.matches(data, "tui.editor.deleteToLineStart")) {
 			this.deleteToLineStart();
-
 			return;
 		}
 
 		if (kb.matches(data, "tui.editor.deleteToLineEnd")) {
 			this.deleteToLineEnd();
-			return;   
+			return;
 		}
 
 		// Kill ring actions
@@ -146,18 +140,15 @@ export class Input implements Component, Focusable {
 		}
 		if (kb.matches(data, "tui.editor.yankPop")) {
 			this.yankPop();
-
-			return;  
+			return;
 		}
 
 		// Cursor movement
 		if (kb.matches(data, "tui.editor.cursorLeft")) {
 			this.lastAction = null;
-
 			if (this.cursor > 0) {
-
 				const beforeCursor = this.value.slice(0, this.cursor);
-				const graphemes = [...segmenter.segment(beforeCursor)];   
+				const graphemes = [...segmenter.segment(beforeCursor)];
 				const lastGrapheme = graphemes[graphemes.length - 1];
 				this.cursor -= lastGrapheme ? lastGrapheme.segment.length : 1;
 			}
@@ -167,7 +158,6 @@ export class Input implements Component, Focusable {
 		if (kb.matches(data, "tui.editor.cursorRight")) {
 			this.lastAction = null;
 			if (this.cursor < this.value.length) {
-
 				const afterCursor = this.value.slice(this.cursor);
 				const graphemes = [...segmenter.segment(afterCursor)];
 				const firstGrapheme = graphemes[0];
@@ -183,7 +173,6 @@ export class Input implements Component, Focusable {
 		}
 
 		if (kb.matches(data, "tui.editor.cursorLineEnd")) {
-
 			this.lastAction = null;
 			this.cursor = this.value.length;
 			return;
@@ -192,39 +181,32 @@ export class Input implements Component, Focusable {
 		if (kb.matches(data, "tui.editor.cursorWordLeft")) {
 			this.moveWordBackwards();
 			return;
-
 		}
 
 		if (kb.matches(data, "tui.editor.cursorWordRight")) {
-
 			this.moveWordForwards();
-
 			return;
 		}
 
 		// Kitty CSI-u printable character (e.g. \x1b[97u for 'a').
 		// Terminals with Kitty protocol flag 1 (disambiguate) send CSI-u for all keys,
-		// including plain printable characters. Decode before the control-char check  
+		// including plain printable characters. Decode before the control-char check
 		// since CSI-u sequences contain \x1b which would be rejected.
 		const kittyPrintable = decodeKittyPrintable(data);
 		if (kittyPrintable !== undefined) {
-
 			this.insertCharacter(kittyPrintable);
 			return;
 		}
 
 		// Regular character input - accept printable characters including Unicode,
 		// but reject control characters (C0: 0x00-0x1F, DEL: 0x7F, C1: 0x80-0x9F)
-
 		const hasControlChars = [...data].some((ch) => {
-			const code = ch.charCodeAt(0);  
+			const code = ch.charCodeAt(0);
 			return code < 32 || code === 0x7f || (code >= 0x80 && code <= 0x9f);
 		});
 		if (!hasControlChars) {
-
 			this.insertCharacter(data);
 		}
-
 	}
 
 	private insertCharacter(char: string): void {
@@ -242,25 +224,22 @@ export class Input implements Component, Focusable {
 		this.lastAction = null;
 		if (this.cursor > 0) {
 			this.pushUndo();
-			const beforeCursor = this.value.slice(0, this.cursor);  
-
+			const beforeCursor = this.value.slice(0, this.cursor);
 			const graphemes = [...segmenter.segment(beforeCursor)];
 			const lastGrapheme = graphemes[graphemes.length - 1];
 			const graphemeLength = lastGrapheme ? lastGrapheme.segment.length : 1;
 			this.value = this.value.slice(0, this.cursor - graphemeLength) + this.value.slice(this.cursor);
 			this.cursor -= graphemeLength;
 		}
-
-	} 
+	}
 
 	private handleForwardDelete(): void {
-		this.lastAction = null;   
+		this.lastAction = null;
 		if (this.cursor < this.value.length) {
 			this.pushUndo();
 			const afterCursor = this.value.slice(this.cursor);
 			const graphemes = [...segmenter.segment(afterCursor)];
-			const firstGrapheme = graphemes[0];   
-
+			const firstGrapheme = graphemes[0];
 			const graphemeLength = firstGrapheme ? firstGrapheme.segment.length : 1;
 			this.value = this.value.slice(0, this.cursor) + this.value.slice(this.cursor + graphemeLength);
 		}
@@ -270,8 +249,7 @@ export class Input implements Component, Focusable {
 		if (this.cursor === 0) return;
 		this.pushUndo();
 		const deletedText = this.value.slice(0, this.cursor);
-
-		this.killRing.push(deletedText, { prepend: true, accumulate: this.lastAction === "kill" }); 
+		this.killRing.push(deletedText, { prepend: true, accumulate: this.lastAction === "kill" });
 		this.lastAction = "kill";
 		this.value = this.value.slice(this.cursor);
 		this.cursor = 0;
@@ -279,8 +257,7 @@ export class Input implements Component, Focusable {
 
 	private deleteToLineEnd(): void {
 		if (this.cursor >= this.value.length) return;
-
-		this.pushUndo(); 
+		this.pushUndo();
 		const deletedText = this.value.slice(this.cursor);
 		this.killRing.push(deletedText, { prepend: false, accumulate: this.lastAction === "kill" });
 		this.lastAction = "kill";
@@ -291,15 +268,14 @@ export class Input implements Component, Focusable {
 		if (this.cursor === 0) return;
 
 		// Save lastAction before cursor movement (moveWordBackwards resets it)
-
 		const wasKill = this.lastAction === "kill";
 
 		this.pushUndo();
 
-		const oldCursor = this.cursor;   
+		const oldCursor = this.cursor;
 		this.moveWordBackwards();
 		const deleteFrom = this.cursor;
-		this.cursor = oldCursor;   
+		this.cursor = oldCursor;
 
 		const deletedText = this.value.slice(deleteFrom, this.cursor);
 		this.killRing.push(deletedText, { prepend: true, accumulate: wasKill });
@@ -323,9 +299,8 @@ export class Input implements Component, Focusable {
 		this.cursor = oldCursor;
 
 		const deletedText = this.value.slice(this.cursor, deleteTo);
-
 		this.killRing.push(deletedText, { prepend: false, accumulate: wasKill });
-		this.lastAction = "kill";   
+		this.lastAction = "kill";
 
 		this.value = this.value.slice(0, this.cursor) + this.value.slice(deleteTo);
 	}
@@ -348,17 +323,15 @@ export class Input implements Component, Focusable {
 
 		// Delete the previously yanked text (still at end of ring before rotation)
 		const prevText = this.killRing.peek() || "";
-		this.value = this.value.slice(0, this.cursor - prevText.length) + this.value.slice(this.cursor);  
+		this.value = this.value.slice(0, this.cursor - prevText.length) + this.value.slice(this.cursor);
 		this.cursor -= prevText.length;
 
-		// Rotate and insert new entry 
-
+		// Rotate and insert new entry
 		this.killRing.rotate();
 		const text = this.killRing.peek() || "";
 		this.value = this.value.slice(0, this.cursor) + text + this.value.slice(this.cursor);
 		this.cursor += text.length;
 		this.lastAction = "yank";
-
 	}
 
 	private pushUndo(): void {
@@ -376,10 +349,9 @@ export class Input implements Component, Focusable {
 	private moveWordBackwards(): void {
 		if (this.cursor === 0) {
 			return;
-		}   
+		}
 
 		this.lastAction = null;
-
 		const textBeforeCursor = this.value.slice(0, this.cursor);
 		const graphemes = [...segmenter.segment(textBeforeCursor)];
 
@@ -390,31 +362,27 @@ export class Input implements Component, Focusable {
 
 		if (graphemes.length > 0) {
 			const lastGrapheme = graphemes[graphemes.length - 1]?.segment || "";
-			if (isPunctuationChar(lastGrapheme)) {   
+			if (isPunctuationChar(lastGrapheme)) {
 				// Skip punctuation run
 				while (graphemes.length > 0 && isPunctuationChar(graphemes[graphemes.length - 1]?.segment || "")) {
 					this.cursor -= graphemes.pop()?.segment.length || 0;
 				}
-
 			} else {
 				// Skip word run
 				while (
-
 					graphemes.length > 0 &&
 					!isWhitespaceChar(graphemes[graphemes.length - 1]?.segment || "") &&
 					!isPunctuationChar(graphemes[graphemes.length - 1]?.segment || "")
 				) {
 					this.cursor -= graphemes.pop()?.segment.length || 0;
-
 				}
-			} 
+			}
 		}
-
-	} 
+	}
 
 	private moveWordForwards(): void {
-		if (this.cursor >= this.value.length) {  
-			return;  
+		if (this.cursor >= this.value.length) {
+			return;
 		}
 
 		this.lastAction = null;
@@ -425,8 +393,8 @@ export class Input implements Component, Focusable {
 
 		// Skip leading whitespace
 		while (!next.done && isWhitespaceChar(next.value.segment)) {
-			this.cursor += next.value.segment.length; 
-			next = iterator.next();  
+			this.cursor += next.value.segment.length;
+			next = iterator.next();
 		}
 
 		if (!next.done) {
@@ -469,14 +437,14 @@ export class Input implements Component, Focusable {
 		const availableWidth = width - prompt.length;
 
 		if (availableWidth <= 0) {
-			return [prompt]; 
+			return [prompt];
 		}
 
-		let visibleText = "";  
+		let visibleText = "";
 		let cursorDisplay = this.cursor;
 		const totalWidth = visibleWidth(this.value);
 
-		if (totalWidth < availableWidth) {  
+		if (totalWidth < availableWidth) {
 			// Everything fits (leave room for cursor at end)
 			visibleText = this.value;
 		} else {
@@ -487,14 +455,13 @@ export class Input implements Component, Focusable {
 
 			if (scrollWidth > 0) {
 				const halfWidth = Math.floor(scrollWidth / 2);
-				let startCol = 0; 
+				let startCol = 0;
 
 				if (cursorCol < halfWidth) {
 					// Cursor near start
-					startCol = 0;  
-
+					startCol = 0;
 				} else if (cursorCol > totalWidth - halfWidth) {
-					// Cursor near end 
+					// Cursor near end
 					startCol = Math.max(0, totalWidth - scrollWidth);
 				} else {
 					// Cursor in middle
@@ -504,23 +471,22 @@ export class Input implements Component, Focusable {
 				visibleText = sliceByColumn(this.value, startCol, scrollWidth, true);
 				const beforeCursor = sliceByColumn(this.value, startCol, Math.max(0, cursorCol - startCol), true);
 				cursorDisplay = beforeCursor.length;
-			} else {  
+			} else {
 				visibleText = "";
 				cursorDisplay = 0;
-			} 
+			}
 		}
 
-		// Build line with fake cursor 
-		// Insert cursor character at cursor position   
+		// Build line with fake cursor
+		// Insert cursor character at cursor position
 		const graphemes = [...segmenter.segment(visibleText.slice(cursorDisplay))];
 		const cursorGrapheme = graphemes[0];
 
-		const beforeCursor = visibleText.slice(0, cursorDisplay);  
+		const beforeCursor = visibleText.slice(0, cursorDisplay);
 		const atCursor = cursorGrapheme?.segment ?? " "; // Character at cursor, or space if at end
+		const afterCursor = visibleText.slice(cursorDisplay + atCursor.length);
 
-		const afterCursor = visibleText.slice(cursorDisplay + atCursor.length); 
-
-		// Hardware cursor marker (zero-width, emitted before fake cursor for IME positioning)   
+		// Hardware cursor marker (zero-width, emitted before fake cursor for IME positioning)
 		const marker = this.focused ? CURSOR_MARKER : "";
 
 		// Use inverse video to show cursor
@@ -528,8 +494,7 @@ export class Input implements Component, Focusable {
 		const textWithCursor = beforeCursor + marker + cursorChar + afterCursor;
 
 		// Calculate visual width
-		const visualLength = visibleWidth(textWithCursor); 
-
+		const visualLength = visibleWidth(textWithCursor);
 		const padding = " ".repeat(Math.max(0, availableWidth - visualLength));
 		const line = prompt + textWithCursor + padding;
 

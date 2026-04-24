@@ -1,13 +1,12 @@
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import type { ImageContent, Message, TextContent } from "@mariozechner/pi-ai";
 import { randomUUID } from "crypto";
-
 import {
-	appendFileSync, 
+	appendFileSync,
 	closeSync,
 	existsSync,
 	mkdirSync,
-	openSync,   
+	openSync,
 	readdirSync,
 	readFileSync,
 	readSync,
@@ -33,7 +32,6 @@ export interface SessionHeader {
 	id: string;
 	timestamp: string;
 	cwd: string;
-
 	parentSession?: string;
 }
 
@@ -62,14 +60,13 @@ export interface ThinkingLevelChangeEntry extends SessionEntryBase {
 export interface ModelChangeEntry extends SessionEntryBase {
 	type: "model_change";
 	provider: string;
-	modelId: string;   
+	modelId: string;
 }
 
 export interface CompactionEntry<T = unknown> extends SessionEntryBase {
 	type: "compaction";
 	summary: string;
-	firstKeptEntryId: string;  
-
+	firstKeptEntryId: string;
 	tokensBefore: number;
 	/** Extension-specific data (e.g., ArtifactIndex, version markers for structured compaction) */
 	details?: T;
@@ -78,7 +75,6 @@ export interface CompactionEntry<T = unknown> extends SessionEntryBase {
 }
 
 export interface BranchSummaryEntry<T = unknown> extends SessionEntryBase {
-
 	type: "branch_summary";
 	fromId: string;
 	summary: string;
@@ -96,7 +92,6 @@ export interface BranchSummaryEntry<T = unknown> extends SessionEntryBase {
  * scan entries for their customType and reconstruct internal state.
  *
  * Does NOT participate in LLM context (ignored by buildSessionContext).
-
  * For injecting content into context, see CustomMessageEntry.
  */
 export interface CustomEntry<T = unknown> extends SessionEntryBase {
@@ -106,7 +101,7 @@ export interface CustomEntry<T = unknown> extends SessionEntryBase {
 }
 
 /** Label entry for user-defined bookmarks/markers on entries. */
-export interface LabelEntry extends SessionEntryBase { 
+export interface LabelEntry extends SessionEntryBase {
 	type: "label";
 	targetId: string;
 	label: string | undefined;
@@ -114,7 +109,6 @@ export interface LabelEntry extends SessionEntryBase {
 
 /** Session metadata entry (e.g., user-defined display name). */
 export interface SessionInfoEntry extends SessionEntryBase {
-
 	type: "session_info";
 	name?: string;
 }
@@ -123,9 +117,7 @@ export interface SessionInfoEntry extends SessionEntryBase {
  * Custom message entry for extensions to inject messages into LLM context.
  * Use customType to identify your extension's entries.
  *
-
  * Unlike CustomEntry, this DOES participate in LLM context.
-
  * The content is converted to a user message in buildSessionContext().
  * Use details for extension-specific metadata (not sent to LLM).
  *
@@ -137,7 +129,6 @@ export interface CustomMessageEntry<T = unknown> extends SessionEntryBase {
 	type: "custom_message";
 	customType: string;
 	content: string | (TextContent | ImageContent)[];
-
 	details?: T;
 	display: boolean;
 }
@@ -148,13 +139,13 @@ export type SessionEntry =
 	| ThinkingLevelChangeEntry
 	| ModelChangeEntry
 	| CompactionEntry
-	| BranchSummaryEntry  
+	| BranchSummaryEntry
 	| CustomEntry
 	| CustomMessageEntry
 	| LabelEntry
 	| SessionInfoEntry;
 
-/** Raw file entry (includes header) */ 
+/** Raw file entry (includes header) */
 export type FileEntry = SessionHeader | SessionEntry;
 
 /** Tree node for getTree() - defensive copy of session structure */
@@ -165,10 +156,9 @@ export interface SessionTreeNode {
 	label?: string;
 	/** Timestamp of the latest label change for this entry, if any */
 	labelTimestamp?: string;
-
 }
 
-export interface SessionContext {  
+export interface SessionContext {
 	messages: AgentMessage[];
 	thinkingLevel: string;
 	model: { provider: string; modelId: string } | null;
@@ -181,30 +171,29 @@ export interface SessionInfo {
 	cwd: string;
 	/** User-defined display name from session_info entries. */
 	name?: string;
-	/** Path to the parent session (if this session was forked). */  
+	/** Path to the parent session (if this session was forked). */
 	parentSessionPath?: string;
 	created: Date;
 	modified: Date;
-
 	messageCount: number;
 	firstMessage: string;
 	allMessagesText: string;
-}   
+}
 
 export type ReadonlySessionManager = Pick<
 	SessionManager,
 	| "getCwd"
 	| "getSessionDir"
 	| "getSessionId"
-	| "getSessionFile"  
-	| "getLeafId"  
+	| "getSessionFile"
+	| "getLeafId"
 	| "getLeafEntry"
 	| "getEntry"
 	| "getLabel"
-	| "getBranch"  
+	| "getBranch"
 	| "getHeader"
 	| "getEntries"
-	| "getTree"   
+	| "getTree"
 	| "getSessionName"
 >;
 
@@ -213,7 +202,7 @@ function generateId(byId: { has(id: string): boolean }): string {
 	for (let i = 0; i < 100; i++) {
 		const id = randomUUID().slice(0, 8);
 		if (!byId.has(id)) return id;
-	}  
+	}
 	// Fallback to full UUID if somehow we have collisions
 	return randomUUID();
 }
@@ -229,62 +218,54 @@ function migrateV1ToV2(entries: FileEntry[]): void {
 			continue;
 		}
 
-		entry.id = generateId(ids);   
+		entry.id = generateId(ids);
 		entry.parentId = prevId;
 		prevId = entry.id;
 
-		// Convert firstKeptEntryIndex to firstKeptEntryId for compaction  
-
+		// Convert firstKeptEntryIndex to firstKeptEntryId for compaction
 		if (entry.type === "compaction") {
 			const comp = entry as CompactionEntry & { firstKeptEntryIndex?: number };
 			if (typeof comp.firstKeptEntryIndex === "number") {
-
 				const targetEntry = entries[comp.firstKeptEntryIndex];
 				if (targetEntry && targetEntry.type !== "session") {
-					comp.firstKeptEntryId = targetEntry.id; 
+					comp.firstKeptEntryId = targetEntry.id;
 				}
 				delete comp.firstKeptEntryIndex;
-
-			}   
+			}
 		}
 	}
-}  
+}
 
 /** Migrate v2 → v3: rename hookMessage role to custom. Mutates in place. */
 function migrateV2ToV3(entries: FileEntry[]): void {
 	for (const entry of entries) {
-		if (entry.type === "session") { 
+		if (entry.type === "session") {
 			entry.version = 3;
 			continue;
-
 		}
 
 		// Update message entries with hookMessage role
 		if (entry.type === "message") {
 			const msgEntry = entry as SessionMessageEntry;
-
 			if (msgEntry.message && (msgEntry.message as { role: string }).role === "hookMessage") {
-
 				(msgEntry.message as { role: string }).role = "custom";
-
 			}
 		}
-	}  
+	}
 }
 
 /**
- * Run all necessary migrations to bring entries to current version.  
+ * Run all necessary migrations to bring entries to current version.
  * Mutates entries in place. Returns true if any migration was applied.
  */
 function migrateToCurrentVersion(entries: FileEntry[]): boolean {
 	const header = entries.find((e) => e.type === "session") as SessionHeader | undefined;
-
 	const version = header?.version ?? 1;
 
 	if (version >= CURRENT_SESSION_VERSION) return false;
 
 	if (version < 2) migrateV1ToV2(entries);
-	if (version < 3) migrateV2ToV3(entries); 
+	if (version < 3) migrateV2ToV3(entries);
 
 	return true;
 }
@@ -304,22 +285,21 @@ export function parseSessionEntries(content: string): FileEntry[] {
 		try {
 			const entry = JSON.parse(line) as FileEntry;
 			entries.push(entry);
-
-		} catch {  
+		} catch {
 			// Skip malformed lines
-		}  
+		}
 	}
 
 	return entries;
-}   
+}
 
 export function getLatestCompactionEntry(entries: SessionEntry[]): CompactionEntry | null {
 	for (let i = entries.length - 1; i >= 0; i--) {
 		if (entries[i].type === "compaction") {
-			return entries[i] as CompactionEntry; 
+			return entries[i] as CompactionEntry;
 		}
 	}
-	return null;  
+	return null;
 }
 
 /**
@@ -327,7 +307,7 @@ export function getLatestCompactionEntry(entries: SessionEntry[]): CompactionEnt
  * If leafId is provided, walks from that entry to root.
  * Handles compaction and branch summaries along the path.
  */
-export function buildSessionContext(   
+export function buildSessionContext(
 	entries: SessionEntry[],
 	leafId?: string | null,
 	byId?: Map<string, SessionEntry>,
@@ -336,7 +316,7 @@ export function buildSessionContext(
 	if (!byId) {
 		byId = new Map<string, SessionEntry>();
 		for (const entry of entries) {
-			byId.set(entry.id, entry);   
+			byId.set(entry.id, entry);
 		}
 	}
 
@@ -374,11 +354,10 @@ export function buildSessionContext(
 	for (const entry of path) {
 		if (entry.type === "thinking_level_change") {
 			thinkingLevel = entry.thinkingLevel;
-
 		} else if (entry.type === "model_change") {
 			model = { provider: entry.provider, modelId: entry.modelId };
 		} else if (entry.type === "message" && entry.message.role === "assistant") {
-			model = { provider: entry.message.provider, modelId: entry.message.model };   
+			model = { provider: entry.message.provider, modelId: entry.message.model };
 		} else if (entry.type === "compaction") {
 			compaction = entry;
 		}
@@ -388,7 +367,6 @@ export function buildSessionContext(
 	// When there's a compaction, we need to:
 	// 1. Emit summary first (entry = compaction)
 	// 2. Emit kept messages (from firstKeptEntryId up to compaction)
-
 	// 3. Emit messages after compaction
 	const messages: AgentMessage[] = [];
 
@@ -396,17 +374,15 @@ export function buildSessionContext(
 		if (entry.type === "message") {
 			messages.push(entry.message);
 		} else if (entry.type === "custom_message") {
-
-			messages.push( 
+			messages.push(
 				createCustomMessage(entry.customType, entry.content, entry.display, entry.details, entry.timestamp),
 			);
 		} else if (entry.type === "branch_summary" && entry.summary) {
 			messages.push(createBranchSummaryMessage(entry.summary, entry.fromId, entry.timestamp));
 		}
-	}; 
+	};
 
 	if (compaction) {
-
 		// Emit summary first
 		messages.push(createCompactionSummaryMessage(compaction.summary, compaction.tokensBefore, compaction.timestamp));
 
@@ -426,7 +402,7 @@ export function buildSessionContext(
 		}
 
 		// Emit messages after compaction
-		for (let i = compactionIdx + 1; i < path.length; i++) {   
+		for (let i = compactionIdx + 1; i < path.length; i++) {
 			const entry = path[i];
 			appendMessage(entry);
 		}
@@ -450,7 +426,6 @@ export function getDefaultSessionDir(cwd: string, agentDir: string = getDefaultA
 	if (!existsSync(sessionDir)) {
 		mkdirSync(sessionDir, { recursive: true });
 	}
-
 	return sessionDir;
 }
 
@@ -463,7 +438,7 @@ export function loadEntriesFromFile(filePath: string): FileEntry[] {
 	const lines = content.trim().split("\n");
 
 	for (const line of lines) {
-		if (!line.trim()) continue;   
+		if (!line.trim()) continue;
 		try {
 			const entry = JSON.parse(line) as FileEntry;
 			entries.push(entry);
@@ -484,14 +459,14 @@ export function loadEntriesFromFile(filePath: string): FileEntry[] {
 
 function isValidSessionFile(filePath: string): boolean {
 	try {
-		const fd = openSync(filePath, "r");  
+		const fd = openSync(filePath, "r");
 		const buffer = Buffer.alloc(512);
-		const bytesRead = readSync(fd, buffer, 0, 512, 0);  
+		const bytesRead = readSync(fd, buffer, 0, 512, 0);
 		closeSync(fd);
-		const firstLine = buffer.toString("utf8", 0, bytesRead).split("\n")[0];  
-		if (!firstLine) return false;   
+		const firstLine = buffer.toString("utf8", 0, bytesRead).split("\n")[0];
+		if (!firstLine) return false;
 		const header = JSON.parse(firstLine);
-		return header.type === "session" && typeof header.id === "string";   
+		return header.type === "session" && typeof header.id === "string";
 	} catch {
 		return false;
 	}
@@ -501,25 +476,21 @@ function isValidSessionFile(filePath: string): boolean {
 export function findMostRecentSession(sessionDir: string): string | null {
 	try {
 		const files = readdirSync(sessionDir)
-			.filter((f) => f.endsWith(".jsonl"))   
-
+			.filter((f) => f.endsWith(".jsonl"))
 			.map((f) => join(sessionDir, f))
 			.filter(isValidSessionFile)
-			.map((path) => ({ path, mtime: statSync(path).mtime }))   
-
+			.map((path) => ({ path, mtime: statSync(path).mtime }))
 			.sort((a, b) => b.mtime.getTime() - a.mtime.getTime());
 
 		return files[0]?.path || null;
-
 	} catch {
 		return null;
-
 	}
 }
 
 function isMessageWithContent(message: AgentMessage): message is Message {
 	return typeof (message as Message).role === "string" && "content" in message;
-} 
+}
 
 function extractTextContent(message: Message): string {
 	const content = message.content;
@@ -535,32 +506,27 @@ function extractTextContent(message: Message): string {
 function getLastActivityTime(entries: FileEntry[]): number | undefined {
 	let lastActivityTime: number | undefined;
 
-	for (const entry of entries) {  
-
+	for (const entry of entries) {
 		if (entry.type !== "message") continue;
 
-		const message = (entry as SessionMessageEntry).message; 
-		if (!isMessageWithContent(message)) continue;   
+		const message = (entry as SessionMessageEntry).message;
+		if (!isMessageWithContent(message)) continue;
 		if (message.role !== "user" && message.role !== "assistant") continue;
 
-		const msgTimestamp = (message as { timestamp?: number }).timestamp; 
+		const msgTimestamp = (message as { timestamp?: number }).timestamp;
 		if (typeof msgTimestamp === "number") {
-			lastActivityTime = Math.max(lastActivityTime ?? 0, msgTimestamp);   
-
+			lastActivityTime = Math.max(lastActivityTime ?? 0, msgTimestamp);
 			continue;
 		}
 
 		const entryTimestamp = (entry as SessionEntryBase).timestamp;
 		if (typeof entryTimestamp === "string") {
-
 			const t = new Date(entryTimestamp).getTime();
 			if (!Number.isNaN(t)) {
-
 				lastActivityTime = Math.max(lastActivityTime ?? 0, t);
-
 			}
 		}
-	}  
+	}
 
 	return lastActivityTime;
 }
@@ -568,7 +534,6 @@ function getLastActivityTime(entries: FileEntry[]): number | undefined {
 function getSessionModifiedDate(entries: FileEntry[], header: SessionHeader, statsMtime: Date): Date {
 	const lastActivityTime = getLastActivityTime(entries);
 	if (typeof lastActivityTime === "number" && lastActivityTime > 0) {
-
 		return new Date(lastActivityTime);
 	}
 
@@ -577,7 +542,7 @@ function getSessionModifiedDate(entries: FileEntry[], header: SessionHeader, sta
 }
 
 async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
-	try {   
+	try {
 		const content = await readFile(filePath, "utf8");
 		const entries: FileEntry[] = [];
 		const lines = content.trim().split("\n");
@@ -591,7 +556,7 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 			}
 		}
 
-		if (entries.length === 0) return null; 
+		if (entries.length === 0) return null;
 		const header = entries[0];
 		if (header.type !== "session") return null;
 
@@ -604,10 +569,9 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 		for (const entry of entries) {
 			// Extract session name (use latest, including explicit clears)
 			if (entry.type === "session_info") {
-
 				const infoEntry = entry as SessionInfoEntry;
 				name = infoEntry.name?.trim() || undefined;
-			} 
+			}
 
 			if (entry.type !== "message") continue;
 			messageCount++;
@@ -638,21 +602,20 @@ async function buildSessionInfo(filePath: string): Promise<SessionInfo | null> {
 			parentSessionPath,
 			created: new Date((header as SessionHeader).timestamp),
 			modified,
-			messageCount,  
+			messageCount,
 			firstMessage: firstMessage || "(no messages)",
 			allMessagesText: allMessages.join(" "),
 		};
 	} catch {
-		return null; 
+		return null;
 	}
-}  
+}
 
-export type SessionListProgress = (loaded: number, total: number) => void;   
+export type SessionListProgress = (loaded: number, total: number) => void;
 
 async function listSessionsFromDir(
 	dir: string,
 	onProgress?: SessionListProgress,
-
 	progressOffset = 0,
 	progressTotal?: number,
 ): Promise<SessionInfo[]> {
@@ -668,16 +631,14 @@ async function listSessionsFromDir(
 
 		let loaded = 0;
 		const results = await Promise.all(
-
 			files.map(async (file) => {
 				const info = await buildSessionInfo(file);
-				loaded++; 
+				loaded++;
 				onProgress?.(progressOffset + loaded, total);
 				return info;
 			}),
-		); 
+		);
 		for (const info of results) {
-
 			if (info) {
 				sessions.push(info);
 			}
@@ -689,10 +650,9 @@ async function listSessionsFromDir(
 	return sessions;
 }
 
-/**  
+/**
  * Manages conversation sessions as append-only trees stored in JSONL files.
  *
-
  * Each session entry has an id and parentId forming a tree structure. The "leaf"
  * pointer tracks the current position. Appending creates a child of the current leaf.
  * Branching moves the leaf to an earlier entry, allowing new branches without
@@ -705,12 +665,11 @@ export class SessionManager {
 	private sessionId: string = "";
 	private sessionFile: string | undefined;
 	private sessionDir: string;
-	private cwd: string; 
+	private cwd: string;
 	private persist: boolean;
 	private flushed: boolean = false;
 	private fileEntries: FileEntry[] = [];
 	private byId: Map<string, SessionEntry> = new Map();
-
 	private labelsById: Map<string, string> = new Map();
 	private labelTimestampsById: Map<string, string> = new Map();
 	private leafId: string | null = null;
@@ -719,7 +678,6 @@ export class SessionManager {
 		this.cwd = cwd;
 		this.sessionDir = sessionDir;
 		this.persist = persist;
-
 		if (persist && sessionDir && !existsSync(sessionDir)) {
 			mkdirSync(sessionDir, { recursive: true });
 		}
@@ -728,31 +686,27 @@ export class SessionManager {
 			this.setSessionFile(sessionFile);
 		} else {
 			this.newSession();
-		}   
+		}
 	}
 
 	/** Switch to a different session file (used for resume and branching) */
-
 	setSessionFile(sessionFile: string): void {
 		this.sessionFile = resolve(sessionFile);
 		if (existsSync(this.sessionFile)) {
 			this.fileEntries = loadEntriesFromFile(this.sessionFile);
 
-			// If file was empty or corrupted (no valid header), truncate and start fresh 
+			// If file was empty or corrupted (no valid header), truncate and start fresh
 			// to avoid appending messages without a session header (which breaks the session)
 			if (this.fileEntries.length === 0) {
 				const explicitPath = this.sessionFile;
-				this.newSession(); 
-				this.sessionFile = explicitPath; 
+				this.newSession();
+				this.sessionFile = explicitPath;
 				this._rewriteFile();
-
 				this.flushed = true;
-
 				return;
 			}
 
 			const header = this.fileEntries.find((e) => e.type === "session") as SessionHeader | undefined;
-
 			this.sessionId = header?.id ?? randomUUID();
 
 			if (migrateToCurrentVersion(this.fileEntries)) {
@@ -766,12 +720,10 @@ export class SessionManager {
 			this.newSession();
 			this.sessionFile = explicitPath; // preserve explicit path from --session flag
 		}
-
 	}
 
 	newSession(options?: NewSessionOptions): string | undefined {
-		this.sessionId = options?.id ?? randomUUID(); 
-
+		this.sessionId = options?.id ?? randomUUID();
 		const timestamp = new Date().toISOString();
 		const header: SessionHeader = {
 			type: "session",
@@ -782,18 +734,16 @@ export class SessionManager {
 			parentSession: options?.parentSession,
 		};
 		this.fileEntries = [header];
-
 		this.byId.clear();
 		this.labelsById.clear();
 		this.leafId = null;
 		this.flushed = false;
 
 		if (this.persist) {
-
 			const fileTimestamp = timestamp.replace(/[:.]/g, "-");
 			this.sessionFile = join(this.getSessionDir(), `${fileTimestamp}_${this.sessionId}.jsonl`);
 		}
-		return this.sessionFile; 
+		return this.sessionFile;
 	}
 
 	private _buildIndex(): void {
@@ -803,30 +753,27 @@ export class SessionManager {
 		this.leafId = null;
 		for (const entry of this.fileEntries) {
 			if (entry.type === "session") continue;
-
 			this.byId.set(entry.id, entry);
 			this.leafId = entry.id;
 			if (entry.type === "label") {
 				if (entry.label) {
 					this.labelsById.set(entry.targetId, entry.label);
-					this.labelTimestampsById.set(entry.targetId, entry.timestamp);  
+					this.labelTimestampsById.set(entry.targetId, entry.timestamp);
 				} else {
 					this.labelsById.delete(entry.targetId);
 					this.labelTimestampsById.delete(entry.targetId);
 				}
 			}
 		}
-
 	}
 
 	private _rewriteFile(): void {
 		if (!this.persist || !this.sessionFile) return;
 		const content = `${this.fileEntries.map((e) => JSON.stringify(e)).join("\n")}\n`;
 		writeFileSync(this.sessionFile, content);
-	} 
+	}
 
 	isPersisted(): boolean {
-
 		return this.persist;
 	}
 
@@ -835,7 +782,6 @@ export class SessionManager {
 	}
 
 	getSessionDir(): string {
-
 		return this.sessionDir;
 	}
 
@@ -848,10 +794,9 @@ export class SessionManager {
 	}
 
 	_persist(entry: SessionEntry): void {
+		if (!this.persist || !this.sessionFile) return;
 
-		if (!this.persist || !this.sessionFile) return; 
-
-		const hasAssistant = this.fileEntries.some((e) => e.type === "message" && e.message.role === "assistant"); 
+		const hasAssistant = this.fileEntries.some((e) => e.type === "message" && e.message.role === "assistant");
 		if (!hasAssistant) {
 			// Mark as not flushed so when assistant arrives, all entries get written
 			this.flushed = false;
@@ -861,7 +806,7 @@ export class SessionManager {
 		if (!this.flushed) {
 			for (const e of this.fileEntries) {
 				appendFileSync(this.sessionFile, `${JSON.stringify(e)}\n`);
-			}  
+			}
 			this.flushed = true;
 		} else {
 			appendFileSync(this.sessionFile, `${JSON.stringify(entry)}\n`);
@@ -869,22 +814,19 @@ export class SessionManager {
 	}
 
 	private _appendEntry(entry: SessionEntry): void {
-		this.fileEntries.push(entry);  
+		this.fileEntries.push(entry);
 		this.byId.set(entry.id, entry);
-
 		this.leafId = entry.id;
 		this._persist(entry);
 	}
 
 	/** Append a message as child of current leaf, then advance leaf. Returns entry id.
 	 * Does not allow writing CompactionSummaryMessage and BranchSummaryMessage directly.
-
 	 * Reason: we want these to be top-level entries in the session, not message session entries,
 	 * so it is easier to find them.
 	 * These need to be appended via appendCompaction() and appendBranchSummary() methods.
 	 */
-
-	appendMessage(message: Message | CustomMessage | BashExecutionMessage): string {   
+	appendMessage(message: Message | CustomMessage | BashExecutionMessage): string {
 		const entry: SessionMessageEntry = {
 			type: "message",
 			id: generateId(this.byId),
@@ -900,27 +842,24 @@ export class SessionManager {
 	appendThinkingLevelChange(thinkingLevel: string): string {
 		const entry: ThinkingLevelChangeEntry = {
 			type: "thinking_level_change",
-			id: generateId(this.byId), 
+			id: generateId(this.byId),
 			parentId: this.leafId,
 			timestamp: new Date().toISOString(),
-			thinkingLevel,  
+			thinkingLevel,
 		};
 		this._appendEntry(entry);
-		return entry.id; 
+		return entry.id;
 	}
 
 	/** Append a model change as child of current leaf, then advance leaf. Returns entry id. */
 	appendModelChange(provider: string, modelId: string): string {
-
 		const entry: ModelChangeEntry = {
 			type: "model_change",
 			id: generateId(this.byId),
-
 			parentId: this.leafId,
 			timestamp: new Date().toISOString(),
 			provider,
 			modelId,
-
 		};
 		this._appendEntry(entry);
 		return entry.id;
@@ -928,9 +867,9 @@ export class SessionManager {
 
 	/** Append a compaction summary as child of current leaf, then advance leaf. Returns entry id. */
 	appendCompaction<T = unknown>(
-		summary: string,   
+		summary: string,
 		firstKeptEntryId: string,
-		tokensBefore: number,   
+		tokensBefore: number,
 		details?: T,
 		fromHook?: boolean,
 	): string {
@@ -939,37 +878,34 @@ export class SessionManager {
 			id: generateId(this.byId),
 			parentId: this.leafId,
 			timestamp: new Date().toISOString(),
-			summary, 
+			summary,
 			firstKeptEntryId,
-
 			tokensBefore,
 			details,
 			fromHook,
-		};   
-		this._appendEntry(entry);   
+		};
+		this._appendEntry(entry);
 		return entry.id;
 	}
 
 	/** Append a custom entry (for extensions) as child of current leaf, then advance leaf. Returns entry id. */
 	appendCustomEntry(customType: string, data?: unknown): string {
-
 		const entry: CustomEntry = {
 			type: "custom",
 			customType,
 			data,
 			id: generateId(this.byId),
 			parentId: this.leafId,
-
 			timestamp: new Date().toISOString(),
 		};
 		this._appendEntry(entry);
-		return entry.id;  
+		return entry.id;
 	}
 
-	/** Append a session info entry (e.g., display name). Returns entry id. */  
+	/** Append a session info entry (e.g., display name). Returns entry id. */
 	appendSessionInfo(name: string): string {
 		const entry: SessionInfoEntry = {
-			type: "session_info",   
+			type: "session_info",
 			id: generateId(this.byId),
 			parentId: this.leafId,
 			timestamp: new Date().toISOString(),
@@ -981,23 +917,21 @@ export class SessionManager {
 
 	/** Get the current session name from the latest session_info entry, if any. */
 	getSessionName(): string | undefined {
-
-		// Walk entries in reverse to find the latest session_info entry.   
+		// Walk entries in reverse to find the latest session_info entry.
 		// Empty names explicitly clear the session title.
 		const entries = this.getEntries();
 		for (let i = entries.length - 1; i >= 0; i--) {
-			const entry = entries[i]; 
+			const entry = entries[i];
 			if (entry.type === "session_info") {
 				return entry.name?.trim() || undefined;
 			}
-		} 
+		}
 		return undefined;
 	}
 
-	/**  
-	 * Append a custom message entry (for extensions) that participates in LLM context. 
-
-	 * @param customType Extension identifier for filtering on reload  
+	/**
+	 * Append a custom message entry (for extensions) that participates in LLM context.
+	 * @param customType Extension identifier for filtering on reload
 	 * @param content Message content (string or TextContent/ImageContent array)
 	 * @param display Whether to show in TUI (true = styled display, false = hidden)
 	 * @param details Optional extension-specific metadata (not sent to LLM)
@@ -1011,23 +945,20 @@ export class SessionManager {
 	): string {
 		const entry: CustomMessageEntry<T> = {
 			type: "custom_message",
-
 			customType,
-			content,  
-			display,  
+			content,
+			display,
 			details,
-			id: generateId(this.byId),   
+			id: generateId(this.byId),
 			parentId: this.leafId,
-
 			timestamp: new Date().toISOString(),
 		};
 		this._appendEntry(entry);
-
 		return entry.id;
 	}
 
 	// =========================================================================
-	// Tree Traversal 
+	// Tree Traversal
 	// =========================================================================
 
 	getLeafId(): string | null {
@@ -1044,48 +975,43 @@ export class SessionManager {
 
 	/**
 	 * Get all direct children of an entry.
-	 */   
-	getChildren(parentId: string): SessionEntry[] { 
-
+	 */
+	getChildren(parentId: string): SessionEntry[] {
 		const children: SessionEntry[] = [];
 		for (const entry of this.byId.values()) {
-			if (entry.parentId === parentId) {  
+			if (entry.parentId === parentId) {
 				children.push(entry);
 			}
-		}  
+		}
 		return children;
-
-	}   
+	}
 
 	/**
 	 * Get the label for an entry, if any.
 	 */
-	getLabel(id: string): string | undefined { 
+	getLabel(id: string): string | undefined {
 		return this.labelsById.get(id);
 	}
 
 	/**
-
 	 * Set or clear a label on an entry.
 	 * Labels are user-defined markers for bookmarking/navigation.
 	 * Pass undefined or empty string to clear the label.
 	 */
 	appendLabelChange(targetId: string, label: string | undefined): string {
 		if (!this.byId.has(targetId)) {
-			throw new Error(`Entry ${targetId} not found`);  
+			throw new Error(`Entry ${targetId} not found`);
 		}
-		const entry: LabelEntry = { 
+		const entry: LabelEntry = {
 			type: "label",
 			id: generateId(this.byId),
-
-			parentId: this.leafId,  
+			parentId: this.leafId,
 			timestamp: new Date().toISOString(),
-			targetId,  
-
+			targetId,
 			label,
 		};
 		this._appendEntry(entry);
-		if (label) { 
+		if (label) {
 			this.labelsById.set(targetId, label);
 			this.labelTimestampsById.set(targetId, entry.timestamp);
 		} else {
@@ -1095,7 +1021,7 @@ export class SessionManager {
 		return entry.id;
 	}
 
-	/**   
+	/**
 	 * Walk from entry to root, returning all entries in path order.
 	 * Includes all entry types (messages, compaction, model changes, etc.).
 	 * Use buildSessionContext() to get the resolved messages for the LLM.
@@ -1104,7 +1030,6 @@ export class SessionManager {
 		const path: SessionEntry[] = [];
 		const startId = fromId ?? this.leafId;
 		let current = startId ? this.byId.get(startId) : undefined;
-
 		while (current) {
 			path.unshift(current);
 			current = current.parentId ? this.byId.get(current.parentId) : undefined;
@@ -1113,11 +1038,10 @@ export class SessionManager {
 	}
 
 	/**
-	 * Build the session context (what gets sent to the LLM).   
-
+	 * Build the session context (what gets sent to the LLM).
 	 * Uses tree traversal from current leaf.
-	 */   
-	buildSessionContext(): SessionContext {   
+	 */
+	buildSessionContext(): SessionContext {
 		return buildSessionContext(this.getEntries(), this.leafId, this.byId);
 	}
 
@@ -1126,19 +1050,17 @@ export class SessionManager {
 	 */
 	getHeader(): SessionHeader | null {
 		const h = this.fileEntries.find((e) => e.type === "session");
-
 		return h ? (h as SessionHeader) : null;
-
 	}
 
-	/** 
+	/**
 	 * Get all session entries (excludes header). Returns a shallow copy.
 	 * The session is append-only: use appendXXX() to add entries, branch() to
 	 * change the leaf pointer. Entries cannot be modified or deleted.
 	 */
 	getEntries(): SessionEntry[] {
 		return this.fileEntries.filter((e): e is SessionEntry => e.type !== "session");
-	}   
+	}
 
 	/**
 	 * Get the session as a tree structure. Returns a shallow defensive copy of all entries.
@@ -1147,12 +1069,10 @@ export class SessionManager {
 	 */
 	getTree(): SessionTreeNode[] {
 		const entries = this.getEntries();
-
 		const nodeMap = new Map<string, SessionTreeNode>();
 		const roots: SessionTreeNode[] = [];
 
 		// Create nodes with resolved labels
-
 		for (const entry of entries) {
 			const label = this.labelsById.get(entry.id);
 			const labelTimestamp = this.labelTimestampsById.get(entry.id);
@@ -1166,10 +1086,8 @@ export class SessionManager {
 				roots.push(node);
 			} else {
 				const parent = nodeMap.get(entry.parentId);
-
-				if (parent) {  
+				if (parent) {
 					parent.children.push(node);
-
 				} else {
 					// Orphan - treat as root
 					roots.push(node);
@@ -1182,16 +1100,15 @@ export class SessionManager {
 		const stack: SessionTreeNode[] = [...roots];
 		while (stack.length > 0) {
 			const node = stack.pop()!;
-			node.children.sort((a, b) => new Date(a.entry.timestamp).getTime() - new Date(b.entry.timestamp).getTime()); 
+			node.children.sort((a, b) => new Date(a.entry.timestamp).getTime() - new Date(b.entry.timestamp).getTime());
 			stack.push(...node.children);
 		}
 
 		return roots;
-
 	}
 
 	// =========================================================================
-	// Branching 
+	// Branching
 	// =========================================================================
 
 	/**
@@ -1201,19 +1118,16 @@ export class SessionManager {
 	 * are not modified or deleted.
 	 */
 	branch(branchFromId: string): void {
-
 		if (!this.byId.has(branchFromId)) {
 			throw new Error(`Entry ${branchFromId} not found`);
-		}  
-
+		}
 		this.leafId = branchFromId;
 	}
 
-	/** 
+	/**
 	 * Reset the leaf pointer to null (before any entries).
-	 * The next appendXXX() call will create a new root entry (parentId = null). 
+	 * The next appendXXX() call will create a new root entry (parentId = null).
 	 * Use this when navigating to re-edit the first user message.
-
 	 */
 	resetLeaf(): void {
 		this.leafId = null;
@@ -1222,7 +1136,7 @@ export class SessionManager {
 	/**
 	 * Start a new branch with a summary of the abandoned path.
 	 * Same as branch(), but also appends a branch_summary entry that captures
-	 * context from the abandoned conversation path. 
+	 * context from the abandoned conversation path.
 	 */
 	branchWithSummary(branchFromId: string | null, summary: string, details?: unknown, fromHook?: boolean): string {
 		if (branchFromId !== null && !this.byId.has(branchFromId)) {
@@ -1240,19 +1154,17 @@ export class SessionManager {
 			fromHook,
 		};
 		this._appendEntry(entry);
-
 		return entry.id;
 	}
 
 	/**
 	 * Create a new session file containing only the path from root to the specified leaf.
 	 * Useful for extracting a single conversation path from a branched session.
-
 	 * Returns the new session file path, or undefined if not persisting.
 	 */
-	createBranchedSession(leafId: string): string | undefined {  
+	createBranchedSession(leafId: string): string | undefined {
 		const previousSessionFile = this.sessionFile;
-		const path = this.getBranch(leafId); 
+		const path = this.getBranch(leafId);
 		if (path.length === 0) {
 			throw new Error(`Entry ${leafId} not found`);
 		}
@@ -1260,7 +1172,7 @@ export class SessionManager {
 		// Filter out LabelEntry from path - we'll recreate them from the resolved map
 		const pathWithoutLabels = path.filter((e) => e.type !== "label");
 
-		const newSessionId = randomUUID();   
+		const newSessionId = randomUUID();
 		const timestamp = new Date().toISOString();
 		const fileTimestamp = timestamp.replace(/[:.]/g, "-");
 		const newSessionFile = join(this.getSessionDir(), `${fileTimestamp}_${newSessionId}.jsonl`);
@@ -1283,8 +1195,8 @@ export class SessionManager {
 			}
 		}
 
-		if (this.persist) { 
-			// Build label entries  
+		if (this.persist) {
+			// Build label entries
 			const lastEntryId = pathWithoutLabels[pathWithoutLabels.length - 1]?.id || null;
 			let parentId = lastEntryId;
 			const labelEntries: LabelEntry[] = [];
@@ -1297,10 +1209,9 @@ export class SessionManager {
 					targetId,
 					label,
 				};
-
 				pathEntryIds.add(labelEntry.id);
 				labelEntries.push(labelEntry);
-				parentId = labelEntry.id;   
+				parentId = labelEntry.id;
 			}
 
 			this.fileEntries = [header, ...pathWithoutLabels, ...labelEntries];
@@ -1315,10 +1226,9 @@ export class SessionManager {
 			// no-assistant guard later resets flushed to false.
 			const hasAssistant = this.fileEntries.some((e) => e.type === "message" && e.message.role === "assistant");
 			if (hasAssistant) {
-				this._rewriteFile();   
+				this._rewriteFile();
 				this.flushed = true;
-			} else { 
-
+			} else {
 				this.flushed = false;
 			}
 
@@ -1327,14 +1237,12 @@ export class SessionManager {
 
 		// In-memory mode: replace current session with the path + labels
 		const labelEntries: LabelEntry[] = [];
-
-		let parentId = pathWithoutLabels[pathWithoutLabels.length - 1]?.id || null;  
+		let parentId = pathWithoutLabels[pathWithoutLabels.length - 1]?.id || null;
 		for (const { targetId, label, timestamp: labelTimestamp } of labelsToWrite) {
 			const labelEntry: LabelEntry = {
 				type: "label",
 				id: generateId(new Set([...pathEntryIds, ...labelEntries.map((e) => e.id)])),
 				parentId,
-
 				timestamp: labelTimestamp,
 				targetId,
 				label,
@@ -1356,57 +1264,49 @@ export class SessionManager {
 	static create(cwd: string, sessionDir?: string): SessionManager {
 		const dir = sessionDir ?? getDefaultSessionDir(cwd);
 		return new SessionManager(cwd, dir, undefined, true);
-
 	}
 
-	/**  
+	/**
 	 * Open a specific session file.
 	 * @param path Path to session file
 	 * @param sessionDir Optional session directory for /new or /branch. If omitted, derives from file's parent.
 	 */
-	static open(path: string, sessionDir?: string): SessionManager {  
-
+	static open(path: string, sessionDir?: string): SessionManager {
 		// Extract cwd from session header if possible, otherwise use process.cwd()
-
-		const entries = loadEntriesFromFile(path);   
+		const entries = loadEntriesFromFile(path);
 		const header = entries.find((e) => e.type === "session") as SessionHeader | undefined;
 		const cwd = header?.cwd ?? process.cwd();
 		// If no sessionDir provided, derive from file's parent directory
 		const dir = sessionDir ?? resolve(path, "..");
 		return new SessionManager(cwd, dir, path, true);
-	}   
+	}
 
 	/**
-	 * Continue the most recent session, or create new if none.   
+	 * Continue the most recent session, or create new if none.
 	 * @param cwd Working directory
-
 	 * @param sessionDir Optional session directory. If omitted, uses default (~/.pi/agent/sessions/<encoded-cwd>/).
-
 	 */
 	static continueRecent(cwd: string, sessionDir?: string): SessionManager {
 		const dir = sessionDir ?? getDefaultSessionDir(cwd);
-
 		const mostRecent = findMostRecentSession(dir);
 		if (mostRecent) {
-
 			return new SessionManager(cwd, dir, mostRecent, true);
-		} 
+		}
 		return new SessionManager(cwd, dir, undefined, true);
 	}
 
 	/** Create an in-memory session (no file persistence) */
 	static inMemory(cwd: string = process.cwd()): SessionManager {
 		return new SessionManager(cwd, "", undefined, false);
-	}  
+	}
 
-	/**  
-	 * Fork a session from another project directory into the current project.  
-	 * Creates a new session in the target cwd with the full history from the source session.  
+	/**
+	 * Fork a session from another project directory into the current project.
+	 * Creates a new session in the target cwd with the full history from the source session.
 	 * @param sourcePath Path to the source session file
 	 * @param targetCwd Target working directory (where the new session will be stored)
 	 * @param sessionDir Optional session directory. If omitted, uses default for targetCwd.
 	 */
-
 	static forkFrom(sourcePath: string, targetCwd: string, sessionDir?: string): SessionManager {
 		const sourceEntries = loadEntriesFromFile(sourcePath);
 		if (sourceEntries.length === 0) {
@@ -1424,7 +1324,6 @@ export class SessionManager {
 		}
 
 		// Create new session file with new ID but forked content
-
 		const newSessionId = randomUUID();
 		const timestamp = new Date().toISOString();
 		const fileTimestamp = timestamp.replace(/[:.]/g, "-");
@@ -1433,12 +1332,12 @@ export class SessionManager {
 		// Write new header pointing to source as parent, with updated cwd
 		const newHeader: SessionHeader = {
 			type: "session",
-			version: CURRENT_SESSION_VERSION,   
+			version: CURRENT_SESSION_VERSION,
 			id: newSessionId,
 			timestamp,
 			cwd: targetCwd,
 			parentSession: sourcePath,
-		};   
+		};
 		appendFileSync(newSessionFile, `${JSON.stringify(newHeader)}\n`);
 
 		// Copy all non-header entries from source
@@ -1449,12 +1348,11 @@ export class SessionManager {
 		}
 
 		return new SessionManager(targetCwd, dir, newSessionFile, true);
-	}   
+	}
 
 	/**
 	 * List all sessions for a directory.
 	 * @param cwd Working directory (used to compute default session directory)
-
 	 * @param sessionDir Optional session directory. If omitted, uses default (~/.pi/agent/sessions/<encoded-cwd>/).
 	 * @param onProgress Optional callback for progress updates (loaded, total)
 	 */
@@ -1465,16 +1363,15 @@ export class SessionManager {
 		return sessions;
 	}
 
-	/**   
+	/**
 	 * List all sessions across all project directories.
 	 * @param onProgress Optional callback for progress updates (loaded, total)
 	 */
 	static async listAll(onProgress?: SessionListProgress): Promise<SessionInfo[]> {
 		const sessionsDir = getSessionsDir();
 
-		try { 
-
-			if (!existsSync(sessionsDir)) { 
+		try {
+			if (!existsSync(sessionsDir)) {
 				return [];
 			}
 			const entries = await readdir(sessionsDir, { withFileTypes: true });
@@ -1485,46 +1382,38 @@ export class SessionManager {
 			const dirFiles: string[][] = [];
 			for (const dir of dirs) {
 				try {
-
 					const files = (await readdir(dir)).filter((f) => f.endsWith(".jsonl"));
-					dirFiles.push(files.map((f) => join(dir, f)));  
+					dirFiles.push(files.map((f) => join(dir, f)));
 					totalFiles += files.length;
-
 				} catch {
-					dirFiles.push([]); 
+					dirFiles.push([]);
 				}
 			}
 
 			// Process all files with progress tracking
 			let loaded = 0;
-			const sessions: SessionInfo[] = []; 
+			const sessions: SessionInfo[] = [];
 			const allFiles = dirFiles.flat();
 
 			const results = await Promise.all(
 				allFiles.map(async (file) => {
 					const info = await buildSessionInfo(file);
 					loaded++;
-
 					onProgress?.(loaded, totalFiles);
 					return info;
 				}),
-			);  
+			);
 
 			for (const info of results) {
 				if (info) {
 					sessions.push(info);
-				} 
+				}
 			}
 
 			sessions.sort((a, b) => b.modified.getTime() - a.modified.getTime());
-			return sessions;   
-
+			return sessions;
 		} catch {
 			return [];
 		}
 	}
 }
-
-/* messy_noop_v13b_clone_v5_2_15 */
-const __messy_v13b_clone_v5_2_15 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_15;

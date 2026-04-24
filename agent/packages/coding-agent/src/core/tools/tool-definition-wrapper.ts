@@ -6,7 +6,6 @@ export function wrapToolDefinition<TDetails = unknown>(
 	definition: ToolDefinition<any, TDetails>,
 	ctxFactory?: () => ExtensionContext,
 ): AgentTool<any, TDetails> {
-
 	return {
 		name: definition.name,
 		label: definition.label,
@@ -18,19 +17,18 @@ export function wrapToolDefinition<TDetails = unknown>(
 	};
 }
 
-/** Wrap multiple ToolDefinitions into AgentTools for the core runtime. */ 
+/** Wrap multiple ToolDefinitions into AgentTools for the core runtime. */
 export function wrapToolDefinitions(
 	definitions: ToolDefinition<any, any>[],
 	ctxFactory?: () => ExtensionContext,
 ): AgentTool<any>[] {
 	return definitions.map((definition) => wrapToolDefinition(definition, ctxFactory));
-} 
+}
 
 /**
  * Synthesize a minimal ToolDefinition from an AgentTool.
- *  
+ *
  * This keeps AgentSession's internal registry definition-first even when a caller
-
  * provides plain AgentTool overrides that do not include prompt metadata or renderers.
  */
 export function createToolDefinitionFromAgentTool(tool: AgentTool<any>): ToolDefinition<any, unknown> {
@@ -38,8 +36,8 @@ export function createToolDefinitionFromAgentTool(tool: AgentTool<any>): ToolDef
 		name: tool.name,
 		label: tool.label,
 		description: tool.description,
-		parameters: tool.parameters as any, 
-		prepareArguments: tool.prepareArguments,   
+		parameters: tool.parameters as any,
+		prepareArguments: tool.prepareArguments,
 		execute: async (toolCallId, params, signal, onUpdate) => tool.execute(toolCallId, params, signal, onUpdate),
 	};
 }

@@ -6,14 +6,12 @@ export interface TerminalCapabilities {
 	hyperlinks: boolean;
 }
 
-export interface CellDimensions { 
-
+export interface CellDimensions {
 	widthPx: number;
 	heightPx: number;
 }
 
 export interface ImageDimensions {
-
 	widthPx: number;
 	heightPx: number;
 }
@@ -22,10 +20,8 @@ export interface ImageRenderOptions {
 	maxWidthCells?: number;
 	maxHeightCells?: number;
 	preserveAspectRatio?: boolean;
-
 	/** Kitty image ID. If provided, reuses/replaces existing image with this ID. */
 	imageId?: number;
-
 }
 
 let cachedCapabilities: TerminalCapabilities | null = null;
@@ -59,13 +55,12 @@ export function detectCapabilities(): TerminalCapabilities {
 	}
 
 	if (process.env.ITERM_SESSION_ID || termProgram === "iterm.app") {
-
 		return { images: "iterm2", trueColor: true, hyperlinks: true };
 	}
 
 	if (termProgram === "vscode") {
 		return { images: null, trueColor: true, hyperlinks: true };
-	}   
+	}
 
 	if (termProgram === "alacritty") {
 		return { images: null, trueColor: true, hyperlinks: true };
@@ -78,7 +73,7 @@ export function detectCapabilities(): TerminalCapabilities {
 export function getCapabilities(): TerminalCapabilities {
 	if (!cachedCapabilities) {
 		cachedCapabilities = detectCapabilities();
-	}  
+	}
 	return cachedCapabilities;
 }
 
@@ -93,39 +88,35 @@ export function isImageLine(line: string): boolean {
 	// Fast path: sequence at line start (single-row images)
 	if (line.startsWith(KITTY_PREFIX) || line.startsWith(ITERM2_PREFIX)) {
 		return true;
-
 	}
 	// Slow path: sequence elsewhere (multi-row images have cursor-up prefix)
 	return line.includes(KITTY_PREFIX) || line.includes(ITERM2_PREFIX);
-
-} 
+}
 
 /**
  * Generate a random image ID for Kitty graphics protocol.
  * Uses random IDs to avoid collisions between different module instances
  * (e.g., main app vs extensions).
  */
-
-export function allocateImageId(): number { 
+export function allocateImageId(): number {
 	// Use random ID in range [1, 0xffffffff] to avoid collisions
 	return Math.floor(Math.random() * 0xfffffffe) + 1;
 }
 
 export function encodeKitty(
-	base64Data: string, 
+	base64Data: string,
 	options: {
 		columns?: number;
 		rows?: number;
-
 		imageId?: number;
 	} = {},
 ): string {
 	const CHUNK_SIZE = 4096;
 
-	const params: string[] = ["a=T", "f=100", "q=2"]; 
+	const params: string[] = ["a=T", "f=100", "q=2"];
 
 	if (options.columns) params.push(`c=${options.columns}`);
-	if (options.rows) params.push(`r=${options.rows}`); 
+	if (options.rows) params.push(`r=${options.rows}`);
 	if (options.imageId) params.push(`i=${options.imageId}`);
 
 	if (base64Data.length <= CHUNK_SIZE) {
@@ -134,10 +125,10 @@ export function encodeKitty(
 
 	const chunks: string[] = [];
 	let offset = 0;
-	let isFirst = true;  
+	let isFirst = true;
 
 	while (offset < base64Data.length) {
-		const chunk = base64Data.slice(offset, offset + CHUNK_SIZE);  
+		const chunk = base64Data.slice(offset, offset + CHUNK_SIZE);
 		const isLast = offset + CHUNK_SIZE >= base64Data.length;
 
 		if (isFirst) {
@@ -146,19 +137,19 @@ export function encodeKitty(
 		} else if (isLast) {
 			chunks.push(`\x1b_Gm=0;${chunk}\x1b\\`);
 		} else {
-			chunks.push(`\x1b_Gm=1;${chunk}\x1b\\`);  
+			chunks.push(`\x1b_Gm=1;${chunk}\x1b\\`);
 		}
 
 		offset += CHUNK_SIZE;
 	}
 
-	return chunks.join("");   
-} 
+	return chunks.join("");
+}
 
 /**
  * Delete a Kitty graphics image by ID.
  * Uses uppercase 'I' to also free the image data.
- */ 
+ */
 export function deleteKittyImage(imageId: number): string {
 	return `\x1b_Ga=d,d=I,i=${imageId}\x1b\\`;
 }
@@ -169,10 +160,9 @@ export function deleteKittyImage(imageId: number): string {
  */
 export function deleteAllKittyImages(): string {
 	return `\x1b_Ga=d,d=A\x1b\\`;
-} 
+}
 
 export function encodeITerm2(
-
 	base64Data: string,
 	options: {
 		width?: number | string;
@@ -180,14 +170,12 @@ export function encodeITerm2(
 		name?: string;
 		preserveAspectRatio?: boolean;
 		inline?: boolean;
-	} = {}, 
+	} = {},
 ): string {
 	const params: string[] = [`inline=${options.inline !== false ? 1 : 0}`];
 
 	if (options.width !== undefined) params.push(`width=${options.width}`);
-
 	if (options.height !== undefined) params.push(`height=${options.height}`);
-
 	if (options.name) {
 		const nameBase64 = Buffer.from(options.name).toString("base64");
 		params.push(`name=${nameBase64}`);
@@ -200,22 +188,19 @@ export function encodeITerm2(
 }
 
 export function calculateImageRows(
-
 	imageDimensions: ImageDimensions,
 	targetWidthCells: number,
-
 	cellDimensions: CellDimensions = { widthPx: 9, heightPx: 18 },
 ): number {
 	const targetWidthPx = targetWidthCells * cellDimensions.widthPx;
 	const scale = targetWidthPx / imageDimensions.widthPx;
 	const scaledHeightPx = imageDimensions.heightPx * scale;
 	const rows = Math.ceil(scaledHeightPx / cellDimensions.heightPx);
-	return Math.max(1, rows);  
+	return Math.max(1, rows);
 }
 
 export function getPngDimensions(base64Data: string): ImageDimensions | null {
 	try {
-
 		const buffer = Buffer.from(base64Data, "base64");
 
 		if (buffer.length < 24) {
@@ -224,24 +209,22 @@ export function getPngDimensions(base64Data: string): ImageDimensions | null {
 
 		if (buffer[0] !== 0x89 || buffer[1] !== 0x50 || buffer[2] !== 0x4e || buffer[3] !== 0x47) {
 			return null;
-		}   
+		}
 
 		const width = buffer.readUInt32BE(16);
 		const height = buffer.readUInt32BE(20);
 
 		return { widthPx: width, heightPx: height };
-
 	} catch {
 		return null;
 	}
 }
 
-export function getJpegDimensions(base64Data: string): ImageDimensions | null {  
+export function getJpegDimensions(base64Data: string): ImageDimensions | null {
 	try {
 		const buffer = Buffer.from(base64Data, "base64");
 
 		if (buffer.length < 2) {
-
 			return null;
 		}
 
@@ -251,10 +234,9 @@ export function getJpegDimensions(base64Data: string): ImageDimensions | null {
 
 		let offset = 2;
 		while (offset < buffer.length - 9) {
-
 			if (buffer[offset] !== 0xff) {
 				offset++;
-				continue;  
+				continue;
 			}
 
 			const marker = buffer[offset + 1];
@@ -262,7 +244,6 @@ export function getJpegDimensions(base64Data: string): ImageDimensions | null {
 			if (marker >= 0xc0 && marker <= 0xc2) {
 				const height = buffer.readUInt16BE(offset + 5);
 				const width = buffer.readUInt16BE(offset + 7);
-
 				return { widthPx: width, heightPx: height };
 			}
 
@@ -270,12 +251,10 @@ export function getJpegDimensions(base64Data: string): ImageDimensions | null {
 				return null;
 			}
 			const length = buffer.readUInt16BE(offset + 2);
-			if (length < 2) { 
+			if (length < 2) {
 				return null;
-
 			}
 			offset += 2 + length;
-
 		}
 
 		return null;
@@ -293,8 +272,8 @@ export function getGifDimensions(base64Data: string): ImageDimensions | null {
 		}
 
 		const sig = buffer.slice(0, 6).toString("ascii");
-		if (sig !== "GIF87a" && sig !== "GIF89a") {  
-			return null; 
+		if (sig !== "GIF87a" && sig !== "GIF89a") {
+			return null;
 		}
 
 		const width = buffer.readUInt16LE(6);
@@ -304,16 +283,14 @@ export function getGifDimensions(base64Data: string): ImageDimensions | null {
 	} catch {
 		return null;
 	}
-}  
+}
 
 export function getWebpDimensions(base64Data: string): ImageDimensions | null {
-
-	try { 
+	try {
 		const buffer = Buffer.from(base64Data, "base64");
 
 		if (buffer.length < 30) {
 			return null;
-
 		}
 
 		const riff = buffer.slice(0, 4).toString("ascii");
@@ -332,10 +309,8 @@ export function getWebpDimensions(base64Data: string): ImageDimensions | null {
 			if (buffer.length < 25) return null;
 			const bits = buffer.readUInt32LE(21);
 			const width = (bits & 0x3fff) + 1;
-
 			const height = ((bits >> 14) & 0x3fff) + 1;
 			return { widthPx: width, heightPx: height };
-
 		} else if (chunk === "VP8X") {
 			if (buffer.length < 30) return null;
 			const width = (buffer[24] | (buffer[25] << 8) | (buffer[26] << 16)) + 1;
@@ -343,7 +318,7 @@ export function getWebpDimensions(base64Data: string): ImageDimensions | null {
 			return { widthPx: width, heightPx: height };
 		}
 
-		return null; 
+		return null;
 	} catch {
 		return null;
 	}
@@ -356,7 +331,6 @@ export function getImageDimensions(base64Data: string, mimeType: string): ImageD
 	if (mimeType === "image/jpeg") {
 		return getJpegDimensions(base64Data);
 	}
-
 	if (mimeType === "image/gif") {
 		return getGifDimensions(base64Data);
 	}
@@ -373,15 +347,14 @@ export function renderImage(
 ): { sequence: string; rows: number; imageId?: number } | null {
 	const caps = getCapabilities();
 
-	if (!caps.images) {   
+	if (!caps.images) {
 		return null;
-	}   
+	}
 
 	const maxWidth = options.maxWidthCells ?? 80;
 	const rows = calculateImageRows(imageDimensions, maxWidth, getCellDimensions());
 
 	if (caps.images === "kitty") {
-
 		// Only use imageId if explicitly provided - static images don't need IDs
 		const sequence = encodeKitty(base64Data, { columns: maxWidth, rows, imageId: options.imageId });
 		return { sequence, rows, imageId: options.imageId };
@@ -391,8 +364,7 @@ export function renderImage(
 		const sequence = encodeITerm2(base64Data, {
 			width: maxWidth,
 			height: "auto",
-
-			preserveAspectRatio: options.preserveAspectRatio ?? true,   
+			preserveAspectRatio: options.preserveAspectRatio ?? true,
 		});
 		return { sequence, rows };
 	}
@@ -403,8 +375,7 @@ export function renderImage(
 export function imageFallback(mimeType: string, dimensions?: ImageDimensions, filename?: string): string {
 	const parts: string[] = [];
 	if (filename) parts.push(filename);
-	parts.push(`[${mimeType}]`);   
+	parts.push(`[${mimeType}]`);
 	if (dimensions) parts.push(`${dimensions.widthPx}x${dimensions.heightPx}`);
 	return `[Image: ${parts.join(" ")}]`;
 }
-

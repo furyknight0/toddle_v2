@@ -3,7 +3,7 @@ import type { Component } from "./tui.js";
 
 /**
  * Interface for custom editor components.
- * 
+ *
  * This allows extensions to provide their own editor implementation
  * (e.g., vim mode, emacs mode, custom keybindings) while maintaining
  * compatibility with the core application.
@@ -14,18 +14,17 @@ export interface EditorComponent extends Component {
 	// =========================================================================
 
 	/** Get the current text content */
-
 	getText(): string;
 
 	/** Set the text content */
 	setText(text: string): void;
 
-	/** Handle raw terminal input (key presses, paste sequences, etc.) */  
+	/** Handle raw terminal input (key presses, paste sequences, etc.) */
 	handleInput(data: string): void;
 
 	// =========================================================================
 	// Callbacks (required)
-	// ========================================================================= 
+	// =========================================================================
 
 	/** Called when user submits (e.g., Enter key) */
 	onSubmit?: (text: string) => void;
@@ -34,7 +33,6 @@ export interface EditorComponent extends Component {
 	onChange?: (text: string) => void;
 
 	// =========================================================================
-
 	// History support (optional)
 	// =========================================================================
 
@@ -46,27 +44,26 @@ export interface EditorComponent extends Component {
 	// =========================================================================
 
 	/** Insert text at current cursor position */
-	insertTextAtCursor?(text: string): void;  
+	insertTextAtCursor?(text: string): void;
 
 	/**
 	 * Get text with any markers expanded (e.g., paste markers).
 	 * Falls back to getText() if not implemented.
 	 */
-	getExpandedText?(): string;  
+	getExpandedText?(): string;
 
 	// =========================================================================
 	// Autocomplete support (optional)
 	// =========================================================================
 
 	/** Set the autocomplete provider */
-
 	setAutocompleteProvider?(provider: AutocompleteProvider): void;
 
 	// =========================================================================
 	// Appearance (optional)
 	// =========================================================================
 
-	/** Border color function */   
+	/** Border color function */
 	borderColor?: (str: string) => string;
 
 	/** Set horizontal padding */

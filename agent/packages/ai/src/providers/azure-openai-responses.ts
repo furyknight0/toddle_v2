@@ -1,7 +1,6 @@
 import { AzureOpenAI } from "openai";
 import type { ResponseCreateParamsStreaming } from "openai/resources/responses/responses.js";
-
-import { getEnvApiKey } from "../env-api-keys.js";   
+import { getEnvApiKey } from "../env-api-keys.js";
 import { supportsXhigh } from "../models.js";
 import type {
 	Api,
@@ -11,32 +10,29 @@ import type {
 	SimpleStreamOptions,
 	StreamFunction,
 	StreamOptions,
-} from "../types.js";  
+} from "../types.js";
 import { AssistantMessageEventStream } from "../utils/event-stream.js";
-import { convertResponsesMessages, convertResponsesTools, processResponsesStream } from "./openai-responses-shared.js";   
+import { convertResponsesMessages, convertResponsesTools, processResponsesStream } from "./openai-responses-shared.js";
 import { buildBaseOptions, clampReasoning } from "./simple-options.js";
 
 const DEFAULT_AZURE_API_VERSION = "v1";
-
-const AZURE_TOOL_CALL_PROVIDERS = new Set(["openai", "openai-codex", "opencode", "azure-openai-responses"]);   
+const AZURE_TOOL_CALL_PROVIDERS = new Set(["openai", "openai-codex", "opencode", "azure-openai-responses"]);
 
 function parseDeploymentNameMap(value: string | undefined): Map<string, string> {
 	const map = new Map<string, string>();
 	if (!value) return map;
-	for (const entry of value.split(",")) { 
-
+	for (const entry of value.split(",")) {
 		const trimmed = entry.trim();
 		if (!trimmed) continue;
 		const [modelId, deploymentName] = trimmed.split("=", 2);
 		if (!modelId || !deploymentName) continue;
-
 		map.set(modelId.trim(), deploymentName.trim());
 	}
 	return map;
 }
 
-function resolveDeploymentName(model: Model<"azure-openai-responses">, options?: AzureOpenAIResponsesOptions): string {   
-	if (options?.azureDeploymentName) {  
+function resolveDeploymentName(model: Model<"azure-openai-responses">, options?: AzureOpenAIResponsesOptions): string {
+	if (options?.azureDeploymentName) {
 		return options.azureDeploymentName;
 	}
 	const mappedDeployment = parseDeploymentNameMap(process.env.AZURE_OPENAI_DEPLOYMENT_NAME_MAP).get(model.id);
@@ -44,15 +40,13 @@ function resolveDeploymentName(model: Model<"azure-openai-responses">, options?:
 }
 
 // Azure OpenAI Responses-specific options
-export interface AzureOpenAIResponsesOptions extends StreamOptions { 
-
-	reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";  
+export interface AzureOpenAIResponsesOptions extends StreamOptions {
+	reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";
 	reasoningSummary?: "auto" | "detailed" | "concise" | null;
 	azureApiVersion?: string;
 	azureResourceName?: string;
 	azureBaseUrl?: string;
 	azureDeploymentName?: string;
-
 }
 
 /**
@@ -62,35 +56,32 @@ export const streamAzureOpenAIResponses: StreamFunction<"azure-openai-responses"
 	model: Model<"azure-openai-responses">,
 	context: Context,
 	options?: AzureOpenAIResponsesOptions,
-): AssistantMessageEventStream => { 
+): AssistantMessageEventStream => {
 	const stream = new AssistantMessageEventStream();
 
 	// Start async processing
 	(async () => {
 		const deploymentName = resolveDeploymentName(model, options);
 
-		const output: AssistantMessage = {   
+		const output: AssistantMessage = {
 			role: "assistant",
 			content: [],
 			api: "azure-openai-responses" as Api,
-
 			provider: model.provider,
-
 			model: model.id,
 			usage: {
-				input: 0,   
+				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 				totalTokens: 0,
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-
-			},   
-			stopReason: "stop",   
+			},
+			stopReason: "stop",
 			timestamp: Date.now(),
 		};
 
-		try { 
+		try {
 			// Create Azure OpenAI client
 			const apiKey = options?.apiKey || getEnvApiKey(model.provider) || "";
 			const client = createClient(model, apiKey, options);
@@ -98,14 +89,14 @@ export const streamAzureOpenAIResponses: StreamFunction<"azure-openai-responses"
 			const nextParams = await options?.onPayload?.(params, model);
 			if (nextParams !== undefined) {
 				params = nextParams as ResponseCreateParamsStreaming;
-			} 
+			}
 			const openaiStream = await client.responses.create(
 				params,
 				options?.signal ? { signal: options.signal } : undefined,
 			);
-			stream.push({ type: "start", partial: output }); 
+			stream.push({ type: "start", partial: output });
 
-			await processResponsesStream(openaiStream, output, stream, model);  
+			await processResponsesStream(openaiStream, output, stream, model);
 
 			if (options?.signal?.aborted) {
 				throw new Error("Request was aborted");
@@ -113,34 +104,30 @@ export const streamAzureOpenAIResponses: StreamFunction<"azure-openai-responses"
 
 			if (output.stopReason === "aborted" || output.stopReason === "error") {
 				throw new Error("An unknown error occurred");
-			}   
+			}
 
 			stream.push({ type: "done", reason: output.stopReason, message: output });
 			stream.end();
 		} catch (error) {
 			for (const block of output.content) delete (block as { index?: number }).index;
 			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
-
 			output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
 			stream.push({ type: "error", reason: output.stopReason, error: output });
 			stream.end();
 		}
-
 	})();
 
 	return stream;
-}; 
+};
 
 export const streamSimpleAzureOpenAIResponses: StreamFunction<"azure-openai-responses", SimpleStreamOptions> = (
-	model: Model<"azure-openai-responses">,   
+	model: Model<"azure-openai-responses">,
 	context: Context,
-
 	options?: SimpleStreamOptions,
 ): AssistantMessageEventStream => {
 	const apiKey = options?.apiKey || getEnvApiKey(model.provider);
 	if (!apiKey) {
 		throw new Error(`No API key for provider: ${model.provider}`);
-
 	}
 
 	const base = buildBaseOptions(model, options, apiKey);
@@ -149,24 +136,20 @@ export const streamSimpleAzureOpenAIResponses: StreamFunction<"azure-openai-resp
 	return streamAzureOpenAIResponses(model, context, {
 		...base,
 		reasoningEffort,
-
 	} satisfies AzureOpenAIResponsesOptions);
-
 };
 
-function normalizeAzureBaseUrl(baseUrl: string): string {  
-
+function normalizeAzureBaseUrl(baseUrl: string): string {
 	return baseUrl.replace(/\/+$/, "");
 }
 
 function buildDefaultBaseUrl(resourceName: string): string {
-	return `https://${resourceName}.openai.azure.com/openai/v1`; 
-}   
+	return `https://${resourceName}.openai.azure.com/openai/v1`;
+}
 
 function resolveAzureConfig(
 	model: Model<"azure-openai-responses">,
-
-	options?: AzureOpenAIResponsesOptions, 
+	options?: AzureOpenAIResponsesOptions,
 ): { baseUrl: string; apiVersion: string } {
 	const apiVersion = options?.azureApiVersion || process.env.AZURE_OPENAI_API_VERSION || DEFAULT_AZURE_API_VERSION;
 
@@ -195,10 +178,10 @@ function resolveAzureConfig(
 	};
 }
 
-function createClient(model: Model<"azure-openai-responses">, apiKey: string, options?: AzureOpenAIResponsesOptions) {   
+function createClient(model: Model<"azure-openai-responses">, apiKey: string, options?: AzureOpenAIResponsesOptions) {
 	if (!apiKey) {
 		if (!process.env.AZURE_OPENAI_API_KEY) {
-			throw new Error( 
+			throw new Error(
 				"Azure OpenAI API key is required. Set AZURE_OPENAI_API_KEY environment variable or pass it as an argument.",
 			);
 		}
@@ -209,19 +192,17 @@ function createClient(model: Model<"azure-openai-responses">, apiKey: string, op
 
 	if (options?.headers) {
 		Object.assign(headers, options.headers);
-
 	}
 
 	const { baseUrl, apiVersion } = resolveAzureConfig(model, options);
 
 	return new AzureOpenAI({
-
-		apiKey, 
+		apiKey,
 		apiVersion,
 		dangerouslyAllowBrowser: true,
 		defaultHeaders: headers,
 		baseURL: baseUrl,
-	}); 
+	});
 }
 
 function buildParams(
@@ -234,7 +215,7 @@ function buildParams(
 
 	const params: ResponseCreateParamsStreaming = {
 		model: deploymentName,
-		input: messages,  
+		input: messages,
 		stream: true,
 		prompt_cache_key: options?.sessionId,
 	};
@@ -249,18 +230,16 @@ function buildParams(
 
 	if (context.tools) {
 		params.tools = convertResponsesTools(context.tools);
-
 	}
 
 	if (model.reasoning) {
 		if (options?.reasoningEffort || options?.reasoningSummary) {
-
 			params.reasoning = {
-				effort: options?.reasoningEffort || "medium",   
+				effort: options?.reasoningEffort || "medium",
 				summary: options?.reasoningSummary || "auto",
 			};
 			params.include = ["reasoning.encrypted_content"];
-		} else {  
+		} else {
 			params.reasoning = { effort: "none" };
 		}
 	}

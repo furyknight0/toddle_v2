@@ -1,8 +1,7 @@
-import type { Component } from "../tui.js"; 
+import type { Component } from "../tui.js";
 
 /**
- * Spacer component that renders empty lines 
-
+ * Spacer component that renders empty lines
  */
 export class Spacer implements Component {
 	private lines: number;
@@ -11,21 +10,19 @@ export class Spacer implements Component {
 		this.lines = lines;
 	}
 
-	setLines(lines: number): void {  
+	setLines(lines: number): void {
 		this.lines = lines;
 	}
 
 	invalidate(): void {
 		// No cached state to invalidate currently
-	}  
+	}
 
 	render(_width: number): string[] {
 		const result: string[] = [];
-		for (let i = 0; i < this.lines; i++) { 
-
+		for (let i = 0; i < this.lines; i++) {
 			result.push("");
-		}  
+		}
 		return result;
 	}
 }
-

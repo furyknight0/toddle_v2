@@ -2,7 +2,6 @@ import * as Diff from "diff";
 import { theme } from "../theme/theme.js";
 
 /**
-
  * Parse diff line to extract prefix, line number, and content.
  * Format: "+123 content" or "-123 content" or " 123 content" or "     ..."
  */
@@ -14,8 +13,7 @@ function parseDiffLine(line: string): { prefix: string; lineNum: string; content
 
 /**
  * Replace tabs with spaces for consistent rendering.
-
- */   
+ */
 function replaceTabs(text: string): string {
 	return text.replace(/\t/g, "   ");
 }
@@ -23,8 +21,7 @@ function replaceTabs(text: string): string {
 /**
  * Compute word-level diff and render with inverse on changed parts.
  * Uses diffWords which groups whitespace with adjacent words for cleaner highlighting.
-
- * Strips leading whitespace from inverse to avoid highlighting indentation.  
+ * Strips leading whitespace from inverse to avoid highlighting indentation.
  */
 function renderIntraLineDiff(oldContent: string, newContent: string): { removedLine: string; addedLine: string } {
 	const wordDiff = Diff.diffWords(oldContent, newContent);
@@ -37,18 +34,16 @@ function renderIntraLineDiff(oldContent: string, newContent: string): { removedL
 	for (const part of wordDiff) {
 		if (part.removed) {
 			let value = part.value;
-			// Strip leading whitespace from the first removed part 
+			// Strip leading whitespace from the first removed part
 			if (isFirstRemoved) {
 				const leadingWs = value.match(/^(\s*)/)?.[1] || "";
 				value = value.slice(leadingWs.length);
 				removedLine += leadingWs;
-
 				isFirstRemoved = false;
 			}
-			if (value) { 
+			if (value) {
 				removedLine += theme.inverse(value);
 			}
-
 		} else if (part.added) {
 			let value = part.value;
 			// Strip leading whitespace from the first added part
@@ -56,13 +51,12 @@ function renderIntraLineDiff(oldContent: string, newContent: string): { removedL
 				const leadingWs = value.match(/^(\s*)/)?.[1] || "";
 				value = value.slice(leadingWs.length);
 				addedLine += leadingWs;
-
 				isFirstAdded = false;
 			}
 			if (value) {
 				addedLine += theme.inverse(value);
 			}
-		} else { 
+		} else {
 			removedLine += part.value;
 			addedLine += part.value;
 		}
@@ -77,15 +71,13 @@ export interface RenderDiffOptions {
 }
 
 /**
- * Render a diff string with colored lines and intra-line change highlighting.  
+ * Render a diff string with colored lines and intra-line change highlighting.
  * - Context lines: dim/gray
-
  * - Removed lines: red, with inverse on changed tokens
  * - Added lines: green, with inverse on changed tokens
-
  */
-export function renderDiff(diffText: string, _options: RenderDiffOptions = {}): string {  
-	const lines = diffText.split("\n");  
+export function renderDiff(diffText: string, _options: RenderDiffOptions = {}): string {
+	const lines = diffText.split("\n");
 	const result: string[] = [];
 
 	let i = 0;
@@ -100,12 +92,11 @@ export function renderDiff(diffText: string, _options: RenderDiffOptions = {}): 
 		}
 
 		if (parsed.prefix === "-") {
-			// Collect consecutive removed lines 
-
+			// Collect consecutive removed lines
 			const removedLines: { lineNum: string; content: string }[] = [];
-			while (i < lines.length) { 
+			while (i < lines.length) {
 				const p = parseDiffLine(lines[i]);
-				if (!p || p.prefix !== "-") break;   
+				if (!p || p.prefix !== "-") break;
 				removedLines.push({ lineNum: p.lineNum, content: p.content });
 				i++;
 			}
@@ -127,12 +118,11 @@ export function renderDiff(diffText: string, _options: RenderDiffOptions = {}): 
 
 				const { removedLine, addedLine } = renderIntraLineDiff(
 					replaceTabs(removed.content),
-					replaceTabs(added.content),  
+					replaceTabs(added.content),
 				);
 
 				result.push(theme.fg("toolDiffRemoved", `-${removed.lineNum} ${removedLine}`));
 				result.push(theme.fg("toolDiffAdded", `+${added.lineNum} ${addedLine}`));
-
 			} else {
 				// Show all removed lines first, then all added lines
 				for (const removed of removedLines) {
@@ -140,20 +130,17 @@ export function renderDiff(diffText: string, _options: RenderDiffOptions = {}): 
 				}
 				for (const added of addedLines) {
 					result.push(theme.fg("toolDiffAdded", `+${added.lineNum} ${replaceTabs(added.content)}`));
-
 				}
 			}
 		} else if (parsed.prefix === "+") {
 			// Standalone added line
-
 			result.push(theme.fg("toolDiffAdded", `+${parsed.lineNum} ${replaceTabs(parsed.content)}`));
 			i++;
 		} else {
 			// Context line
 			result.push(theme.fg("toolDiffContext", ` ${parsed.lineNum} ${replaceTabs(parsed.content)}`));
 			i++;
-
-		}  
+		}
 	}
 
 	return result.join("\n");

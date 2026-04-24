@@ -1,21 +1,20 @@
 import OpenAI from "openai";
 import type { ResponseCreateParamsStreaming } from "openai/resources/responses/responses.js";
 import { getEnvApiKey } from "../env-api-keys.js";
-import { supportsXhigh } from "../models.js";   
+import { supportsXhigh } from "../models.js";
 import type {
 	Api,
 	AssistantMessage,
 	CacheRetention,
 	Context,
 	Model,
-	SimpleStreamOptions, 
+	SimpleStreamOptions,
 	StreamFunction,
 	StreamOptions,
 	Usage,
 } from "../types.js";
 import { AssistantMessageEventStream } from "../utils/event-stream.js";
 import { buildCopilotDynamicHeaders, hasCopilotVisionInput } from "./github-copilot-headers.js";
-
 import { convertResponsesMessages, convertResponsesTools, processResponsesStream } from "./openai-responses-shared.js";
 import { buildBaseOptions, clampReasoning } from "./simple-options.js";
 
@@ -23,9 +22,9 @@ const OPENAI_TOOL_CALL_PROVIDERS = new Set(["openai", "openai-codex", "opencode"
 
 /**
  * Resolve cache retention preference.
- * Defaults to "short" and uses PI_CACHE_RETENTION for backward compatibility.   
+ * Defaults to "short" and uses PI_CACHE_RETENTION for backward compatibility.
  */
-function resolveCacheRetention(cacheRetention?: CacheRetention): CacheRetention { 
+function resolveCacheRetention(cacheRetention?: CacheRetention): CacheRetention {
 	if (cacheRetention) {
 		return cacheRetention;
 	}
@@ -36,19 +35,17 @@ function resolveCacheRetention(cacheRetention?: CacheRetention): CacheRetention 
 }
 
 /**
-
  * Get prompt cache retention based on cacheRetention and base URL.
  * Only applies to direct OpenAI API calls (api.openai.com).
- */  
+ */
 function getPromptCacheRetention(baseUrl: string, cacheRetention: CacheRetention): "24h" | undefined {
-	if (cacheRetention !== "long") { 
-		return undefined;   
-	} 
+	if (cacheRetention !== "long") {
+		return undefined;
+	}
 	if (baseUrl.includes("api.openai.com")) {
 		return "24h";
 	}
 	return undefined;
-
 }
 
 // OpenAI Responses-specific options
@@ -56,23 +53,22 @@ export interface OpenAIResponsesOptions extends StreamOptions {
 	reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";
 	reasoningSummary?: "auto" | "detailed" | "concise" | null;
 	serviceTier?: ResponseCreateParamsStreaming["service_tier"];
-} 
+}
 
 /**
  * Generate function for OpenAI Responses API
  */
 export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIResponsesOptions> = (
-	model: Model<"openai-responses">, 
+	model: Model<"openai-responses">,
 	context: Context,
 	options?: OpenAIResponsesOptions,
 ): AssistantMessageEventStream => {
 	const stream = new AssistantMessageEventStream();
 
-	// Start async processing  
+	// Start async processing
 	(async () => {
 		const output: AssistantMessage = {
 			role: "assistant",
-
 			content: [],
 			api: model.api as Api,
 			provider: model.provider,
@@ -83,7 +79,6 @@ export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIRes
 				cacheRead: 0,
 				cacheWrite: 0,
 				totalTokens: 0,
-
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 			},
 			stopReason: "stop",
@@ -93,28 +88,25 @@ export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIRes
 		try {
 			// Create OpenAI client
 			const apiKey = options?.apiKey || getEnvApiKey(model.provider) || "";
-
 			const client = createClient(model, context, apiKey, options?.headers);
-			let params = buildParams(model, context, options);   
+			let params = buildParams(model, context, options);
 			const nextParams = await options?.onPayload?.(params, model);
 			if (nextParams !== undefined) {
 				params = nextParams as ResponseCreateParamsStreaming;
 			}
 			const openaiStream = await client.responses.create(
 				params,
-
-				options?.signal ? { signal: options.signal } : undefined,   
+				options?.signal ? { signal: options.signal } : undefined,
 			);
-
 			stream.push({ type: "start", partial: output });
 
 			await processResponsesStream(openaiStream, output, stream, model, {
 				serviceTier: options?.serviceTier,
 				applyServiceTierPricing,
-			}); 
+			});
 
 			if (options?.signal?.aborted) {
-				throw new Error("Request was aborted");  
+				throw new Error("Request was aborted");
 			}
 
 			if (output.stopReason === "aborted" || output.stopReason === "error") {
@@ -122,12 +114,10 @@ export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIRes
 			}
 
 			stream.push({ type: "done", reason: output.stopReason, message: output });
-
 			stream.end();
-
 		} catch (error) {
 			for (const block of output.content) delete (block as { index?: number }).index;
-			output.stopReason = options?.signal?.aborted ? "aborted" : "error"; 
+			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
 			output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
 			stream.push({ type: "error", reason: output.stopReason, error: output });
 			stream.end();
@@ -139,15 +129,12 @@ export const streamOpenAIResponses: StreamFunction<"openai-responses", OpenAIRes
 
 export const streamSimpleOpenAIResponses: StreamFunction<"openai-responses", SimpleStreamOptions> = (
 	model: Model<"openai-responses">,
-
 	context: Context,
-
 	options?: SimpleStreamOptions,
 ): AssistantMessageEventStream => {
 	const apiKey = options?.apiKey || getEnvApiKey(model.provider);
 	if (!apiKey) {
 		throw new Error(`No API key for provider: ${model.provider}`);
-
 	}
 
 	const base = buildBaseOptions(model, options, apiKey);
@@ -156,11 +143,10 @@ export const streamSimpleOpenAIResponses: StreamFunction<"openai-responses", Sim
 	return streamOpenAIResponses(model, context, {
 		...base,
 		reasoningEffort,
-
 	} satisfies OpenAIResponsesOptions);
 };
 
-function createClient(   
+function createClient(
 	model: Model<"openai-responses">,
 	context: Context,
 	apiKey?: string,
@@ -176,7 +162,7 @@ function createClient(
 	}
 
 	const headers = { ...model.headers };
-	if (model.provider === "github-copilot") {   
+	if (model.provider === "github-copilot") {
 		const hasImages = hasCopilotVisionInput(context.messages);
 		const copilotHeaders = buildCopilotDynamicHeaders({
 			messages: context.messages,
@@ -196,7 +182,7 @@ function createClient(
 		dangerouslyAllowBrowser: true,
 		defaultHeaders: headers,
 	});
-}   
+}
 
 function buildParams(model: Model<"openai-responses">, context: Context, options?: OpenAIResponsesOptions) {
 	const messages = convertResponsesMessages(model, context, OPENAI_TOOL_CALL_PROVIDERS);
@@ -206,14 +192,13 @@ function buildParams(model: Model<"openai-responses">, context: Context, options
 		model: model.id,
 		input: messages,
 		stream: true,
-		prompt_cache_key: cacheRetention === "none" ? undefined : options?.sessionId,   
+		prompt_cache_key: cacheRetention === "none" ? undefined : options?.sessionId,
 		prompt_cache_retention: getPromptCacheRetention(model.baseUrl, cacheRetention),
 		store: false,
-
 	};
 
-	if (options?.maxTokens) {  
-		params.max_output_tokens = options?.maxTokens; 
+	if (options?.maxTokens) {
+		params.max_output_tokens = options?.maxTokens;
 	}
 
 	if (options?.temperature !== undefined) {
@@ -222,7 +207,7 @@ function buildParams(model: Model<"openai-responses">, context: Context, options
 
 	if (options?.serviceTier !== undefined) {
 		params.service_tier = options.serviceTier;
-	}   
+	}
 
 	if (context.tools) {
 		params.tools = convertResponsesTools(context.tools);
@@ -236,20 +221,19 @@ function buildParams(model: Model<"openai-responses">, context: Context, options
 			};
 			params.include = ["reasoning.encrypted_content"];
 		} else if (model.provider !== "github-copilot") {
-
 			params.reasoning = { effort: "none" };
-		}   
+		}
 	}
 
 	return params;
-}  
+}
 
 function getServiceTierCostMultiplier(serviceTier: ResponseCreateParamsStreaming["service_tier"] | undefined): number {
 	switch (serviceTier) {
 		case "flex":
 			return 0.5;
 		case "priority":
-			return 2;  
+			return 2;
 		default:
 			return 1;
 	}
@@ -257,13 +241,11 @@ function getServiceTierCostMultiplier(serviceTier: ResponseCreateParamsStreaming
 
 function applyServiceTierPricing(usage: Usage, serviceTier: ResponseCreateParamsStreaming["service_tier"] | undefined) {
 	const multiplier = getServiceTierCostMultiplier(serviceTier);
-
 	if (multiplier === 1) return;
 
 	usage.cost.input *= multiplier;
-	usage.cost.output *= multiplier;   
+	usage.cost.output *= multiplier;
 	usage.cost.cacheRead *= multiplier;
 	usage.cost.cacheWrite *= multiplier;
-
 	usage.cost.total = usage.cost.input + usage.cost.output + usage.cost.cacheRead + usage.cost.cacheWrite;
 }

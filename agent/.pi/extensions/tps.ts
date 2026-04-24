@@ -1,12 +1,10 @@
 import type { AssistantMessage } from "@mariozechner/pi-ai";
-
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent"; 
+import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 
 function isAssistantMessage(message: unknown): message is AssistantMessage {
 	if (!message || typeof message !== "object") return false;
 	const role = (message as { role?: unknown }).role;
 	return role === "assistant";
-
 }
 
 export default function (pi: ExtensionAPI) {
@@ -21,7 +19,7 @@ export default function (pi: ExtensionAPI) {
 		if (agentStartMs === null) return;
 
 		const elapsedMs = Date.now() - agentStartMs;
-		agentStartMs = null;  
+		agentStartMs = null;
 		if (elapsedMs <= 0) return;
 
 		let input = 0;
@@ -45,5 +43,5 @@ export default function (pi: ExtensionAPI) {
 		const tokensPerSecond = output / elapsedSeconds;
 		const message = `TPS ${tokensPerSecond.toFixed(1)} tok/s. out ${output.toLocaleString()}, in ${input.toLocaleString()}, cache r/w ${cacheRead.toLocaleString()}/${cacheWrite.toLocaleString()}, total ${totalTokens.toLocaleString()}, ${elapsedSeconds.toFixed(1)}s`;
 		ctx.ui.notify(message, "info");
-	}); 
+	});
 }

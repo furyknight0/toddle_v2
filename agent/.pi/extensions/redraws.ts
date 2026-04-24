@@ -8,9 +8,8 @@ import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import { Text } from "@mariozechner/pi-tui";
 
 export default function (pi: ExtensionAPI) {
-
-	pi.registerCommand("tui", {   
-		description: "Show TUI stats", 
+	pi.registerCommand("tui", {
+		description: "Show TUI stats",
 		handler: async (_args, ctx) => {
 			if (!ctx.hasUI) return;
 			let redraws = 0;
@@ -18,9 +17,7 @@ export default function (pi: ExtensionAPI) {
 				redraws = tui.fullRedraws;
 				done(undefined);
 				return new Text("", 0, 0);
-
 			});
-
 			ctx.ui.notify(`TUI full redraws: ${redraws}`, "info");
 		},
 	});

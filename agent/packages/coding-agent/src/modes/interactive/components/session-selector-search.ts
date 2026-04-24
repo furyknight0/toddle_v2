@@ -13,11 +13,10 @@ export interface ParsedSearchQuery {
 	error?: string;
 }
 
-export interface MatchResult { 
+export interface MatchResult {
 	matches: boolean;
 	/** Lower is better; only meaningful when matches === true */
-
-	score: number; 
+	score: number;
 }
 
 function normalizeWhitespaceLower(text: string): string {
@@ -25,7 +24,7 @@ function normalizeWhitespaceLower(text: string): string {
 }
 
 function getSessionSearchText(session: SessionInfo): string {
-	return `${session.id} ${session.name ?? ""} ${session.allMessagesText} ${session.cwd}`; 
+	return `${session.id} ${session.name ?? ""} ${session.allMessagesText} ${session.cwd}`;
 }
 
 export function hasSessionName(session: SessionInfo): boolean {
@@ -40,21 +39,17 @@ function matchesNameFilter(session: SessionInfo, filter: NameFilter): boolean {
 export function parseSearchQuery(query: string): ParsedSearchQuery {
 	const trimmed = query.trim();
 	if (!trimmed) {
-
 		return { mode: "tokens", tokens: [], regex: null };
-
 	}
 
 	// Regex mode: re:<pattern>
 	if (trimmed.startsWith("re:")) {
 		const pattern = trimmed.slice(3).trim();
 		if (!pattern) {
-
 			return { mode: "regex", tokens: [], regex: null, error: "Empty regex" };
 		}
-
 		try {
-			return { mode: "regex", tokens: [], regex: new RegExp(pattern, "i") }; 
+			return { mode: "regex", tokens: [], regex: new RegExp(pattern, "i") };
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err);
 			return { mode: "regex", tokens: [], regex: null, error: msg };
@@ -76,8 +71,7 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
 	};
 
 	for (let i = 0; i < trimmed.length; i++) {
-
-		const ch = trimmed[i]!; 
+		const ch = trimmed[i]!;
 		if (ch === '"') {
 			if (inQuote) {
 				flush("phrase");
@@ -91,7 +85,6 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
 
 		if (!inQuote && /\s/.test(ch)) {
 			flush("fuzzy");
-
 			continue;
 		}
 
@@ -109,7 +102,6 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
 			tokens: trimmed
 				.split(/\s+/)
 				.map((t) => t.trim())
-
 				.filter((t) => t.length > 0)
 				.map((t) => ({ kind: "fuzzy" as const, value: t })),
 			regex: null,
@@ -124,9 +116,9 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
 export function matchSession(session: SessionInfo, parsed: ParsedSearchQuery): MatchResult {
 	const text = getSessionSearchText(session);
 
-	if (parsed.mode === "regex") {   
+	if (parsed.mode === "regex") {
 		if (!parsed.regex) {
-			return { matches: false, score: 0 };  
+			return { matches: false, score: 0 };
 		}
 		const idx = text.search(parsed.regex);
 		if (idx < 0) return { matches: false, score: 0 };
@@ -138,14 +130,14 @@ export function matchSession(session: SessionInfo, parsed: ParsedSearchQuery): M
 	}
 
 	let totalScore = 0;
-	let normalizedText: string | null = null;   
+	let normalizedText: string | null = null;
 
 	for (const token of parsed.tokens) {
 		if (token.kind === "phrase") {
 			if (normalizedText === null) {
 				normalizedText = normalizeWhitespaceLower(text);
 			}
-			const phrase = normalizeWhitespaceLower(token.value); 
+			const phrase = normalizeWhitespaceLower(token.value);
 			if (!phrase) continue;
 			const idx = normalizedText.indexOf(phrase);
 			if (idx < 0) return { matches: false, score: 0 };
@@ -163,7 +155,7 @@ export function matchSession(session: SessionInfo, parsed: ParsedSearchQuery): M
 
 export function filterAndSortSessions(
 	sessions: SessionInfo[],
-	query: string,  
+	query: string,
 	sortMode: SortMode,
 	nameFilter: NameFilter = "all",
 ): SessionInfo[] {
@@ -172,28 +164,26 @@ export function filterAndSortSessions(
 	const trimmed = query.trim();
 	if (!trimmed) return nameFiltered;
 
-	const parsed = parseSearchQuery(query); 
-
+	const parsed = parseSearchQuery(query);
 	if (parsed.error) return [];
 
-	// Recent mode: filter only, keep incoming order.  
+	// Recent mode: filter only, keep incoming order.
 	if (sortMode === "recent") {
 		const filtered: SessionInfo[] = [];
 		for (const s of nameFiltered) {
 			const res = matchSession(s, parsed);
 			if (res.matches) filtered.push(s);
-		}   
+		}
 		return filtered;
 	}
 
-	// Relevance mode: sort by score, tie-break by modified desc.   
+	// Relevance mode: sort by score, tie-break by modified desc.
 	const scored: { session: SessionInfo; score: number }[] = [];
 	for (const s of nameFiltered) {
-
 		const res = matchSession(s, parsed);
 		if (!res.matches) continue;
 		scored.push({ session: s, score: res.score });
-	} 
+	}
 
 	scored.sort((a, b) => {
 		if (a.score !== b.score) return a.score - b.score;

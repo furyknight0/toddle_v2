@@ -10,7 +10,7 @@ Using AI to write code is fine. You can gain understanding by interrogating an a
 
 If you use an agent, run it from the `pi-mono` root directory so it picks up `AGENTS.md` automatically. Your agent must follow the rules and guidelines in that file.
 
-## First-Time Contributors   
+## First-Time Contributors
 
 We use an approval gate for new contributors:
 
@@ -25,7 +25,6 @@ This exists because AI makes it trivial to generate plausible-looking but low-qu
 ## Before Submitting a PR
 
 ```bash
-
 npm run check  # must pass with no errors
 ./test.sh      # must pass
 ```
@@ -36,7 +35,7 @@ If you're adding a new provider to `packages/ai`, see `AGENTS.md` for required t
 
 ## Philosophy
 
-pi's core is minimal. If your feature doesn't belong in the core, it should be an extension. PRs that bloat the core will likely be rejected.  
+pi's core is minimal. If your feature doesn't belong in the core, it should be an extension. PRs that bloat the core will likely be rejected.
 
 ## Questions?
 

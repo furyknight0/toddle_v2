@@ -1,4 +1,4 @@
-> pi can help you use the SDK. Ask it to build an integration for your use case. 
+> pi can help you use the SDK. Ask it to build an integration for your use case.
 
 # SDK
 
@@ -13,27 +13,22 @@ The SDK provides programmatic access to pi's agent capabilities. Use it to embed
 
 See [examples/sdk/](../examples/sdk/) for working examples from minimal to full control.
 
-## Quick Start 
+## Quick Start
 
 ```typescript
 import { AuthStorage, createAgentSession, ModelRegistry, SessionManager } from "@mariozechner/pi-coding-agent";
 
 // Set up credential storage and model registry
-
 const authStorage = AuthStorage.create();
-
 const modelRegistry = ModelRegistry.create(authStorage);
 
 const { session } = await createAgentSession({
-
   sessionManager: SessionManager.inMemory(),
   authStorage,
-
   modelRegistry,
 });
 
-session.subscribe((event) => { 
-
+session.subscribe((event) => {
   if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
     process.stdout.write(event.assistantMessageEvent.delta);
   }
@@ -54,7 +49,7 @@ The SDK is included in the main package. No separate installation needed.
 
 ### createAgentSession()
 
-The main factory function for a single `AgentSession`.   
+The main factory function for a single `AgentSession`.
 
 `createAgentSession()` uses a `ResourceLoader` to supply extensions, skills, prompt templates, themes, and context files. If you do not provide one, it uses `DefaultResourceLoader` with standard discovery.
 
@@ -65,7 +60,6 @@ import { createAgentSession } from "@mariozechner/pi-coding-agent";
 const { session } = await createAgentSession();
 
 // Custom: override specific options
-
 const { session } = await createAgentSession({
   model: myModel,
   tools: [readTool, bashTool],
@@ -75,16 +69,16 @@ const { session } = await createAgentSession({
 
 ### AgentSession
 
-The session manages agent lifecycle, message history, model state, compaction, and event streaming.  
+The session manages agent lifecycle, message history, model state, compaction, and event streaming.
 
 ```typescript
 interface AgentSession {
   // Send a prompt and wait for completion
   prompt(text: string, options?: PromptOptions): Promise<void>;
 
-  // Queue messages during streaming  
+  // Queue messages during streaming
   steer(text: string): Promise<void>;
-  followUp(text: string): Promise<void>; 
+  followUp(text: string): Promise<void>;
 
   // Subscribe to events (returns unsubscribe function)
   subscribe(listener: (event: AgentSessionEvent) => void): () => void;
@@ -93,7 +87,7 @@ interface AgentSession {
   sessionFile: string | undefined;
   sessionId: string;
 
-  // Model control  
+  // Model control
   setModel(model: Model): Promise<void>;
   setThinkingLevel(level: ThinkingLevel): void;
   cycleModel(): Promise<ModelCycleResult | undefined>;
@@ -119,25 +113,24 @@ interface AgentSession {
   // Cleanup
   dispose(): void;
 }
-
 ```
 
-Session replacement APIs such as new-session, resume, fork, and import live on `AgentSessionRuntimeHost`, not on `AgentSession`.  
+Session replacement APIs such as new-session, resume, fork, and import live on `AgentSessionRuntimeHost`, not on `AgentSession`.
 
 ### createAgentSessionRuntime() and AgentSessionRuntimeHost
 
-Use the runtime API when you need to replace the active session and rebuild cwd-bound runtime state. 
+Use the runtime API when you need to replace the active session and rebuild cwd-bound runtime state.
 This is the same layer used by the built-in interactive, print, and RPC modes.
 
 ```typescript
 import {
   AgentSessionRuntimeHost,
-  createAgentSessionRuntime, 
+  createAgentSessionRuntime,
   SessionManager,
 } from "@mariozechner/pi-coding-agent";
 
 const bootstrap = {
-  // Optional: authStorage, model, thinkingLevel, tools, customTools, resourceLoader  
+  // Optional: authStorage, model, thinkingLevel, tools, customTools, resourceLoader
 };
 
 const runtime = await createAgentSessionRuntime(bootstrap, {
@@ -148,10 +141,10 @@ const runtime = await createAgentSessionRuntime(bootstrap, {
 const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);
 ```
 
-`createAgentSessionRuntime()` returns an internal runtime bundle. `AgentSessionRuntimeHost` owns replacement of that bundle across:  
+`createAgentSessionRuntime()` returns an internal runtime bundle. `AgentSessionRuntimeHost` owns replacement of that bundle across:
 
 - `newSession()`
-- `switchSession()`  
+- `switchSession()`
 - `fork()`
 - `importFromJsonl()`
 
@@ -162,7 +155,6 @@ Important behavior:
 - if you use extensions, call `runtimeHost.session.bindExtensions(...)` again for the new session
 
 ```typescript
-
 let session = runtimeHost.session;
 let unsubscribe = session.subscribe(() => {});
 
@@ -170,16 +162,14 @@ await runtimeHost.newSession();
 
 unsubscribe();
 session = runtimeHost.session;
-
 unsubscribe = session.subscribe(() => {});
-
 ```
 
 ### Prompting and Message Queueing
 
 The `prompt()` method handles prompt templates, extension commands, and message sending:
 
-```typescript  
+```typescript
 // Basic prompt (when not streaming)
 await session.prompt("What files are here?");
 
@@ -191,7 +181,7 @@ await session.prompt("What's in this image?", {
 // During streaming: must specify how to queue the message
 await session.prompt("Stop and do this instead", { streamingBehavior: "steer" });
 await session.prompt("After you're done, also check X", { streamingBehavior: "followUp" });
-```   
+```
 
 **Behavior:**
 - **Extension commands** (e.g., `/mycommand`): Execute immediately, even during streaming. They manage their own LLM interaction via `pi.sendMessage()`.
@@ -202,11 +192,11 @@ For explicit queueing during streaming:
 
 ```typescript
 // Queue a steering message for delivery after the current assistant turn finishes its tool calls
-await session.steer("New instruction");  
+await session.steer("New instruction");
 
 // Wait for agent to finish (delivered only when agent stops)
 await session.followUp("After you're done, also do this");
-```  
+```
 
 Both `steer()` and `followUp()` expand file-based prompt templates but error on extension commands (extension commands cannot be queued).
 
@@ -223,33 +213,32 @@ const state = session.agent.state;
 // state.thinkingLevel: ThinkingLevel - current thinking level
 // state.systemPrompt: string - system prompt
 // state.tools: AgentTool[] - available tools
-
-// state.streamingMessage?: AgentMessage - current partial assistant message   
+// state.streamingMessage?: AgentMessage - current partial assistant message
 // state.errorMessage?: string - latest assistant error
 
 // Replace messages (useful for branching or restoration)
 session.agent.state.messages = messages; // copies the top-level array
 
-// Replace tools   
+// Replace tools
 session.agent.state.tools = tools; // copies the top-level array
 
 // Wait for agent to finish processing
 await session.agent.waitForIdle();
 ```
 
-### Events   
+### Events
 
 Subscribe to events to receive streaming output and lifecycle notifications.
 
 ```typescript
-session.subscribe((event) => {   
+session.subscribe((event) => {
   switch (event.type) {
     // Streaming text from assistant
     case "message_update":
       if (event.assistantMessageEvent.type === "text_delta") {
         process.stdout.write(event.assistantMessageEvent.delta);
       }
-      if (event.assistantMessageEvent.type === "thinking_delta") { 
+      if (event.assistantMessageEvent.type === "thinking_delta") {
         // Thinking output (if thinking enabled)
       }
       break;
@@ -257,10 +246,9 @@ session.subscribe((event) => {
     // Tool execution
     case "tool_execution_start":
       console.log(`Tool: ${event.toolName}`);
-
       break;
     case "tool_execution_update":
-      // Streaming tool output  
+      // Streaming tool output
       break;
     case "tool_execution_end":
       console.log(`Result: ${event.isError ? "error" : "success"}`);
@@ -268,10 +256,10 @@ session.subscribe((event) => {
     
     // Message lifecycle
     case "message_start":
-      // New message starting 
+      // New message starting
       break;
     case "message_end":
-      // Message complete  
+      // Message complete
       break;
     
     // Agent lifecycle
@@ -279,9 +267,7 @@ session.subscribe((event) => {
       // Agent started processing prompt
       break;
     case "agent_end":
-
-      // Agent finished (event.messages contains new messages)  
-
+      // Agent finished (event.messages contains new messages)
       break;
     
     // Turn lifecycle (one LLM response + tool calls)
@@ -294,7 +280,6 @@ session.subscribe((event) => {
     
     // Session events (queue, compaction, retry)
     case "queue_update":
-
       console.log(event.steering, event.followUp);
       break;
     case "compaction_start":
@@ -311,8 +296,7 @@ session.subscribe((event) => {
 ### Directories
 
 ```typescript
-
-const { session } = await createAgentSession({ 
+const { session } = await createAgentSession({
   // Working directory for DefaultResourceLoader discovery
   cwd: process.cwd(), // default
   
@@ -326,9 +310,8 @@ const { session } = await createAgentSession({
 - Project skills:
   - `.pi/skills/`
   - `.agents/skills/` in `cwd` and ancestor directories (up to git repo root, or filesystem root when not in a repo)
-- Project prompts (`.pi/prompts/`)   
+- Project prompts (`.pi/prompts/`)
 - Context files (`AGENTS.md` walking up from cwd)
-
 - Session directory naming
 
 `agentDir` is used by `DefaultResourceLoader` for:
@@ -347,7 +330,7 @@ When you pass a custom `ResourceLoader`, `cwd` and `agentDir` no longer control 
 
 ### Model
 
-```typescript   
+```typescript
 import { getModel } from "@mariozechner/pi-ai";
 import { AuthStorage, ModelRegistry } from "@mariozechner/pi-coding-agent";
 
@@ -355,37 +338,34 @@ const authStorage = AuthStorage.create();
 const modelRegistry = ModelRegistry.create(authStorage);
 
 // Find specific built-in model (doesn't check if API key exists)
-const opus = getModel("anthropic", "claude-opus-4-5");  
+const opus = getModel("anthropic", "claude-opus-4-5");
 if (!opus) throw new Error("Model not found");
 
-// Find any model by provider/id, including custom models from models.json 
+// Find any model by provider/id, including custom models from models.json
 // (doesn't check if API key exists)
-
 const customModel = modelRegistry.find("my-provider", "my-model");
 
 // Get only models that have valid API keys configured
-
 const available = await modelRegistry.getAvailable();
 
-const { session } = await createAgentSession({   
+const { session } = await createAgentSession({
   model: opus,
   thinkingLevel: "medium", // off, minimal, low, medium, high, xhigh
   
   // Models for cycling (Ctrl+P in interactive mode)
   scopedModels: [
-    { model: opus, thinkingLevel: "high" },  
+    { model: opus, thinkingLevel: "high" },
     { model: haiku, thinkingLevel: "off" },
   ],
   
   authStorage,
-  modelRegistry,   
-});   
+  modelRegistry,
+});
 ```
 
 If no model is provided:
 1. Tries to restore from session (if continuing)
 2. Uses default from settings
-
 3. Falls back to first available model
 
 > See [examples/sdk/02-custom-model.ts](../examples/sdk/02-custom-model.ts)
@@ -393,10 +373,9 @@ If no model is provided:
 ### API Keys and OAuth
 
 API key resolution priority (handled by AuthStorage):
-
 1. Runtime overrides (via `setRuntimeApiKey`, not persisted)
 2. Stored credentials in `auth.json` (API keys or OAuth tokens)
-3. Environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.) 
+3. Environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, etc.)
 4. Fallback resolver (for custom provider keys from `models.json`)
 
 ```typescript
@@ -407,20 +386,19 @@ const authStorage = AuthStorage.create();
 const modelRegistry = ModelRegistry.create(authStorage);
 
 const { session } = await createAgentSession({
-  sessionManager: SessionManager.inMemory(),   
+  sessionManager: SessionManager.inMemory(),
   authStorage,
   modelRegistry,
 });
 
 // Runtime API key override (not persisted to disk)
-
 authStorage.setRuntimeApiKey("anthropic", "sk-my-temp-key");
 
 // Custom auth storage location
 const customAuth = AuthStorage.create("/my/app/auth.json");
-const customRegistry = ModelRegistry.create(customAuth, "/my/app/models.json");   
+const customRegistry = ModelRegistry.create(customAuth, "/my/app/models.json");
 
-const { session } = await createAgentSession({   
+const { session } = await createAgentSession({
   sessionManager: SessionManager.inMemory(),
   authStorage: customAuth,
   modelRegistry: customRegistry,
@@ -432,7 +410,7 @@ const simpleRegistry = ModelRegistry.inMemory(authStorage);
 
 > See [examples/sdk/09-api-keys-and-oauth.ts](../examples/sdk/09-api-keys-and-oauth.ts)
 
-### System Prompt   
+### System Prompt
 
 Use a `ResourceLoader` to override the system prompt:
 
@@ -441,7 +419,6 @@ import { createAgentSession, DefaultResourceLoader } from "@mariozechner/pi-codi
 
 const loader = new DefaultResourceLoader({
   systemPromptOverride: () => "You are a helpful assistant.",
-
 });
 await loader.reload();
 
@@ -460,32 +437,29 @@ import {
   grepTool, findTool, lsTool,
 } from "@mariozechner/pi-coding-agent";
 
-// Use built-in tool set  
+// Use built-in tool set
 const { session } = await createAgentSession({
   tools: readOnlyTools,
 });
 
-// Pick specific tools 
+// Pick specific tools
 const { session } = await createAgentSession({
   tools: [readTool, bashTool, grepTool],
 });
 ```
 
-#### Tools with Custom cwd  
+#### Tools with Custom cwd
 
 **Important:** The pre-built tool instances (`readTool`, `bashTool`, etc.) use `process.cwd()` for path resolution. When you specify a custom `cwd` AND provide explicit `tools`, you must use the tool factory functions to ensure paths resolve correctly:
 
 ```typescript
 import {
-
   createCodingTools,    // Creates [read, bash, edit, write] for specific cwd
   createReadOnlyTools,  // Creates [read, grep, find, ls] for specific cwd
-
   createReadTool,
   createBashTool,
   createEditTool,
   createWriteTool,
-
   createGrepTool,
   createFindTool,
   createLsTool,
@@ -496,11 +470,10 @@ const cwd = "/path/to/project";
 // Use factory for tool sets
 const { session } = await createAgentSession({
   cwd,
-
   tools: createCodingTools(cwd),  // Tools resolve paths relative to cwd
 });
 
-// Or pick specific tools   
+// Or pick specific tools
 const { session } = await createAgentSession({
   cwd,
   tools: [createReadTool(cwd), createBashTool(cwd), createGrepTool(cwd)],
@@ -508,7 +481,7 @@ const { session } = await createAgentSession({
 ```
 
 **When you don't need factories:**
-- If you omit `tools`, pi automatically creates them with the correct `cwd`   
+- If you omit `tools`, pi automatically creates them with the correct `cwd`
 - If you use `process.cwd()` as your `cwd`, the pre-built instances work fine
 
 **When you must use factories:**
@@ -537,7 +510,7 @@ const myTool: ToolDefinition = {
 };
 
 // Pass custom tools directly
-const { session } = await createAgentSession({   
+const { session } = await createAgentSession({
   customTools: [myTool],
 });
 ```
@@ -556,12 +529,10 @@ import { createAgentSession, DefaultResourceLoader } from "@mariozechner/pi-codi
 const loader = new DefaultResourceLoader({
   additionalExtensionPaths: ["/path/to/my-extension.ts"],
   extensionFactories: [
-
     (pi) => {
       pi.on("agent_start", () => {
         console.log("[Inline Extension] Agent starting");
-
-      });   
+      });
     },
   ],
 });
@@ -580,40 +551,34 @@ import { createEventBus, DefaultResourceLoader } from "@mariozechner/pi-coding-a
 const eventBus = createEventBus();
 const loader = new DefaultResourceLoader({
   eventBus,
-
 });
-await loader.reload();  
+await loader.reload();
 
 eventBus.on("my-extension:status", (data) => console.log(data));
 ```
 
 > See [examples/sdk/06-extensions.ts](../examples/sdk/06-extensions.ts) and [docs/extensions.md](extensions.md)
 
-### Skills   
+### Skills
 
 ```typescript
 import {
-
   createAgentSession,
   DefaultResourceLoader,
   type Skill,
-
 } from "@mariozechner/pi-coding-agent";
 
 const customSkill: Skill = {
   name: "my-skill",
   description: "Custom instructions",
   filePath: "/path/to/SKILL.md",
-
   baseDir: "/path/to",
   source: "custom",
-
 };
 
 const loader = new DefaultResourceLoader({
   skillsOverride: (current) => ({
     skills: [...current.skills, customSkill],
-
     diagnostics: current.diagnostics,
   }),
 });
@@ -626,21 +591,18 @@ const { session } = await createAgentSession({ resourceLoader: loader });
 
 ### Context Files
 
-```typescript  
-
+```typescript
 import { createAgentSession, DefaultResourceLoader } from "@mariozechner/pi-coding-agent";
 
 const loader = new DefaultResourceLoader({
   agentsFilesOverride: (current) => ({
     agentsFiles: [
-
       ...current.agentsFiles,
-
       { path: "/virtual/AGENTS.md", content: "# Guidelines\n\n- Be concise" },
     ],
   }),
 });
-await loader.reload();  
+await loader.reload();
 
 const { session } = await createAgentSession({ resourceLoader: loader });
 ```
@@ -657,7 +619,6 @@ import {
 } from "@mariozechner/pi-coding-agent";
 
 const customCommand: PromptTemplate = {
-
   name: "deploy",
   description: "Deploy the application",
   source: "(custom)",
@@ -666,8 +627,7 @@ const customCommand: PromptTemplate = {
 
 const loader = new DefaultResourceLoader({
   promptsOverride: (current) => ({
-
-    prompts: [...current.prompts, customCommand], 
+    prompts: [...current.prompts, customCommand],
     diagnostics: current.diagnostics,
   }),
 });
@@ -686,12 +646,11 @@ Sessions use a tree structure with `id`/`parentId` linking, enabling in-place br
 import {
   AgentSessionRuntimeHost,
   createAgentSession,
-
   createAgentSessionRuntime,
   SessionManager,
 } from "@mariozechner/pi-coding-agent";
 
-// In-memory (no persistence)  
+// In-memory (no persistence)
 const { session } = await createAgentSession({
   sessionManager: SessionManager.inMemory(),
 });
@@ -706,7 +665,6 @@ const { session: continued, modelFallbackMessage } = await createAgentSession({
   sessionManager: SessionManager.continueRecent(process.cwd()),
 });
 if (modelFallbackMessage) {
-
   console.log("Note:", modelFallbackMessage);
 }
 
@@ -717,7 +675,7 @@ const { session: opened } = await createAgentSession({
 
 // List sessions
 const currentProjectSessions = await SessionManager.list(process.cwd());
-const allSessions = await SessionManager.listAll(process.cwd()); 
+const allSessions = await SessionManager.listAll(process.cwd());
 
 // Session replacement API for /new, /resume, /fork, and import flows.
 const bootstrap = {};
@@ -731,7 +689,7 @@ const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);
 await runtimeHost.newSession();
 
 // Replace the active session with another saved session
-await runtimeHost.switchSession("/path/to/session.jsonl");  
+await runtimeHost.switchSession("/path/to/session.jsonl");
 
 // Replace the active session with a fork from a specific entry
 await runtimeHost.fork("entry-id");
@@ -749,7 +707,7 @@ const allSessions = await SessionManager.listAll(process.cwd());
 // Tree traversal
 const entries = sm.getEntries();        // All entries (excludes header)
 const tree = sm.getTree();              // Full tree structure
-const path = sm.getPath();              // Path from root to current leaf 
+const path = sm.getPath();              // Path from root to current leaf
 const leaf = sm.getLeafEntry();         // Current leaf entry
 const entry = sm.getEntry(id);          // Get entry by ID
 const children = sm.getChildren(id);    // Direct children of entry
@@ -759,9 +717,8 @@ const label = sm.getLabel(id);          // Get label for entry
 sm.appendLabelChange(id, "checkpoint"); // Set label
 
 // Branching
-sm.branch(entryId);                     // Move leaf to earlier entry   
-sm.branchWithSummary(id, "Summary...");  // Branch with context summary   
-
+sm.branch(entryId);                     // Move leaf to earlier entry
+sm.branchWithSummary(id, "Summary...");  // Branch with context summary
 sm.createBranchedSession(leafId);       // Extract path to new file
 ```
 
@@ -781,22 +738,19 @@ const { session } = await createAgentSession({
 const settingsManager = SettingsManager.create();
 settingsManager.applyOverrides({
   compaction: { enabled: false },
-
   retry: { enabled: true, maxRetries: 5 },
 });
 const { session } = await createAgentSession({ settingsManager });
 
 // In-memory (no file I/O, for testing)
-
 const { session } = await createAgentSession({
   settingsManager: SettingsManager.inMemory({ compaction: { enabled: false } }),
-
   sessionManager: SessionManager.inMemory(),
 });
 
 // Custom directories
 const { session } = await createAgentSession({
-  settingsManager: SettingsManager.create("/custom/cwd", "/custom/agent"), 
+  settingsManager: SettingsManager.create("/custom/cwd", "/custom/agent"),
 });
 ```
 
@@ -804,9 +758,9 @@ const { session } = await createAgentSession({
 - `SettingsManager.create(cwd?, agentDir?)` - Load from files
 - `SettingsManager.inMemory(settings?)` - No file I/O
 
-**Project-specific settings:**   
+**Project-specific settings:**
 
-Settings load from two locations and merge: 
+Settings load from two locations and merge:
 1. Global: `~/.pi/agent/settings.json`
 2. Project: `<cwd>/.pi/settings.json`
 
@@ -815,11 +769,11 @@ Project overrides global. Nested objects merge keys. Setters modify global setti
 **Persistence and error handling semantics:**
 
 - Settings getters/setters are synchronous for in-memory state.
-- Setters enqueue persistence writes asynchronously.  
+- Setters enqueue persistence writes asynchronously.
 - Call `await settingsManager.flush()` when you need a durability boundary (for example, before process exit or before asserting file contents in tests).
 - `SettingsManager` does not print settings I/O errors. Use `settingsManager.drainErrors()` and report them in your app layer.
 
-> See [examples/sdk/10-settings.ts](../examples/sdk/10-settings.ts)   
+> See [examples/sdk/10-settings.ts](../examples/sdk/10-settings.ts)
 
 ## ResourceLoader
 
@@ -828,21 +782,19 @@ Use `DefaultResourceLoader` to discover extensions, skills, prompts, themes, and
 ```typescript
 import {
   DefaultResourceLoader,
-
   getAgentDir,
 } from "@mariozechner/pi-coding-agent";
 
 const loader = new DefaultResourceLoader({
-  cwd, 
+  cwd,
   agentDir: getAgentDir(),
-
 });
 await loader.reload();
 
 const extensions = loader.getExtensions();
 const skills = loader.getSkills();
 const prompts = loader.getPrompts();
-const themes = loader.getThemes();   
+const themes = loader.getThemes();
 const contextFiles = loader.getAgentsFiles().agentsFiles;
 ```
 
@@ -852,11 +804,10 @@ const contextFiles = loader.getAgentsFiles().agentsFiles;
 
 ```typescript
 interface CreateAgentSessionResult {
-  // The session   
+  // The session
   session: AgentSession;
   
   // Extensions result (for runner setup)
-
   extensionsResult: LoadExtensionsResult;
   
   // Warning if session model couldn't be restored
@@ -877,7 +828,7 @@ import { getModel } from "@mariozechner/pi-ai";
 import { Type } from "@sinclair/typebox";
 import {
   AuthStorage,
-  createAgentSession,   
+  createAgentSession,
   DefaultResourceLoader,
   ModelRegistry,
   SessionManager,
@@ -893,9 +844,9 @@ const authStorage = AuthStorage.create("/custom/agent/auth.json");
 // Runtime API key override (not persisted)
 if (process.env.MY_KEY) {
   authStorage.setRuntimeApiKey("anthropic", process.env.MY_KEY);
-}   
+}
 
-// Model registry (no custom models.json)  
+// Model registry (no custom models.json)
 const modelRegistry = ModelRegistry.create(authStorage);
 
 // Inline tool
@@ -905,27 +856,24 @@ const statusTool: ToolDefinition = {
   description: "Get system status",
   parameters: Type.Object({}),
   execute: async () => ({
-
     content: [{ type: "text", text: `Uptime: ${process.uptime()}s` }],
     details: {},
-  }),  
+  }),
 };
 
-const model = getModel("anthropic", "claude-opus-4-5");   
+const model = getModel("anthropic", "claude-opus-4-5");
 if (!model) throw new Error("Model not found");
 
 // In-memory settings with overrides
 const settingsManager = SettingsManager.inMemory({
-
   compaction: { enabled: false },
   retry: { enabled: true, maxRetries: 2 },
-});  
+});
 
 const loader = new DefaultResourceLoader({
   cwd: process.cwd(),
   agentDir: "/custom/agent",
   settingsManager,
-
   systemPromptOverride: () => "You are a minimal assistant. Be concise.",
 });
 await loader.reload();
@@ -936,7 +884,7 @@ const { session } = await createAgentSession({
 
   model,
   thinkingLevel: "off",
-  authStorage,   
+  authStorage,
   modelRegistry,
 
   tools: [readTool, bashTool],
@@ -948,9 +896,8 @@ const { session } = await createAgentSession({
 });
 
 session.subscribe((event) => {
-
   if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
-    process.stdout.write(event.assistantMessageEvent.delta);  
+    process.stdout.write(event.assistantMessageEvent.delta);
   }
 });
 
@@ -968,7 +915,6 @@ Full TUI interactive mode with editor, chat history, and all built-in commands:
 ```typescript
 import {
   AgentSessionRuntimeHost,
-
   createAgentSessionRuntime,
   InteractiveMode,
   SessionManager,
@@ -977,48 +923,45 @@ import {
 const bootstrap = {};
 const runtime = await createAgentSessionRuntime(bootstrap, {
   cwd: process.cwd(),
-
   sessionManager: SessionManager.create(process.cwd()),
 });
-const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);   
+const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);
 
 const mode = new InteractiveMode(runtimeHost, {
   migratedProviders: [],
-  modelFallbackMessage: undefined, 
+  modelFallbackMessage: undefined,
   initialMessage: "Hello",
   initialImages: [],
   initialMessages: [],
-}); 
+});
 
 await mode.run();
 ```
 
-### runPrintMode  
+### runPrintMode
 
-Single-shot mode: send prompts, output result, exit:   
+Single-shot mode: send prompts, output result, exit:
 
 ```typescript
 import {
   AgentSessionRuntimeHost,
-  createAgentSessionRuntime,  
+  createAgentSessionRuntime,
   runPrintMode,
   SessionManager,
-} from "@mariozechner/pi-coding-agent"; 
+} from "@mariozechner/pi-coding-agent";
 
 const bootstrap = {};
-const runtime = await createAgentSessionRuntime(bootstrap, { 
-  cwd: process.cwd(),   
-  sessionManager: SessionManager.create(process.cwd()), 
-
+const runtime = await createAgentSessionRuntime(bootstrap, {
+  cwd: process.cwd(),
+  sessionManager: SessionManager.create(process.cwd()),
 });
 const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);
 
 await runPrintMode(runtimeHost, {
-
   mode: "text",
-  initialMessage: "Hello", 
+  initialMessage: "Hello",
   initialImages: [],
-  messages: ["Follow up"],  
+  messages: ["Follow up"],
 });
 ```
 
@@ -1026,20 +969,18 @@ await runPrintMode(runtimeHost, {
 
 JSON-RPC mode for subprocess integration:
 
-```typescript   
+```typescript
 import {
   AgentSessionRuntimeHost,
   createAgentSessionRuntime,
-  runRpcMode,   
+  runRpcMode,
   SessionManager,
 } from "@mariozechner/pi-coding-agent";
 
 const bootstrap = {};
-
-const runtime = await createAgentSessionRuntime(bootstrap, {   
+const runtime = await createAgentSessionRuntime(bootstrap, {
   cwd: process.cwd(),
   sessionManager: SessionManager.create(process.cwd()),
-
 });
 const runtimeHost = new AgentSessionRuntimeHost(bootstrap, runtime);
 
@@ -1054,13 +995,13 @@ For subprocess-based integration without building with the SDK, use the CLI dire
 
 ```bash
 pi --mode rpc --no-session
-```  
+```
 
 See [RPC documentation](rpc.md) for the JSON protocol.
 
 The SDK is preferred when:
 - You want type safety
-- You're in the same Node.js process   
+- You're in the same Node.js process
 - You need direct access to agent state
 - You want to customize tools/extensions programmatically
 
@@ -1071,17 +1012,17 @@ RPC mode is preferred when:
 
 ## Exports
 
-The main entry point exports: 
+The main entry point exports:
 
 ```typescript
 // Factory
 createAgentSession
-createAgentSessionRuntime   
+createAgentSessionRuntime
 AgentSessionRuntimeHost
 
 // Auth and Models
 AuthStorage
-ModelRegistry   
+ModelRegistry
 
 // Resource loading
 DefaultResourceLoader
@@ -1090,8 +1031,7 @@ createEventBus
 
 // Helpers
 
-// Session management  
-
+// Session management
 SessionManager
 SettingsManager
 
@@ -1099,11 +1039,10 @@ SettingsManager
 codingTools
 readOnlyTools
 readTool, bashTool, editTool, writeTool
-grepTool, findTool, lsTool  
+grepTool, findTool, lsTool
 
 // Tool factories (for custom cwd)
 createCodingTools
-
 createReadOnlyTools
 createReadTool, createBashTool, createEditTool, createWriteTool
 createGrepTool, createFindTool, createLsTool
@@ -1112,12 +1051,11 @@ createGrepTool, createFindTool, createLsTool
 type CreateAgentSessionOptions
 type CreateAgentSessionResult
 type ExtensionFactory
-
 type ExtensionAPI
 type ToolDefinition
-type Skill 
+type Skill
 type PromptTemplate
 type Tool
-```  
+```
 
 For extension types, see [extensions.md](extensions.md) for the full API.

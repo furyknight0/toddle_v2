@@ -1,6 +1,6 @@
 import { createRequire } from "module";
 
-export type ClipboardModule = { 
+export type ClipboardModule = {
 	setText: (text: string) => Promise<void>;
 	hasImage: () => boolean;
 	getImageBinary: () => Promise<Array<number>>;
@@ -19,4 +19,4 @@ if (!process.env.TERMUX_VERSION && hasDisplay) {
 	}
 }
 
-export { clipboard }; 
+export { clipboard };

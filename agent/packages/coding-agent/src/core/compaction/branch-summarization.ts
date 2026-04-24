@@ -1,13 +1,11 @@
 /**
- * Branch summarization for tree navigation.  
+ * Branch summarization for tree navigation.
  *
  * When navigating to a different point in the session tree, this generates
-
  * a summary of the branch being left so context isn't lost.
  */
 
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
-
 import type { Model } from "@mariozechner/pi-ai";
 import { completeSimple } from "@mariozechner/pi-ai";
 import {
@@ -16,27 +14,23 @@ import {
 	createCompactionSummaryMessage,
 	createCustomMessage,
 } from "../messages.js";
-
 import type { ReadonlySessionManager, SessionEntry } from "../session-manager.js";
 import { estimateTokens } from "./compaction.js";
-
 import {
 	computeFileLists,
 	createFileOps,
 	extractFileOpsFromMessage,
 	type FileOperations,
-
 	formatFileOperations,
 	SUMMARIZATION_SYSTEM_PROMPT,
 	serializeConversation,
 } from "./utils.js";
 
 // ============================================================================
-// Types 
-// ============================================================================ 
+// Types
+// ============================================================================
 
 export interface BranchSummaryResult {
-
 	summary?: string;
 	readFiles?: string[];
 	modifiedFiles?: string[];
@@ -45,14 +39,12 @@ export interface BranchSummaryResult {
 }
 
 /** Details stored in BranchSummaryEntry.details for file tracking */
-
 export interface BranchSummaryDetails {
 	readFiles: string[];
-	modifiedFiles: string[]; 
-
+	modifiedFiles: string[];
 }
 
-export type { FileOperations } from "./utils.js";   
+export type { FileOperations } from "./utils.js";
 
 export interface BranchPreparation {
 	/** Messages extracted for summarization, in chronological order */
@@ -66,36 +58,32 @@ export interface BranchPreparation {
 export interface CollectEntriesResult {
 	/** Entries to summarize, in chronological order */
 	entries: SessionEntry[];
-	/** Common ancestor between old and new position, if any */ 
+	/** Common ancestor between old and new position, if any */
 	commonAncestorId: string | null;
 }
 
-export interface GenerateBranchSummaryOptions {   
+export interface GenerateBranchSummaryOptions {
 	/** Model to use for summarization */
 	model: Model<any>;
 	/** API key for the model */
 	apiKey: string;
 	/** Request headers for the model */
-
 	headers?: Record<string, string>;
 	/** Abort signal for cancellation */
 	signal: AbortSignal;
 	/** Optional custom instructions for summarization */
-
 	customInstructions?: string;
 	/** If true, customInstructions replaces the default prompt instead of being appended */
-	replaceInstructions?: boolean; 
+	replaceInstructions?: boolean;
 	/** Tokens reserved for prompt + LLM response (default 16384) */
 	reserveTokens?: number;
-
 }
 
 // ============================================================================
 // Entry Collection
-// ============================================================================   
+// ============================================================================
 
 /**
-
  * Collect entries that should be summarized when navigating from one position to another.
  *
  * Walks from oldLeafId back to the common ancestor with targetId, collecting entries
@@ -104,20 +92,17 @@ export interface GenerateBranchSummaryOptions {
  *
  * @param session - Session manager (read-only access)
  * @param oldLeafId - Current position (where we're navigating from)
-
  * @param targetId - Target position (where we're navigating to)
- * @returns Entries to summarize and the common ancestor  
+ * @returns Entries to summarize and the common ancestor
  */
-export function collectEntriesForBranchSummary(   
+export function collectEntriesForBranchSummary(
 	session: ReadonlySessionManager,
-
 	oldLeafId: string | null,
-	targetId: string,  
+	targetId: string,
 ): CollectEntriesResult {
 	// If no old position, nothing to summarize
-
 	if (!oldLeafId) {
-		return { entries: [], commonAncestorId: null };  
+		return { entries: [], commonAncestorId: null };
 	}
 
 	// Find common ancestor (deepest node that's on both paths)
@@ -137,7 +122,7 @@ export function collectEntriesForBranchSummary(
 	const entries: SessionEntry[] = [];
 	let current: string | null = oldLeafId;
 
-	while (current && current !== commonAncestorId) {   
+	while (current && current !== commonAncestorId) {
 		const entry = session.getEntry(current);
 		if (!entry) break;
 		entries.push(entry);
@@ -172,13 +157,11 @@ function getMessageFromEntry(entry: SessionEntry): AgentMessage | undefined {
 			return createBranchSummaryMessage(entry.summary, entry.fromId, entry.timestamp);
 
 		case "compaction":
-
 			return createCompactionSummaryMessage(entry.summary, entry.tokensBefore, entry.timestamp);
 
 		// These don't contribute to conversation content
-		case "thinking_level_change":   
+		case "thinking_level_change":
 		case "model_change":
-
 		case "custom":
 		case "label":
 		case "session_info":
@@ -191,7 +174,7 @@ function getMessageFromEntry(entry: SessionEntry): AgentMessage | undefined {
  *
  * Walks entries from NEWEST to OLDEST, adding messages until we hit the token budget.
  * This ensures we keep the most recent context when the branch is too long.
- * 
+ *
  * Also collects file operations from:
  * - Tool calls in assistant messages
  * - Existing branch_summary entries' details (for cumulative tracking)
@@ -201,13 +184,12 @@ function getMessageFromEntry(entry: SessionEntry): AgentMessage | undefined {
  */
 export function prepareBranchEntries(entries: SessionEntry[], tokenBudget: number = 0): BranchPreparation {
 	const messages: AgentMessage[] = [];
-	const fileOps = createFileOps(); 
+	const fileOps = createFileOps();
 	let totalTokens = 0;
 
 	// First pass: collect file ops from ALL entries (even if they don't fit in token budget)
 	// This ensures we capture cumulative file tracking from nested branch summaries
 	// Only extract from pi-generated summaries (fromHook !== true), not extension-generated ones
-
 	for (const entry of entries) {
 		if (entry.type === "branch_summary" && !entry.fromHook && entry.details) {
 			const details = entry.details as BranchSummaryDetails;
@@ -229,21 +211,19 @@ export function prepareBranchEntries(entries: SessionEntry[], tokenBudget: numbe
 		const message = getMessageFromEntry(entry);
 		if (!message) continue;
 
-		// Extract file ops from assistant messages (tool calls) 
-		extractFileOpsFromMessage(message, fileOps);  
+		// Extract file ops from assistant messages (tool calls)
+		extractFileOpsFromMessage(message, fileOps);
 
 		const tokens = estimateTokens(message);
 
 		// Check budget before adding
 		if (tokenBudget > 0 && totalTokens + tokens > tokenBudget) {
 			// If this is a summary entry, try to fit it anyway as it's important context
-			if (entry.type === "compaction" || entry.type === "branch_summary") {   
-
+			if (entry.type === "compaction" || entry.type === "branch_summary") {
 				if (totalTokens < tokenBudget * 0.9) {
 					messages.unshift(message);
 					totalTokens += tokens;
 				}
-
 			}
 			// Stop - we've hit the budget
 			break;
@@ -256,14 +236,14 @@ export function prepareBranchEntries(entries: SessionEntry[], tokenBudget: numbe
 	return { messages, fileOps, totalTokens };
 }
 
-// ============================================================================ 
+// ============================================================================
 // Summary Generation
-// ============================================================================  
+// ============================================================================
 
 const BRANCH_SUMMARY_PREAMBLE = `The user explored a different conversation branch before returning here.
 Summary of that exploration:
 
-`; 
+`;
 
 const BRANCH_SUMMARY_PROMPT = `Create a structured summary of this conversation branch for context when returning later.
 
@@ -273,18 +253,17 @@ Use this EXACT format:
 [What was the user trying to accomplish in this branch?]
 
 ## Constraints & Preferences
-- [Any constraints, preferences, or requirements mentioned]  
-
+- [Any constraints, preferences, or requirements mentioned]
 - [Or "(none)" if none were mentioned]
 
-## Progress  
-### Done  
+## Progress
+### Done
 - [x] [Completed tasks/changes]
 
 ### In Progress
 - [ ] [Work that was started but not finished]
 
-### Blocked  
+### Blocked
 - [Issues preventing progress, if any]
 
 ## Key Decisions
@@ -295,18 +274,16 @@ Use this EXACT format:
 
 Keep each section concise. Preserve exact file paths, function names, and error messages.`;
 
-/**   
+/**
  * Generate a summary of abandoned branch entries.
  *
  * @param entries - Session entries to summarize (chronological order)
  * @param options - Generation options
  */
 export async function generateBranchSummary(
-
 	entries: SessionEntry[],
 	options: GenerateBranchSummaryOptions,
 ): Promise<BranchSummaryResult> {
-
 	const { model, apiKey, headers, signal, customInstructions, replaceInstructions, reserveTokens = 16384 } = options;
 
 	// Token budget = context window minus reserved space for prompt + response
@@ -322,7 +299,7 @@ export async function generateBranchSummary(
 	// Transform to LLM-compatible messages, then serialize to text
 	// Serialization prevents the model from treating it as a conversation to continue
 	const llmMessages = convertToLlm(messages);
-	const conversationText = serializeConversation(llmMessages); 
+	const conversationText = serializeConversation(llmMessages);
 
 	// Build prompt
 	let instructions: string;
@@ -332,20 +309,18 @@ export async function generateBranchSummary(
 		instructions = `${BRANCH_SUMMARY_PROMPT}\n\nAdditional focus: ${customInstructions}`;
 	} else {
 		instructions = BRANCH_SUMMARY_PROMPT;
-
 	}
-
 	const promptText = `<conversation>\n${conversationText}\n</conversation>\n\n${instructions}`;
 
 	const summarizationMessages = [
 		{
 			role: "user" as const,
 			content: [{ type: "text" as const, text: promptText }],
-			timestamp: Date.now(), 
+			timestamp: Date.now(),
 		},
-	];   
+	];
 
-	// Call LLM for summarization   
+	// Call LLM for summarization
 	const response = await completeSimple(
 		model,
 		{ systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages },
@@ -355,7 +330,7 @@ export async function generateBranchSummary(
 	// Check if aborted or errored
 	if (response.stopReason === "aborted") {
 		return { aborted: true };
-	} 
+	}
 	if (response.stopReason === "error") {
 		return { error: response.errorMessage || "Summarization failed" };
 	}
@@ -375,7 +350,6 @@ export async function generateBranchSummary(
 	return {
 		summary: summary || "No summary generated",
 		readFiles,
-		modifiedFiles,   
+		modifiedFiles,
 	};
 }
-

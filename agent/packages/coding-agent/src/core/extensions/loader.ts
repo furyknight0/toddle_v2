@@ -2,7 +2,6 @@
  * Extension loader - loads TypeScript extension modules using jiti.
  *
  * Uses @mariozechner/jiti fork with virtualModules support for compiled Bun binaries.
-
  */
 
 import * as fs from "node:fs";
@@ -25,10 +24,9 @@ import { getAgentDir, isBunBinary } from "../../config.js";
 // avoiding a circular dependency. Extensions can import from @mariozechner/pi-coding-agent.
 import * as _bundledPiCodingAgent from "../../index.js";
 import { createEventBus, type EventBus } from "../event-bus.js";
-import type { ExecOptions } from "../exec.js";   
+import type { ExecOptions } from "../exec.js";
 import { execCommand } from "../exec.js";
 import { createSyntheticSourceInfo } from "../source-info.js";
-
 import type {
 	Extension,
 	ExtensionAPI,
@@ -36,7 +34,7 @@ import type {
 	ExtensionRuntime,
 	LoadExtensionsResult,
 	MessageRenderer,
-	ProviderConfig, 
+	ProviderConfig,
 	RegisteredCommand,
 	ToolDefinition,
 } from "./types.js";
@@ -46,11 +44,10 @@ const VIRTUAL_MODULES: Record<string, unknown> = {
 	"@sinclair/typebox": _bundledTypebox,
 	"@mariozechner/pi-agent-core": _bundledPiAgentCore,
 	"@mariozechner/pi-tui": _bundledPiTui,
-	"@mariozechner/pi-ai": _bundledPiAi, 
-	"@mariozechner/pi-ai/oauth": _bundledPiAiOauth, 
+	"@mariozechner/pi-ai": _bundledPiAi,
+	"@mariozechner/pi-ai/oauth": _bundledPiAiOauth,
 	"@mariozechner/pi-coding-agent": _bundledPiCodingAgent,
-
-}; 
+};
 
 const require = createRequire(import.meta.url);
 
@@ -58,13 +55,12 @@ const require = createRequire(import.meta.url);
  * Get aliases for jiti (used in Node.js/development mode).
  * In Bun binary mode, virtualModules is used instead.
  */
-
 let _aliases: Record<string, string> | null = null;
 function getAliases(): Record<string, string> {
 	if (_aliases) return _aliases;
 
 	const __dirname = path.dirname(fileURLToPath(import.meta.url));
-	const packageIndex = path.resolve(__dirname, "../..", "index.js");  
+	const packageIndex = path.resolve(__dirname, "../..", "index.js");
 
 	const typeboxEntry = require.resolve("@sinclair/typebox");
 	const typeboxRoot = typeboxEntry.replace(/[\\/]build[\\/]cjs[\\/]index\.js$/, "");
@@ -102,19 +98,15 @@ function expandPath(p: string): string {
 		return path.join(os.homedir(), normalized.slice(2));
 	}
 	if (normalized.startsWith("~")) {
-
 		return path.join(os.homedir(), normalized.slice(1));
-
-	} 
+	}
 	return normalized;
 }
 
 function resolvePath(extPath: string, cwd: string): string {
 	const expanded = expandPath(extPath);
 	if (path.isAbsolute(expanded)) {
-
 		return expanded;
-
 	}
 	return path.resolve(cwd, expanded);
 }
@@ -126,14 +118,13 @@ type HandlerFn = (...args: unknown[]) => Promise<unknown>;
  * Runner.bindCore() replaces these with real implementations.
  */
 export function createExtensionRuntime(): ExtensionRuntime {
-	const notInitialized = () => {   
+	const notInitialized = () => {
 		throw new Error("Extension runtime not initialized. Action methods cannot be called during extension loading.");
 	};
 
 	const runtime: ExtensionRuntime = {
 		sendMessage: notInitialized,
 		sendUserMessage: notInitialized,
-
 		appendEntry: notInitialized,
 		setSessionName: notInitialized,
 		getSessionName: notInitialized,
@@ -145,7 +136,6 @@ export function createExtensionRuntime(): ExtensionRuntime {
 		refreshTools: () => {},
 		getCommands: notInitialized,
 		setModel: () => Promise.reject(new Error("Extension runtime not initialized")),
-
 		getThinkingLevel: notInitialized,
 		setThinkingLevel: notInitialized,
 		flagValues: new Map(),
@@ -153,22 +143,18 @@ export function createExtensionRuntime(): ExtensionRuntime {
 		// Pre-bind: queue registrations so bindCore() can flush them once the
 		// model registry is available. bindCore() replaces both with direct calls.
 		registerProvider: (name, config, extensionPath = "<unknown>") => {
-			runtime.pendingProviderRegistrations.push({ name, config, extensionPath });  
+			runtime.pendingProviderRegistrations.push({ name, config, extensionPath });
 		},
-		unregisterProvider: (name) => {   
-
+		unregisterProvider: (name) => {
 			runtime.pendingProviderRegistrations = runtime.pendingProviderRegistrations.filter((r) => r.name !== name);
-
-		},  
+		},
 	};
 
 	return runtime;
 }
 
 /**
-
  * Create the ExtensionAPI for an extension.
-
  * Registration methods write to the extension object.
  * Action methods delegate to the shared runtime.
  */
@@ -195,7 +181,6 @@ function createExtensionAPI(
 		},
 
 		registerCommand(name: string, options: Omit<RegisteredCommand, "name" | "sourceInfo">): void {
-
 			extension.commands.set(name, {
 				name,
 				sourceInfo: extension.sourceInfo,
@@ -207,17 +192,16 @@ function createExtensionAPI(
 			shortcut: KeyId,
 			options: {
 				description?: string;
-				handler: (ctx: import("./types.js").ExtensionContext) => Promise<void> | void;   
+				handler: (ctx: import("./types.js").ExtensionContext) => Promise<void> | void;
 			},
 		): void {
 			extension.shortcuts.set(shortcut, { shortcut, extensionPath: extension.path, ...options });
-
 		},
 
 		registerFlag(
 			name: string,
 			options: { description?: string; type: "boolean" | "string"; default?: boolean | string },
-		): void {  
+		): void {
 			extension.flags.set(name, { name, extensionPath: extension.path, ...options });
 			if (options.default !== undefined && !runtime.flagValues.has(name)) {
 				runtime.flagValues.set(name, options.default);
@@ -226,7 +210,7 @@ function createExtensionAPI(
 
 		registerMessageRenderer<T>(customType: string, renderer: MessageRenderer<T>): void {
 			extension.messageRenderers.set(customType, renderer as MessageRenderer);
-		}, 
+		},
 
 		// Flag access - checks extension registered it, reads from runtime
 		getFlag(name: string): boolean | string | undefined {
@@ -247,7 +231,7 @@ function createExtensionAPI(
 			runtime.appendEntry(customType, data);
 		},
 
-		setSessionName(name: string): void {  
+		setSessionName(name: string): void {
 			runtime.setSessionName(name);
 		},
 
@@ -264,26 +248,26 @@ function createExtensionAPI(
 		},
 
 		getActiveTools(): string[] {
-			return runtime.getActiveTools();   
+			return runtime.getActiveTools();
 		},
 
-		getAllTools() {   
+		getAllTools() {
 			return runtime.getAllTools();
 		},
 
 		setActiveTools(toolNames: string[]): void {
 			runtime.setActiveTools(toolNames);
-		},   
+		},
 
 		getCommands() {
-			return runtime.getCommands();   
+			return runtime.getCommands();
 		},
 
 		setModel(model) {
-			return runtime.setModel(model); 
+			return runtime.setModel(model);
 		},
 
-		getThinkingLevel() { 
+		getThinkingLevel() {
 			return runtime.getThinkingLevel();
 		},
 
@@ -292,25 +276,22 @@ function createExtensionAPI(
 		},
 
 		registerProvider(name: string, config: ProviderConfig) {
-
 			runtime.registerProvider(name, config, extension.path);
-		}, 
+		},
 
 		unregisterProvider(name: string) {
 			runtime.unregisterProvider(name, extension.path);
 		},
 
 		events: eventBus,
-
 	} as ExtensionAPI;
 
 	return api;
 }
 
-async function loadExtensionModule(extensionPath: string) {  
+async function loadExtensionModule(extensionPath: string) {
 	const jiti = createJiti(import.meta.url, {
 		moduleCache: false,
-
 		// In Bun binary: use virtualModules for bundled packages (no filesystem resolution)
 		// Also disable tryNative so jiti handles ALL imports (not just the entry point)
 		// In Node.js/dev: use aliases to resolve to node_modules paths
@@ -319,7 +300,6 @@ async function loadExtensionModule(extensionPath: string) {
 
 	const module = await jiti.import(extensionPath, { default: true });
 	const factory = module as ExtensionFactory;
-
 	return typeof factory !== "function" ? undefined : factory;
 }
 
@@ -329,7 +309,7 @@ async function loadExtensionModule(extensionPath: string) {
 function createExtension(extensionPath: string, resolvedPath: string): Extension {
 	const source =
 		extensionPath.startsWith("<") && extensionPath.endsWith(">")
-			? extensionPath.slice(1, -1).split(":")[0] || "temporary"   
+			? extensionPath.slice(1, -1).split(":")[0] || "temporary"
 			: "local";
 	const baseDir = extensionPath.startsWith("<") ? undefined : path.dirname(resolvedPath);
 
@@ -341,7 +321,6 @@ function createExtension(extensionPath: string, resolvedPath: string): Extension
 		tools: new Map(),
 		messageRenderers: new Map(),
 		commands: new Map(),
-
 		flags: new Map(),
 		shortcuts: new Map(),
 	};
@@ -349,16 +328,15 @@ function createExtension(extensionPath: string, resolvedPath: string): Extension
 
 async function loadExtension(
 	extensionPath: string,
-	cwd: string,   
+	cwd: string,
 	eventBus: EventBus,
-	runtime: ExtensionRuntime, 
-): Promise<{ extension: Extension | null; error: string | null }> { 
+	runtime: ExtensionRuntime,
+): Promise<{ extension: Extension | null; error: string | null }> {
 	const resolvedPath = resolvePath(extensionPath, cwd);
 
 	try {
 		const factory = await loadExtensionModule(resolvedPath);
 		if (!factory) {
-
 			return { extension: null, error: `Extension does not export a valid factory function: ${extensionPath}` };
 		}
 
@@ -386,28 +364,23 @@ export async function loadExtensionFromFactory(
 	const extension = createExtension(extensionPath, extensionPath);
 	const api = createExtensionAPI(extension, runtime, cwd, eventBus);
 	await factory(api);
-
 	return extension;
-
 }
 
 /**
  * Load extensions from paths.
-
  */
-export async function loadExtensions(paths: string[], cwd: string, eventBus?: EventBus): Promise<LoadExtensionsResult> {  
+export async function loadExtensions(paths: string[], cwd: string, eventBus?: EventBus): Promise<LoadExtensionsResult> {
 	const extensions: Extension[] = [];
 	const errors: Array<{ path: string; error: string }> = [];
 	const resolvedEventBus = eventBus ?? createEventBus();
 	const runtime = createExtensionRuntime();
 
-	for (const extPath of paths) {  
-		const { extension, error } = await loadExtension(extPath, cwd, resolvedEventBus, runtime); 
+	for (const extPath of paths) {
+		const { extension, error } = await loadExtension(extPath, cwd, resolvedEventBus, runtime);
 
-		if (error) { 
-
+		if (error) {
 			errors.push({ path: extPath, error });
-
 			continue;
 		}
 
@@ -416,9 +389,8 @@ export async function loadExtensions(paths: string[], cwd: string, eventBus?: Ev
 		}
 	}
 
-	return { 
+	return {
 		extensions,
-
 		errors,
 		runtime,
 	};
@@ -429,19 +401,19 @@ interface PiManifest {
 	themes?: string[];
 	skills?: string[];
 	prompts?: string[];
-}  
+}
 
 function readPiManifest(packageJsonPath: string): PiManifest | null {
-	try {   
-		const content = fs.readFileSync(packageJsonPath, "utf-8"); 
+	try {
+		const content = fs.readFileSync(packageJsonPath, "utf-8");
 		const pkg = JSON.parse(content);
 		if (pkg.pi && typeof pkg.pi === "object") {
 			return pkg.pi as PiManifest;
-		} 
+		}
 		return null;
 	} catch {
 		return null;
-	}   
+	}
 }
 
 function isExtensionFile(name: string): boolean {
@@ -450,32 +422,29 @@ function isExtensionFile(name: string): boolean {
 
 /**
  * Resolve extension entry points from a directory.
- * 
+ *
  * Checks for:
  * 1. package.json with "pi.extensions" field -> returns declared paths
  * 2. index.ts or index.js -> returns the index file
  *
  * Returns resolved paths or null if no entry points found.
- */ 
+ */
 function resolveExtensionEntries(dir: string): string[] | null {
-	// Check for package.json with "pi" field first 
+	// Check for package.json with "pi" field first
 	const packageJsonPath = path.join(dir, "package.json");
 	if (fs.existsSync(packageJsonPath)) {
-
 		const manifest = readPiManifest(packageJsonPath);
 		if (manifest?.extensions?.length) {
 			const entries: string[] = [];
-			for (const extPath of manifest.extensions) {   
-
+			for (const extPath of manifest.extensions) {
 				const resolvedExtPath = path.resolve(dir, extPath);
-				if (fs.existsSync(resolvedExtPath)) {  
+				if (fs.existsSync(resolvedExtPath)) {
 					entries.push(resolvedExtPath);
 				}
 			}
 			if (entries.length > 0) {
 				return entries;
 			}
-
 		}
 	}
 
@@ -485,34 +454,31 @@ function resolveExtensionEntries(dir: string): string[] | null {
 	if (fs.existsSync(indexTs)) {
 		return [indexTs];
 	}
-	if (fs.existsSync(indexJs)) {   
+	if (fs.existsSync(indexJs)) {
 		return [indexJs];
-
 	}
 
 	return null;
 }
 
-/** 
+/**
  * Discover extensions in a directory.
  *
  * Discovery rules:
-
  * 1. Direct files: `extensions/*.ts` or `*.js` → load
-
  * 2. Subdirectory with index: `extensions/* /index.ts` or `index.js` → load
  * 3. Subdirectory with package.json: `extensions/* /package.json` with "pi" field → load what it declares
  *
  * No recursion beyond one level. Complex packages must use package.json manifest.
  */
 function discoverExtensionsInDir(dir: string): string[] {
-	if (!fs.existsSync(dir)) {  
+	if (!fs.existsSync(dir)) {
 		return [];
 	}
 
-	const discovered: string[] = []; 
+	const discovered: string[] = [];
 
-	try {   
+	try {
 		const entries = fs.readdirSync(dir, { withFileTypes: true });
 
 		for (const entry of entries) {
@@ -520,83 +486,72 @@ function discoverExtensionsInDir(dir: string): string[] {
 
 			// 1. Direct files: *.ts or *.js
 			if ((entry.isFile() || entry.isSymbolicLink()) && isExtensionFile(entry.name)) {
-
 				discovered.push(entryPath);
-
 				continue;
-
 			}
 
 			// 2 & 3. Subdirectories
 			if (entry.isDirectory() || entry.isSymbolicLink()) {
 				const entries = resolveExtensionEntries(entryPath);
-				if (entries) {  
+				if (entries) {
 					discovered.push(...entries);
 				}
-			} 
-
+			}
 		}
-
 	} catch {
-
 		return [];
 	}
 
 	return discovered;
-} 
+}
 
-/** 
+/**
  * Discover and load extensions from standard locations.
  */
 export async function discoverAndLoadExtensions(
 	configuredPaths: string[],
 	cwd: string,
-
 	agentDir: string = getAgentDir(),
-
 	eventBus?: EventBus,
 ): Promise<LoadExtensionsResult> {
 	const allPaths: string[] = [];
-
 	const seen = new Set<string>();
 
 	const addPaths = (paths: string[]) => {
 		for (const p of paths) {
 			const resolved = path.resolve(p);
 			if (!seen.has(resolved)) {
-				seen.add(resolved);   
+				seen.add(resolved);
 				allPaths.push(p);
 			}
 		}
-	}; 
+	};
 
-	// 1. Project-local extensions: cwd/.pi/extensions/ 
+	// 1. Project-local extensions: cwd/.pi/extensions/
 	const localExtDir = path.join(cwd, ".pi", "extensions");
 	addPaths(discoverExtensionsInDir(localExtDir));
 
-	// 2. Global extensions: agentDir/extensions/ 
+	// 2. Global extensions: agentDir/extensions/
 	const globalExtDir = path.join(agentDir, "extensions");
 	addPaths(discoverExtensionsInDir(globalExtDir));
 
 	// 3. Explicitly configured paths
 	for (const p of configuredPaths) {
 		const resolved = resolvePath(p, cwd);
-
 		if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
 			// Check for package.json with pi manifest or index.ts
 			const entries = resolveExtensionEntries(resolved);
 			if (entries) {
 				addPaths(entries);
-				continue;  
+				continue;
 			}
 			// No explicit entries - discover individual files in directory
 			addPaths(discoverExtensionsInDir(resolved));
-			continue; 
+			continue;
 		}
 
 		addPaths([resolved]);
 	}
 
-	return loadExtensions(allPaths, cwd, eventBus);  
+	return loadExtensions(allPaths, cwd, eventBus);
 }
-

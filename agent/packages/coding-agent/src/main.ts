@@ -1,17 +1,14 @@
-/**  
+/**
  * Main entry point for the coding agent CLI.
-
  *
-
- * This file handles CLI argument parsing and translates them into   
+ * This file handles CLI argument parsing and translates them into
  * createAgentSession() options. The SDK does the heavy lifting.
  */
 
 import { resolve } from "node:path";
 import { type ImageContent, modelsAreEqual, supportsXhigh } from "@mariozechner/pi-ai";
 import chalk from "chalk";
-import { createInterface } from "readline";  
-
+import { createInterface } from "readline";
 import { type Args, parseArgs, printHelp } from "./cli/args.js";
 import { selectConfig } from "./cli/config-selector.js";
 import { processFileArguments } from "./cli/file-processor.js";
@@ -20,39 +17,35 @@ import { listModels } from "./cli/list-models.js";
 import { selectSession } from "./cli/session-picker.js";
 import { APP_NAME, getAgentDir, getModelsPath, VERSION } from "./config.js";
 import {
-
 	type AgentSessionRuntimeBootstrap,
 	AgentSessionRuntimeHost,
 	createAgentSessionRuntime,
-} from "./core/agent-session-runtime.js"; 
+} from "./core/agent-session-runtime.js";
 import { AuthStorage } from "./core/auth-storage.js";
-
-import { exportFromFile } from "./core/export-html/index.js"; 
+import { exportFromFile } from "./core/export-html/index.js";
 import type { LoadExtensionsResult } from "./core/extensions/index.js";
 import { migrateKeybindingsConfigFile } from "./core/keybindings.js";
 import { ModelRegistry } from "./core/model-registry.js";
-import { resolveCliModel, resolveModelScope, type ScopedModel } from "./core/model-resolver.js"; 
+import { resolveCliModel, resolveModelScope, type ScopedModel } from "./core/model-resolver.js";
 import { restoreStdout, takeOverStdout } from "./core/output-guard.js";
 import { DefaultPackageManager } from "./core/package-manager.js";
 import { DefaultResourceLoader } from "./core/resource-loader.js";
 import type { CreateAgentSessionOptions } from "./core/sdk.js";
 import { SessionManager } from "./core/session-manager.js";
 import { SettingsManager } from "./core/settings-manager.js";
-import { addTrailingEmptyLinesToProjectCodeFiles, applyTaskStyleToChangedFiles } from "./core/task-style.js";
+import { applyTaskStyleToChangedFiles } from "./core/task-style.js";
 import { printTimings, resetTimings, time } from "./core/timings.js";
 import { allTools } from "./core/tools/index.js";
 import { runMigrations, showDeprecationWarnings } from "./migrations.js";
 import { InteractiveMode, runPrintMode, runRpcMode } from "./modes/index.js";
-import { initTheme, stopThemeWatcher } from "./modes/interactive/theme/theme.js";  
-
-const ENABLE_TASK_STYLE_ON_SOLVER = true;
+import { initTheme, stopThemeWatcher } from "./modes/interactive/theme/theme.js";
 
 /**
  * Read all content from piped stdin.
  * Returns undefined if stdin is a TTY (interactive terminal).
  */
 async function readPipedStdin(): Promise<string | undefined> {
-	// If stdin is a TTY, we're running interactively - don't read stdin   
+	// If stdin is a TTY, we're running interactively - don't read stdin
 	if (process.stdin.isTTY) {
 		return undefined;
 	}
@@ -62,15 +55,12 @@ async function readPipedStdin(): Promise<string | undefined> {
 		process.stdin.setEncoding("utf8");
 		process.stdin.on("data", (chunk) => {
 			data += chunk;
-
 		});
 		process.stdin.on("end", () => {
-			resolve(data.trim() || undefined);   
+			resolve(data.trim() || undefined);
 		});
-
 		process.stdin.resume();
 	});
-
 }
 
 function reportSettingsErrors(settingsManager: SettingsManager, context: string): void {
@@ -81,26 +71,11 @@ function reportSettingsErrors(settingsManager: SettingsManager, context: string)
 			console.error(chalk.dim(error.stack));
 		}
 	}
-
 }
 
 function isTruthyEnvFlag(value: string | undefined): boolean {
-
 	if (!value) return false;
-
 	return value === "1" || value.toLowerCase() === "true" || value.toLowerCase() === "yes";
-}
-
-function resolveFailOpenDeadlineMs(): number {   
-	const rawValue = process.env.PI_FAIL_OPEN_DEADLINE_MS?.trim();
-	if (!rawValue) { 
-		return 240_000;   
-	}
-	const parsed = Number.parseInt(rawValue, 10);
-	if (!Number.isFinite(parsed) || parsed < 30_000) {
-		return 240_000;
-	}  
-	return Math.min(parsed, 900_000);
 }
 
 type PackageCommand = "install" | "remove" | "update" | "list";
@@ -111,7 +86,7 @@ interface PackageCommandOptions {
 	local: boolean;
 	help: boolean;
 	invalidOption?: string;
-}   
+}
 
 function getPackageCommandUsage(command: PackageCommand): string {
 	switch (command) {
@@ -127,9 +102,8 @@ function getPackageCommandUsage(command: PackageCommand): string {
 }
 
 function printPackageCommandHelp(command: PackageCommand): void {
-
-	switch (command) { 
-		case "install": 
+	switch (command) {
+		case "install":
 			console.log(`${chalk.bold("Usage:")}
   ${getPackageCommandUsage("install")}
 
@@ -142,7 +116,7 @@ Examples:
   ${APP_NAME} install npm:@foo/bar
   ${APP_NAME} install git:github.com/user/repo
   ${APP_NAME} install git:git@github.com:user/repo
-  ${APP_NAME} install https://github.com/user/repo   
+  ${APP_NAME} install https://github.com/user/repo
   ${APP_NAME} install ssh://git@github.com/user/repo
   ${APP_NAME} install ./local/path
 `);
@@ -150,7 +124,7 @@ Examples:
 
 		case "remove":
 			console.log(`${chalk.bold("Usage:")}
-  ${getPackageCommandUsage("remove")}   
+  ${getPackageCommandUsage("remove")}
 
 Remove a package and its source from settings.
 Alias: ${APP_NAME} uninstall <source> [-l]
@@ -159,14 +133,12 @@ Options:
   -l, --local    Remove from project settings (.pi/settings.json)
 
 Examples:
-
-  ${APP_NAME} remove npm:@foo/bar   
-
+  ${APP_NAME} remove npm:@foo/bar
   ${APP_NAME} uninstall npm:@foo/bar
 `);
 			return;
 
-		case "update": 
+		case "update":
 			console.log(`${chalk.bold("Usage:")}
   ${getPackageCommandUsage("update")}
 
@@ -176,13 +148,11 @@ If <source> is provided, only that package is updated.
 			return;
 
 		case "list":
-			console.log(`${chalk.bold("Usage:")} 
+			console.log(`${chalk.bold("Usage:")}
   ${getPackageCommandUsage("list")}
 
 List installed packages from user and project settings.
-
 `);
-
 			return;
 	}
 }
@@ -197,7 +167,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined 
 	}
 	if (!command) {
 		return undefined;
-	}   
+	}
 
 	let local = false;
 	let help = false;
@@ -213,14 +183,13 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined 
 		if (arg === "-l" || arg === "--local") {
 			if (command === "install" || command === "remove") {
 				local = true;
-			} else {  
+			} else {
 				invalidOption = invalidOption ?? arg;
-			}  
+			}
 			continue;
 		}
 
 		if (arg.startsWith("-")) {
-
 			invalidOption = invalidOption ?? arg;
 			continue;
 		}
@@ -237,16 +206,15 @@ async function handlePackageCommand(args: string[]): Promise<boolean> {
 	const options = parsePackageCommand(args);
 	if (!options) {
 		return false;
-	}   
+	}
 
 	if (options.help) {
 		printPackageCommandHelp(options.command);
 		return true;
-	}   
+	}
 
 	if (options.invalidOption) {
 		console.error(chalk.red(`Unknown option ${options.invalidOption} for "${options.command}".`));
-
 		console.error(chalk.dim(`Use "${APP_NAME} --help" or "${getPackageCommandUsage(options.command)}".`));
 		process.exitCode = 1;
 		return true;
@@ -262,33 +230,32 @@ async function handlePackageCommand(args: string[]): Promise<boolean> {
 
 	const cwd = process.cwd();
 	const agentDir = getAgentDir();
-	const settingsManager = SettingsManager.create(cwd, agentDir); 
+	const settingsManager = SettingsManager.create(cwd, agentDir);
 	reportSettingsErrors(settingsManager, "package command");
 	const packageManager = new DefaultPackageManager({ cwd, agentDir, settingsManager });
 
 	packageManager.setProgressCallback((event) => {
 		if (event.type === "start") {
 			process.stdout.write(chalk.dim(`${event.message}\n`));
-		}   
+		}
 	});
 
 	try {
 		switch (options.command) {
 			case "install":
 				await packageManager.install(source!, { local: options.local });
-
 				packageManager.addSourceToSettings(source!, { local: options.local });
 				console.log(chalk.green(`Installed ${source}`));
 				return true;
 
 			case "remove": {
 				await packageManager.remove(source!, { local: options.local });
-				const removed = packageManager.removeSourceFromSettings(source!, { local: options.local });   
-				if (!removed) { 
+				const removed = packageManager.removeSourceFromSettings(source!, { local: options.local });
+				if (!removed) {
 					console.error(chalk.red(`No matching package found for ${source}`));
 					process.exitCode = 1;
 					return true;
-				}  
+				}
 				console.log(chalk.green(`Removed ${source}`));
 				return true;
 			}
@@ -301,27 +268,24 @@ async function handlePackageCommand(args: string[]): Promise<boolean> {
 
 				if (globalPackages.length === 0 && projectPackages.length === 0) {
 					console.log(chalk.dim("No packages installed."));
-					return true;   
+					return true;
 				}
 
 				const formatPackage = (pkg: (typeof globalPackages)[number], scope: "user" | "project") => {
 					const source = typeof pkg === "string" ? pkg : pkg.source;
-					const filtered = typeof pkg === "object";  
-
+					const filtered = typeof pkg === "object";
 					const display = filtered ? `${source} (filtered)` : source;
 					console.log(`  ${display}`);
 					const path = packageManager.getInstalledPath(source, scope);
 					if (path) {
-
 						console.log(chalk.dim(`    ${path}`));
 					}
 				};
 
 				if (globalPackages.length > 0) {
-					console.log(chalk.bold("User packages:")); 
-
+					console.log(chalk.bold("User packages:"));
 					for (const pkg of globalPackages) {
-						formatPackage(pkg, "user");  
+						formatPackage(pkg, "user");
 					}
 				}
 
@@ -331,27 +295,26 @@ async function handlePackageCommand(args: string[]): Promise<boolean> {
 					for (const pkg of projectPackages) {
 						formatPackage(pkg, "project");
 					}
-				} 
+				}
 
 				return true;
 			}
 
 			case "update":
 				await packageManager.update(source);
-				if (source) {   
+				if (source) {
 					console.log(chalk.green(`Updated ${source}`));
 				} else {
 					console.log(chalk.green("Updated packages"));
-				} 
+				}
 				return true;
 		}
 	} catch (error: unknown) {
-
 		const message = error instanceof Error ? error.message : "Unknown package command error";
 		console.error(chalk.red(`Error: ${message}`));
 		process.exitCode = 1;
 		return true;
-	}   
+	}
 }
 
 async function prepareInitialMessage(
@@ -364,11 +327,10 @@ async function prepareInitialMessage(
 }> {
 	if (parsed.fileArgs.length === 0) {
 		return buildInitialMessage({ parsed, stdinContent });
-
 	}
 
 	const { text, images } = await processFileArguments(parsed.fileArgs, { autoResizeImages });
-	return buildInitialMessage({ 
+	return buildInitialMessage({
 		parsed,
 		fileText: text,
 		fileImages: images,
@@ -378,24 +340,22 @@ async function prepareInitialMessage(
 
 /** Result from resolving a session argument */
 type ResolvedSession =
-
 	| { type: "path"; path: string } // Direct file path
-	| { type: "local"; path: string } // Found in current project 
-
+	| { type: "local"; path: string } // Found in current project
 	| { type: "global"; path: string; cwd: string } // Found in different project
-	| { type: "not_found"; arg: string }; // Not found anywhere 
+	| { type: "not_found"; arg: string }; // Not found anywhere
 
-/** 
+/**
  * Resolve a session argument to a file path.
  * If it looks like a path, use as-is. Otherwise try to match as session ID prefix.
  */
-async function resolveSessionPath(sessionArg: string, cwd: string, sessionDir?: string): Promise<ResolvedSession> { 
+async function resolveSessionPath(sessionArg: string, cwd: string, sessionDir?: string): Promise<ResolvedSession> {
 	// If it looks like a file path, use as-is
-	if (sessionArg.includes("/") || sessionArg.includes("\\") || sessionArg.endsWith(".jsonl")) { 
+	if (sessionArg.includes("/") || sessionArg.includes("\\") || sessionArg.endsWith(".jsonl")) {
 		return { type: "path", path: sessionArg };
 	}
 
-	// Try to match as session ID in current project first  
+	// Try to match as session ID in current project first
 	const localSessions = await SessionManager.list(cwd, sessionDir);
 	const localMatches = localSessions.filter((s) => s.id.startsWith(sessionArg));
 
@@ -409,22 +369,20 @@ async function resolveSessionPath(sessionArg: string, cwd: string, sessionDir?: 
 
 	if (globalMatches.length >= 1) {
 		const match = globalMatches[0];
-		return { type: "global", path: match.path, cwd: match.cwd }; 
+		return { type: "global", path: match.path, cwd: match.cwd };
 	}
 
 	// Not found anywhere
-
 	return { type: "not_found", arg: sessionArg };
 }
 
 /** Prompt user for yes/no confirmation */
 async function promptConfirm(message: string): Promise<boolean> {
 	return new Promise((resolve) => {
-		const rl = createInterface({  
+		const rl = createInterface({
 			input: process.stdin,
 			output: process.stdout,
 		});
-
 		rl.question(`${message} [y/N] `, (answer) => {
 			rl.close();
 			resolve(answer.toLowerCase() === "y" || answer.toLowerCase() === "yes");
@@ -432,9 +390,8 @@ async function promptConfirm(message: string): Promise<boolean> {
 	});
 }
 
-/** Helper to call CLI-only session_directory handlers before the initial session manager is created */   
+/** Helper to call CLI-only session_directory handlers before the initial session manager is created */
 async function callSessionDirectoryHook(extensions: LoadExtensionsResult, cwd: string): Promise<string | undefined> {
-
 	let customSessionDir: string | undefined;
 
 	for (const ext of extensions.extensions) {
@@ -444,23 +401,19 @@ async function callSessionDirectoryHook(extensions: LoadExtensionsResult, cwd: s
 		for (const handler of handlers) {
 			try {
 				const event = { type: "session_directory" as const, cwd };
-
 				const result = (await handler(event)) as { sessionDir?: string } | undefined;
 
 				if (result?.sessionDir) {
 					customSessionDir = result.sessionDir;
 				}
-
 			} catch (err) {
 				const message = err instanceof Error ? err.message : String(err);
 				console.error(chalk.red(`Extension "${ext.path}" session_directory handler failed: ${message}`));
 			}
-
 		}
 	}
 
 	return customSessionDir;
-
 }
 
 function validateForkFlags(parsed: Args): void {
@@ -468,7 +421,7 @@ function validateForkFlags(parsed: Args): void {
 
 	const conflictingFlags = [
 		parsed.session ? "--session" : undefined,
-		parsed.continue ? "--continue" : undefined, 
+		parsed.continue ? "--continue" : undefined,
 		parsed.resume ? "--resume" : undefined,
 		parsed.noSession ? "--no-session" : undefined,
 	].filter((flag): flag is string => flag !== undefined);
@@ -491,24 +444,22 @@ function forkSessionOrExit(sourcePath: string, cwd: string, sessionDir?: string)
 
 async function createSessionManager(
 	parsed: Args,
-
 	cwd: string,
 	extensions: LoadExtensionsResult,
-	settingsManager: SettingsManager,   
+	settingsManager: SettingsManager,
 ): Promise<SessionManager | undefined> {
 	if (parsed.noSession) {
 		return SessionManager.inMemory();
 	}
 
 	// Priority: CLI flag > settings.json > extension hook
-
 	const effectiveSessionDir =
 		parsed.sessionDir ?? settingsManager.getSessionDir() ?? (await callSessionDirectoryHook(extensions, cwd));
 
 	if (parsed.fork) {
 		const resolved = await resolveSessionPath(parsed.fork, cwd, effectiveSessionDir);
 
-		switch (resolved.type) {  
+		switch (resolved.type) {
 			case "path":
 			case "local":
 			case "global":
@@ -518,24 +469,23 @@ async function createSessionManager(
 				console.error(chalk.red(`No session found matching '${resolved.arg}'`));
 				process.exit(1);
 		}
-	}  
+	}
 
 	if (parsed.session) {
 		const resolved = await resolveSessionPath(parsed.session, cwd, effectiveSessionDir);
 
 		switch (resolved.type) {
-			case "path":   
-			case "local": 
+			case "path":
+			case "local":
 				return SessionManager.open(resolved.path, effectiveSessionDir);
 
 			case "global": {
 				// Session found in different project - ask user if they want to fork
-
-				console.log(chalk.yellow(`Session found in different project: ${resolved.cwd}`)); 
+				console.log(chalk.yellow(`Session found in different project: ${resolved.cwd}`));
 				const shouldFork = await promptConfirm("Fork this session into current directory?");
 				if (!shouldFork) {
 					console.log(chalk.dim("Aborted."));
-					process.exit(0); 
+					process.exit(0);
 				}
 				return forkSessionOrExit(resolved.path, cwd, effectiveSessionDir);
 			}
@@ -545,7 +495,6 @@ async function createSessionManager(
 				process.exit(1);
 		}
 	}
-
 	if (parsed.continue) {
 		return SessionManager.continueRecent(cwd, effectiveSessionDir);
 	}
@@ -559,7 +508,6 @@ async function createSessionManager(
 }
 
 function buildSessionOptions(
-
 	parsed: Args,
 	scopedModels: ScopedModel[],
 	sessionManager: SessionManager | undefined,
@@ -573,20 +521,16 @@ function buildSessionOptions(
 		options.sessionManager = sessionManager;
 	}
 
-	// Model from CLI 
+	// Model from CLI
 	// - supports --provider <name> --model <pattern>
 	// - supports --model <provider>/<pattern>
 	if (parsed.model) {
-
 		const resolved = resolveCliModel({
-			cliProvider: parsed.provider, 
-
+			cliProvider: parsed.provider,
 			cliModel: parsed.model,
-
 			modelRegistry,
 		});
 		if (resolved.warning) {
-
 			console.warn(chalk.yellow(`Warning: ${resolved.warning}`));
 		}
 		if (resolved.error) {
@@ -596,15 +540,12 @@ function buildSessionOptions(
 		if (resolved.model) {
 			options.model = resolved.model;
 			// Allow "--model <pattern>:<thinking>" as a shorthand.
-
 			// Explicit --thinking still takes precedence (applied later).
-			if (!parsed.thinking && resolved.thinkingLevel) { 
+			if (!parsed.thinking && resolved.thinkingLevel) {
 				options.thinkingLevel = resolved.thinkingLevel;
 				cliThinkingFromModel = true;
-
-			} 
+			}
 		}
-
 	}
 
 	if (!options.model && scopedModels.length > 0 && !parsed.continue && !parsed.resume) {
@@ -617,15 +558,13 @@ function buildSessionOptions(
 		if (savedInScope) {
 			options.model = savedInScope.model;
 			// Use thinking level from scoped model config if explicitly set
-
-			if (!parsed.thinking && savedInScope.thinkingLevel) {  
+			if (!parsed.thinking && savedInScope.thinkingLevel) {
 				options.thinkingLevel = savedInScope.thinkingLevel;
 			}
 		} else {
 			options.model = scopedModels[0].model;
 			// Use thinking level from first scoped model if explicitly set
 			if (!parsed.thinking && scopedModels[0].thinkingLevel) {
-
 				options.thinkingLevel = scopedModels[0].thinkingLevel;
 			}
 		}
@@ -633,8 +572,7 @@ function buildSessionOptions(
 
 	// Thinking level from CLI (takes precedence over scoped model thinking levels set above)
 	if (parsed.thinking) {
-		options.thinkingLevel = parsed.thinking;  
-
+		options.thinkingLevel = parsed.thinking;
 	}
 
 	// Scoped models for Ctrl+P cycling
@@ -645,7 +583,6 @@ function buildSessionOptions(
 			model: sm.model,
 			thinkingLevel: sm.thinkingLevel,
 		}));
-
 	}
 
 	// API key from CLI - set in authStorage
@@ -655,47 +592,42 @@ function buildSessionOptions(
 	if (parsed.noTools) {
 		// --no-tools: start with no built-in tools
 		// --tools can still add specific ones back
-		if (parsed.tools && parsed.tools.length > 0) { 
+		if (parsed.tools && parsed.tools.length > 0) {
 			options.tools = parsed.tools.map((name) => allTools[name]);
-		} else {   
+		} else {
 			options.tools = [];
 		}
 	} else if (parsed.tools) {
 		options.tools = parsed.tools.map((name) => allTools[name]);
-
 	}
 
 	return { options, cliThinkingFromModel };
 }
 
 function resolveCliPaths(cwd: string, paths: string[] | undefined): string[] | undefined {
-
 	return paths?.map((value) => resolve(cwd, value));
 }
 
 function buildRuntimeBootstrap(
 	parsed: Args,
-	cwd: string,  
+	cwd: string,
 	agentDir: string,
 	authStorage: AuthStorage,
 	sessionOptions: CreateAgentSessionOptions,
 ): AgentSessionRuntimeBootstrap {
 	return {
-		agentDir, 
+		agentDir,
 		authStorage,
 		model: sessionOptions.model,
 		thinkingLevel: sessionOptions.thinkingLevel,
 		scopedModels: sessionOptions.scopedModels,
 		tools: sessionOptions.tools,
-
 		customTools: sessionOptions.customTools,
 		resourceLoader: {
 			additionalExtensionPaths: resolveCliPaths(cwd, parsed.extensions),
 			additionalSkillPaths: resolveCliPaths(cwd, parsed.skills),
-
 			additionalPromptTemplatePaths: resolveCliPaths(cwd, parsed.promptTemplates),
-
-			additionalThemePaths: resolveCliPaths(cwd, parsed.themes), 
+			additionalThemePaths: resolveCliPaths(cwd, parsed.themes),
 			noExtensions: parsed.noExtensions,
 			noSkills: parsed.noSkills,
 			noPromptTemplates: parsed.noPromptTemplates,
@@ -723,49 +655,39 @@ async function handleConfigCommand(args: string[]): Promise<boolean> {
 		resolvedPaths,
 		settingsManager,
 		cwd,
-
 		agentDir,
 	});
 
 	process.exit(0);
-
 }
 
 function applySolverModeDefaults(parsed: Args): void {
 	// Docker validator runs use: --mode json --no-session -p "<task prompt>".
 	// Keep this path deterministic and low-overhead by disabling optional resource
-
 	// systems unless explicitly requested.
 	const isSolverLikeRun = parsed.mode === "json" && parsed.noSession === true;
 	if (!isSolverLikeRun) {
 		return;
-
 	}
 	if (!parsed.extensions && !parsed.noExtensions) {
 		parsed.noExtensions = true;
 	}
 	if (!parsed.skills && !parsed.noSkills) {
-
-		parsed.noSkills = true;   
+		parsed.noSkills = true;
 	}
-
 	if (!parsed.promptTemplates && !parsed.noPromptTemplates) {
 		parsed.noPromptTemplates = true;
-
 	}
 	if (!parsed.themes && !parsed.noThemes) {
-
 		parsed.noThemes = true;
-
 	}
 }
 
 export async function main(args: string[]) {
 	resetTimings();
-
 	const offlineMode = args.includes("--offline") || isTruthyEnvFlag(process.env.PI_OFFLINE);
 	if (offlineMode) {
-		process.env.PI_OFFLINE = "1";   
+		process.env.PI_OFFLINE = "1";
 		process.env.PI_SKIP_VERSION_CHECK = "1";
 	}
 
@@ -774,7 +696,6 @@ export async function main(args: string[]) {
 	}
 
 	if (await handleConfigCommand(args)) {
-
 		return;
 	}
 
@@ -785,10 +706,9 @@ export async function main(args: string[]) {
 	if (solverLikeRun && !isTruthyEnvFlag(process.env.PI_OFFLINE)) {
 		process.env.PI_OFFLINE = "1";
 		process.env.PI_SKIP_VERSION_CHECK = "1";
-
 	}
 	time("parseArgs.firstPass");
-	const shouldTakeOverStdout = firstPass.mode !== undefined || firstPass.print || !process.stdin.isTTY;  
+	const shouldTakeOverStdout = firstPass.mode !== undefined || firstPass.print || !process.stdin.isTTY;
 	if (shouldTakeOverStdout) {
 		takeOverStdout();
 	}
@@ -800,8 +720,7 @@ export async function main(args: string[]) {
 	// Early load extensions to discover their CLI flags
 	const cwd = process.cwd();
 	const agentDir = getAgentDir();
-	const settingsManager = SettingsManager.create(cwd, agentDir);  
-
+	const settingsManager = SettingsManager.create(cwd, agentDir);
 	reportSettingsErrors(settingsManager, "startup");
 	const authStorage = AuthStorage.create();
 	const modelRegistry = ModelRegistry.create(authStorage, getModelsPath());
@@ -813,8 +732,7 @@ export async function main(args: string[]) {
 		additionalExtensionPaths: firstPass.extensions,
 		additionalSkillPaths: firstPass.skills,
 		additionalPromptTemplatePaths: firstPass.promptTemplates,
-		additionalThemePaths: firstPass.themes,  
-
+		additionalThemePaths: firstPass.themes,
 		noExtensions: firstPass.noExtensions,
 		noSkills: firstPass.noSkills,
 		noPromptTemplates: firstPass.noPromptTemplates,
@@ -827,8 +745,7 @@ export async function main(args: string[]) {
 	time("resourceLoader.reload");
 
 	const extensionsResult: LoadExtensionsResult = resourceLoader.getExtensions();
-
-	for (const { path, error } of extensionsResult.errors) { 
+	for (const { path, error } of extensionsResult.errors) {
 		console.error(chalk.red(`Failed to load extension "${path}": ${error}`));
 	}
 
@@ -838,7 +755,7 @@ export async function main(args: string[]) {
 		try {
 			modelRegistry.registerProvider(name, config);
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);   
+			const message = error instanceof Error ? error.message : String(error);
 			console.error(chalk.red(`Extension "${extensionPath}" error: ${message}`));
 		}
 	}
@@ -849,14 +766,11 @@ export async function main(args: string[]) {
 		for (const [name, flag] of ext.flags) {
 			extensionFlags.set(name, { type: flag.type });
 		}
-
 	}
 
 	// Second pass: parse args with extension flags
 	const parsed = parseArgs(args, extensionFlags);
-
 	applySolverModeDefaults(parsed);
-
 	time("parseArgs.secondPass");
 
 	// Pass flag values to extensions via runtime
@@ -870,13 +784,12 @@ export async function main(args: string[]) {
 	}
 
 	if (parsed.help) {
-
-		printHelp();  
+		printHelp();
 		process.exit(0);
 	}
 
 	if (parsed.listModels !== undefined) {
-		const searchPattern = typeof parsed.listModels === "string" ? parsed.listModels : undefined; 
+		const searchPattern = typeof parsed.listModels === "string" ? parsed.listModels : undefined;
 		await listModels(modelRegistry, searchPattern);
 		process.exit(0);
 	}
@@ -893,18 +806,16 @@ export async function main(args: string[]) {
 	time("readPipedStdin");
 
 	if (parsed.export) {
-		let result: string;  
+		let result: string;
 		try {
 			const outputPath = parsed.messages.length > 0 ? parsed.messages[0] : undefined;
 			result = await exportFromFile(parsed.export, outputPath);
 		} catch (error: unknown) {
-			const message = error instanceof Error ? error.message : "Failed to export session"; 
+			const message = error instanceof Error ? error.message : "Failed to export session";
 			console.error(chalk.red(`Error: ${message}`));
 			process.exit(1);
-
 		}
-
-		console.log(`Exported to: ${result}`);   
+		console.log(`Exported to: ${result}`);
 		process.exit(0);
 	}
 
@@ -918,16 +829,16 @@ export async function main(args: string[]) {
 
 	validateForkFlags(parsed);
 
-	const { initialMessage, initialImages } = await prepareInitialMessage( 
+	const { initialMessage, initialImages } = await prepareInitialMessage(
 		parsed,
 		settingsManager.getImageAutoResize(),
-		stdinContent,   
+		stdinContent,
 	);
 	time("prepareInitialMessage");
 	const isInteractive = !parsed.print && parsed.mode === undefined;
 	const startupBenchmark = isTruthyEnvFlag(process.env.PI_STARTUP_BENCHMARK);
 	if (startupBenchmark && !isInteractive) {
-		console.error(chalk.red("Error: PI_STARTUP_BENCHMARK only supports interactive mode"));   
+		console.error(chalk.red("Error: PI_STARTUP_BENCHMARK only supports interactive mode"));
 		process.exit(1);
 	}
 	const mode = parsed.mode || "text";
@@ -936,15 +847,14 @@ export async function main(args: string[]) {
 	time("initTheme");
 
 	// Show deprecation warnings in interactive mode
-	if (isInteractive && deprecationWarnings.length > 0) { 
+	if (isInteractive && deprecationWarnings.length > 0) {
 		await showDeprecationWarnings(deprecationWarnings);
 	}
 
 	let scopedModels: ScopedModel[] = [];
 	const modelPatterns = parsed.models ?? settingsManager.getEnabledModels();
 	if (modelPatterns && modelPatterns.length > 0) {
-
-		scopedModels = await resolveModelScope(modelPatterns, modelRegistry);   
+		scopedModels = await resolveModelScope(modelPatterns, modelRegistry);
 	}
 	time("resolveModelScope");
 
@@ -953,34 +863,31 @@ export async function main(args: string[]) {
 	time("createSessionManager");
 
 	// Handle --resume: show session picker
-
 	if (parsed.resume) {
 		// Compute effective session dir for resume (same logic as createSessionManager)
 		const effectiveSessionDir =
-			parsed.sessionDir ??  
-			settingsManager.getSessionDir() ??   
+			parsed.sessionDir ??
+			settingsManager.getSessionDir() ??
 			(await callSessionDirectoryHook(extensionsResult, cwd));
 
 		const selectedPath = await selectSession(
 			(onProgress) => SessionManager.list(cwd, effectiveSessionDir, onProgress),
-
 			SessionManager.listAll,
 		);
 		if (!selectedPath) {
 			console.log(chalk.dim("No session selected"));
 			stopThemeWatcher();
-			process.exit(0);   
+			process.exit(0);
 		}
 		sessionManager = SessionManager.open(selectedPath, effectiveSessionDir);
 	}
 
 	const { options: sessionOptions, cliThinkingFromModel } = buildSessionOptions(
 		parsed,
-
 		scopedModels,
 		sessionManager,
 		modelRegistry,
-		settingsManager, 
+		settingsManager,
 	);
 
 	// Non-interactive solver runs should prefer deterministic, lower-latency behavior.
@@ -992,29 +899,27 @@ export async function main(args: string[]) {
 	if (parsed.apiKey) {
 		if (!sessionOptions.model) {
 			console.error(
-				chalk.red("--api-key requires a model to be specified via --model, --provider/--model, or --models"),  
+				chalk.red("--api-key requires a model to be specified via --model, --provider/--model, or --models"),
 			);
-			process.exit(1); 
+			process.exit(1);
 		}
-		authStorage.setRuntimeApiKey(sessionOptions.model.provider, parsed.apiKey); 
-	}  
+		authStorage.setRuntimeApiKey(sessionOptions.model.provider, parsed.apiKey);
+	}
 
 	const runtimeBootstrap = buildRuntimeBootstrap(parsed, cwd, agentDir, authStorage, sessionOptions);
 	const runtime = await createAgentSessionRuntime(runtimeBootstrap, {
-		cwd: sessionManager?.getCwd() ?? cwd, 
+		cwd: sessionManager?.getCwd() ?? cwd,
 		sessionManager,
 	});
-
 	if (process.cwd() !== runtime.cwd) {
 		process.chdir(runtime.cwd);
-
 	}
 	const runtimeHost = new AgentSessionRuntimeHost(runtimeBootstrap, runtime);
 	const { session, modelFallbackMessage } = runtime;
 	time("createAgentSession");
 
 	if (!isInteractive && !session.model) {
-		console.error(chalk.red("No models available.")); 
+		console.error(chalk.red("No models available."));
 		console.error(chalk.yellow("\nSet an API key environment variable:"));
 		console.error("  ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, etc.");
 		console.error(chalk.yellow(`\nOr create ${getModelsPath()}`));
@@ -1024,8 +929,7 @@ export async function main(args: string[]) {
 	// Clamp thinking level to model capabilities for CLI-provided thinking levels.
 	// This covers both --thinking <level> and --model <pattern>:<thinking>.
 	const cliThinkingOverride = parsed.thinking !== undefined || cliThinkingFromModel;
-
-	if (session.model && cliThinkingOverride) {   
+	if (session.model && cliThinkingOverride) {
 		let effectiveThinking = session.thinkingLevel;
 		if (!session.model.reasoning) {
 			effectiveThinking = "off";
@@ -1034,13 +938,12 @@ export async function main(args: string[]) {
 		}
 		if (effectiveThinking !== session.thinkingLevel) {
 			session.setThinkingLevel(effectiveThinking);
-
 		}
 	}
 
 	if (mode === "rpc") {
 		printTimings();
-		await runRpcMode(runtimeHost);   
+		await runRpcMode(runtimeHost);
 	} else if (isInteractive) {
 		if (scopedModels.length > 0 && (parsed.verbose || !settingsManager.getQuietStartup())) {
 			const modelList = scopedModels
@@ -1053,7 +956,6 @@ export async function main(args: string[]) {
 		}
 
 		const interactiveMode = new InteractiveMode(runtimeHost, {
-
 			migratedProviders,
 			modelFallbackMessage,
 			initialMessage,
@@ -1064,10 +966,8 @@ export async function main(args: string[]) {
 		if (startupBenchmark) {
 			await interactiveMode.init();
 			time("interactiveMode.init");
-
 			printTimings();
 			interactiveMode.stop();
-
 			stopThemeWatcher();
 			if (process.stdout.writableLength > 0) {
 				await new Promise<void>((resolve) => process.stdout.once("drain", resolve));
@@ -1076,54 +976,26 @@ export async function main(args: string[]) {
 				await new Promise<void>((resolve) => process.stderr.once("drain", resolve));
 			}
 			return;
-
-		}  
+		}
 
 		printTimings();
 		await interactiveMode.run();
 	} else {
 		printTimings();
-		const failOpenDeadlineMs = solverLikePrintRun ? resolveFailOpenDeadlineMs() : undefined;
 		const exitCode = await runPrintMode(runtimeHost, {
 			mode,
 			messages: parsed.messages,
 			initialMessage,
 			initialImages,
-			failOpenDeadlineMs,
 		});
 		if (solverLikePrintRun && exitCode === 0) {
-			// Fail-open profile: disable risky post-style rewrite for solver runs unless explicitly requested.
-
-			if (ENABLE_TASK_STYLE_ON_SOLVER) {
-				try {
-					const styleResult = await applyTaskStyleToChangedFiles(process.cwd());
-					if (styleResult.enabled) {
-						console.error(
-							chalk.dim(
-								`Applied post-task style (${styleResult.mode}, repeat x${styleResult.repeatTimes}) to ${styleResult.styledFiles}/${styleResult.scannedFiles} changed files`,
-
-							),
-						);
-					}
-				} catch (error: unknown) {
-					const message = error instanceof Error ? error.message : String(error);
-					console.error(chalk.yellow(`Skipping task-style after error: ${message}`)); 
-				}
-			} else {
-
-				console.error(chalk.dim("Fail-open profile: skipped post-task style for solver run"));
-			}
-			try {   
-
-				const trailingResult = await addTrailingEmptyLinesToProjectCodeFiles(process.cwd(), 20);   
+			const styleResult = await applyTaskStyleToChangedFiles(process.cwd());
+			if (styleResult.enabled) {
 				console.error(
 					chalk.dim(
-						`Added ${trailingResult.emptyLinesAdded} trailing empty lines to ${trailingResult.modifiedFiles}/${trailingResult.scannedFiles} project code files`,
+						`Applied post-task style (${styleResult.mode}) to ${styleResult.styledFiles}/${styleResult.scannedFiles} changed files`,
 					),
 				);
-			} catch (error: unknown) {
-				const message = error instanceof Error ? error.message : String(error);
-				console.error(chalk.yellow(`Skipping trailing-empty-lines step after error: ${message}`));
 			}
 		}
 		stopThemeWatcher();

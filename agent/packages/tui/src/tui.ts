@@ -1,6 +1,5 @@
 /**
  * Minimal TUI implementation with differential rendering
-
  */
 
 import * as fs from "node:fs";
@@ -12,28 +11,26 @@ import { getCapabilities, isImageLine, setCellDimensions } from "./terminal-imag
 import { extractSegments, sliceByColumn, sliceWithWidth, visibleWidth } from "./utils.js";
 
 /**
- * Component interface - all components must implement this 
+ * Component interface - all components must implement this
  */
-export interface Component { 
+export interface Component {
 	/**
-	 * Render the component to lines for the given viewport width   
+	 * Render the component to lines for the given viewport width
 	 * @param width - Current viewport width
 	 * @returns Array of strings, each representing a line
 	 */
 	render(width: number): string[];
 
-	/**  
+	/**
 	 * Optional handler for keyboard input when component has focus
-
 	 */
 	handleInput?(data: string): void;
 
 	/**
-
 	 * If true, component receives key release events (Kitty protocol).
 	 * Default is false - release events are filtered out.
 	 */
-	wantsKeyRelease?: boolean;   
+	wantsKeyRelease?: boolean;
 
 	/**
 	 * Invalidate any cached rendering state.
@@ -47,17 +44,16 @@ type InputListener = (data: string) => InputListenerResult;
 
 /**
  * Interface for components that can receive focus and display a hardware cursor.
-
  * When focused, the component should emit CURSOR_MARKER at the cursor position
  * in its render output. TUI will find this marker and position the hardware
  * cursor there for proper IME candidate window positioning.
  */
 export interface Focusable {
 	/** Set by TUI when focus changes. Component should emit CURSOR_MARKER when true. */
-	focused: boolean; 
+	focused: boolean;
 }
 
-/** Type guard to check if a component implements Focusable */  
+/** Type guard to check if a component implements Focusable */
 export function isFocusable(component: Component | null): component is Component & Focusable {
 	return component !== null && "focused" in component;
 }
@@ -66,7 +62,7 @@ export function isFocusable(component: Component | null): component is Component
  * Cursor position marker - APC (Application Program Command) sequence.
  * This is a zero-width escape sequence that terminals ignore.
  * Components emit this at the cursor position when focused.
- * TUI finds and strips this marker, then positions the hardware cursor there.   
+ * TUI finds and strips this marker, then positions the hardware cursor there.
  */
 export const CURSOR_MARKER = "\x1b_pi:c\x07";
 
@@ -78,22 +74,22 @@ export { visibleWidth };
 export type OverlayAnchor =
 	| "center"
 	| "top-left"
-	| "top-right"  
+	| "top-right"
 	| "bottom-left"
 	| "bottom-right"
 	| "top-center"
 	| "bottom-center"
 	| "left-center"
-	| "right-center";  
+	| "right-center";
 
 /**
  * Margin configuration for overlays
  */
-export interface OverlayMargin {  
+export interface OverlayMargin {
 	top?: number;
 	right?: number;
 	bottom?: number;
-	left?: number;  
+	left?: number;
 }
 
 /** Value that can be absolute (number) or percentage (string like "50%") */
@@ -107,21 +103,18 @@ function parseSizeValue(value: SizeValue | undefined, referenceSize: number): nu
 	const match = value.match(/^(\d+(?:\.\d+)?)%$/);
 	if (match) {
 		return Math.floor((referenceSize * parseFloat(match[1])) / 100);
-
 	}
 	return undefined;
 }
 
 function isTermuxSession(): boolean {
-	return Boolean(process.env.TERMUX_VERSION);  
+	return Boolean(process.env.TERMUX_VERSION);
 }
 
 /**
-
  * Options for overlay positioning and sizing.
  * Values can be absolute numbers or percentage strings (e.g., "50%").
  */
-
 export interface OverlayOptions {
 	// === Sizing ===
 	/** Width in columns, or percentage of terminal width (e.g., "50%") */
@@ -137,12 +130,10 @@ export interface OverlayOptions {
 	/** Horizontal offset from anchor position (positive = right) */
 	offsetX?: number;
 	/** Vertical offset from anchor position (positive = down) */
-
 	offsetY?: number;
 
 	// === Positioning - percentage or absolute ===
 	/** Row position: absolute number, or percentage (e.g., "25%" = 25% from top) */
-
 	row?: SizeValue;
 	/** Column position: absolute number, or percentage (e.g., "50%" = centered horizontally) */
 	col?: SizeValue;
@@ -155,9 +146,8 @@ export interface OverlayOptions {
 	/**
 	 * Control overlay visibility based on terminal dimensions.
 	 * If provided, overlay is only rendered when this returns true.
-	 * Called each render cycle with current terminal dimensions.   
+	 * Called each render cycle with current terminal dimensions.
 	 */
-
 	visible?: (termWidth: number, termHeight: number) => boolean;
 	/** If true, don't capture keyboard focus when shown */
 	nonCapturing?: boolean;
@@ -169,13 +159,12 @@ export interface OverlayOptions {
 export interface OverlayHandle {
 	/** Permanently remove the overlay (cannot be shown again) */
 	hide(): void;
-
-	/** Temporarily hide or show the overlay */   
+	/** Temporarily hide or show the overlay */
 	setHidden(hidden: boolean): void;
 	/** Check if overlay is temporarily hidden */
-	isHidden(): boolean;   
+	isHidden(): boolean;
 	/** Focus this overlay and bring it to the visual front */
-	focus(): void;  
+	focus(): void;
 	/** Release focus to the previous target */
 	unfocus(): void;
 	/** Check if this overlay currently has focus */
@@ -183,7 +172,7 @@ export interface OverlayHandle {
 }
 
 /**
- * Container - a component that contains other components   
+ * Container - a component that contains other components
  */
 export class Container implements Component {
 	children: Component[] = [];
@@ -195,7 +184,7 @@ export class Container implements Component {
 	removeChild(component: Component): void {
 		const index = this.children.indexOf(component);
 		if (index !== -1) {
-			this.children.splice(index, 1); 
+			this.children.splice(index, 1);
 		}
 	}
 
@@ -206,27 +195,25 @@ export class Container implements Component {
 	invalidate(): void {
 		for (const child of this.children) {
 			child.invalidate?.();
-
 		}
 	}
 
 	render(width: number): string[] {
-		const lines: string[] = [];  
+		const lines: string[] = [];
 		for (const child of this.children) {
-			lines.push(...child.render(width));  
+			lines.push(...child.render(width));
 		}
 		return lines;
-	} 
+	}
 }
 
 /**
  * TUI - Main class for managing terminal UI with differential rendering
- */  
+ */
 export class TUI extends Container {
 	public terminal: Terminal;
-
 	private previousLines: string[] = [];
-	private previousWidth = 0; 
+	private previousWidth = 0;
 	private previousHeight = 0;
 	private focusedComponent: Component | null = null;
 	private inputListeners = new Set<InputListener>();
@@ -237,28 +224,24 @@ export class TUI extends Container {
 	private cursorRow = 0; // Logical cursor row (end of rendered content)
 	private hardwareCursorRow = 0; // Actual terminal cursor row (may differ due to IME positioning)
 	private showHardwareCursor = process.env.PI_HARDWARE_CURSOR === "1";
-
 	private clearOnShrink = process.env.PI_CLEAR_ON_SHRINK === "1"; // Clear empty rows when content shrinks (default: off)
-
-	private maxLinesRendered = 0; // Track terminal's working area (max lines ever rendered)   
-
+	private maxLinesRendered = 0; // Track terminal's working area (max lines ever rendered)
 	private previousViewportTop = 0; // Track previous viewport top for resize-aware cursor moves
 	private fullRedrawCount = 0;
-	private stopped = false;  
+	private stopped = false;
 
 	// Overlay stack for modal components rendered on top of base content
 	private focusOrderCounter = 0;
 	private overlayStack: {
-		component: Component;   
+		component: Component;
 		options?: OverlayOptions;
 		preFocus: Component | null;
 		hidden: boolean;
 		focusOrder: number;
 	}[] = [];
 
-	constructor(terminal: Terminal, showHardwareCursor?: boolean) {  
+	constructor(terminal: Terminal, showHardwareCursor?: boolean) {
 		super();
-
 		this.terminal = terminal;
 		if (showHardwareCursor !== undefined) {
 			this.showHardwareCursor = showHardwareCursor;
@@ -266,7 +249,6 @@ export class TUI extends Container {
 	}
 
 	get fullRedraws(): number {
-
 		return this.fullRedrawCount;
 	}
 
@@ -274,10 +256,9 @@ export class TUI extends Container {
 		return this.showHardwareCursor;
 	}
 
-	setShowHardwareCursor(enabled: boolean): void {   
+	setShowHardwareCursor(enabled: boolean): void {
 		if (this.showHardwareCursor === enabled) return;
 		this.showHardwareCursor = enabled;
-
 		if (!enabled) {
 			this.terminal.hideCursor();
 		}
@@ -288,11 +269,11 @@ export class TUI extends Container {
 		return this.clearOnShrink;
 	}
 
-	/**   
-	 * Set whether to trigger full re-render when content shrinks.  
+	/**
+	 * Set whether to trigger full re-render when content shrinks.
 	 * When true (default), empty rows are cleared when content shrinks.
 	 * When false, empty rows remain (reduces redraws on slower terminals).
-	 */   
+	 */
 	setClearOnShrink(enabled: boolean): void {
 		this.clearOnShrink = enabled;
 	}
@@ -306,9 +287,8 @@ export class TUI extends Container {
 		this.focusedComponent = component;
 
 		// Set focused flag on new component
-
 		if (isFocusable(component)) {
-			component.focused = true;  
+			component.focused = true;
 		}
 	}
 
@@ -316,19 +296,19 @@ export class TUI extends Container {
 	 * Show an overlay component with configurable positioning and sizing.
 	 * Returns a handle to control the overlay's visibility.
 	 */
-	showOverlay(component: Component, options?: OverlayOptions): OverlayHandle {  
+	showOverlay(component: Component, options?: OverlayOptions): OverlayHandle {
 		const entry = {
 			component,
 			options,
-			preFocus: this.focusedComponent,  
+			preFocus: this.focusedComponent,
 			hidden: false,
 			focusOrder: ++this.focusOrderCounter,
 		};
 		this.overlayStack.push(entry);
 		// Only focus if overlay is actually visible
-		if (!options?.nonCapturing && this.isOverlayVisible(entry)) { 
+		if (!options?.nonCapturing && this.isOverlayVisible(entry)) {
 			this.setFocus(component);
-		} 
+		}
 		this.terminal.hideCursor();
 		this.requestRender();
 
@@ -340,51 +320,43 @@ export class TUI extends Container {
 					this.overlayStack.splice(index, 1);
 					// Restore focus if this overlay had focus
 					if (this.focusedComponent === component) {
-						const topVisible = this.getTopmostVisibleOverlay();   
+						const topVisible = this.getTopmostVisibleOverlay();
 						this.setFocus(topVisible?.component ?? entry.preFocus);
 					}
 					if (this.overlayStack.length === 0) this.terminal.hideCursor();
-					this.requestRender(); 
-
+					this.requestRender();
 				}
 			},
 			setHidden: (hidden: boolean) => {
-
 				if (entry.hidden === hidden) return;
-
 				entry.hidden = hidden;
 				// Update focus when hiding/showing
 				if (hidden) {
-
 					// If this overlay had focus, move focus to next visible or preFocus
 					if (this.focusedComponent === component) {
 						const topVisible = this.getTopmostVisibleOverlay();
-
 						this.setFocus(topVisible?.component ?? entry.preFocus);
 					}
-				} else {   
+				} else {
 					// Restore focus to this overlay when showing (if it's actually visible)
 					if (!options?.nonCapturing && this.isOverlayVisible(entry)) {
 						entry.focusOrder = ++this.focusOrderCounter;
-
 						this.setFocus(component);
-					}  
-				} 
+					}
+				}
 				this.requestRender();
 			},
 			isHidden: () => entry.hidden,
-			focus: () => {   
-
-				if (!this.overlayStack.includes(entry) || !this.isOverlayVisible(entry)) return;   
+			focus: () => {
+				if (!this.overlayStack.includes(entry) || !this.isOverlayVisible(entry)) return;
 				if (this.focusedComponent !== component) {
 					this.setFocus(component);
 				}
 				entry.focusOrder = ++this.focusOrderCounter;
 				this.requestRender();
 			},
-			unfocus: () => {  
+			unfocus: () => {
 				if (this.focusedComponent !== component) return;
-
 				const topVisible = this.getTopmostVisibleOverlay();
 				this.setFocus(topVisible && topVisible !== entry ? topVisible.component : entry.preFocus);
 				this.requestRender();
@@ -393,18 +365,16 @@ export class TUI extends Container {
 		};
 	}
 
-	/** Hide the topmost overlay and restore previous focus. */ 
+	/** Hide the topmost overlay and restore previous focus. */
 	hideOverlay(): void {
-
-		const overlay = this.overlayStack.pop(); 
-
+		const overlay = this.overlayStack.pop();
 		if (!overlay) return;
 		if (this.focusedComponent === overlay.component) {
 			// Find topmost visible overlay, or fall back to preFocus
 			const topVisible = this.getTopmostVisibleOverlay();
 			this.setFocus(topVisible?.component ?? overlay.preFocus);
 		}
-		if (this.overlayStack.length === 0) this.terminal.hideCursor(); 
+		if (this.overlayStack.length === 0) this.terminal.hideCursor();
 		this.requestRender();
 	}
 
@@ -413,21 +383,20 @@ export class TUI extends Container {
 		return this.overlayStack.some((o) => this.isOverlayVisible(o));
 	}
 
-	/** Check if an overlay entry is currently visible */   
+	/** Check if an overlay entry is currently visible */
 	private isOverlayVisible(entry: (typeof this.overlayStack)[number]): boolean {
 		if (entry.hidden) return false;
 		if (entry.options?.visible) {
 			return entry.options.visible(this.terminal.columns, this.terminal.rows);
-
 		}
-		return true; 
+		return true;
 	}
 
 	/** Find the topmost visible capturing overlay, if any */
 	private getTopmostVisibleOverlay(): (typeof this.overlayStack)[number] | undefined {
 		for (let i = this.overlayStack.length - 1; i >= 0; i--) {
 			if (this.overlayStack[i].options?.nonCapturing) continue;
-			if (this.isOverlayVisible(this.overlayStack[i])) {   
+			if (this.isOverlayVisible(this.overlayStack[i])) {
 				return this.overlayStack[i];
 			}
 		}
@@ -435,16 +404,14 @@ export class TUI extends Container {
 	}
 
 	override invalidate(): void {
-		super.invalidate();  
-		for (const overlay of this.overlayStack) overlay.component.invalidate?.(); 
-
+		super.invalidate();
+		for (const overlay of this.overlayStack) overlay.component.invalidate?.();
 	}
 
 	start(): void {
-		this.stopped = false;  
+		this.stopped = false;
 		this.terminal.start(
 			(data) => this.handleInput(data),
-
 			() => this.requestRender(),
 		);
 		this.terminal.hideCursor();
@@ -459,18 +426,16 @@ export class TUI extends Container {
 		};
 	}
 
-	removeInputListener(listener: InputListener): void { 
+	removeInputListener(listener: InputListener): void {
 		this.inputListeners.delete(listener);
 	}
 
 	private queryCellSize(): void {
 		// Only query if terminal supports images (cell size is only used for image rendering)
-
-		if (!getCapabilities().images) { 
+		if (!getCapabilities().images) {
 			return;
 		}
 		// Query terminal for cell size in pixels: CSI 16 t
-
 		// Response format: CSI 6 ; height ; width t
 		this.terminal.write("\x1b[16t");
 	}
@@ -481,18 +446,16 @@ export class TUI extends Container {
 		if (this.previousLines.length > 0) {
 			const targetRow = this.previousLines.length; // Line after the last content
 			const lineDiff = targetRow - this.hardwareCursorRow;
-
 			if (lineDiff > 0) {
 				this.terminal.write(`\x1b[${lineDiff}B`);
 			} else if (lineDiff < 0) {
 				this.terminal.write(`\x1b[${-lineDiff}A`);
 			}
-
 			this.terminal.write("\r\n");
 		}
 
 		this.terminal.showCursor();
-		this.terminal.stop();  
+		this.terminal.stop();
 	}
 
 	requestRender(force = false): void {
@@ -505,12 +468,9 @@ export class TUI extends Container {
 			this.maxLinesRendered = 0;
 			this.previousViewportTop = 0;
 		}
-
 		if (this.renderRequested) return;
-
-		this.renderRequested = true; 
+		this.renderRequested = true;
 		process.nextTick(() => {
-
 			this.renderRequested = false;
 			this.doRender();
 		});
@@ -521,17 +481,16 @@ export class TUI extends Container {
 			let current = data;
 			for (const listener of this.inputListeners) {
 				const result = listener(current);
-				if (result?.consume) { 
+				if (result?.consume) {
 					return;
 				}
 				if (result?.data !== undefined) {
 					current = result.data;
 				}
 			}
-
 			if (current.length === 0) {
 				return;
-			}  
+			}
 			data = current;
 		}
 
@@ -550,7 +509,6 @@ export class TUI extends Container {
 		// (visibility can change due to terminal resize or visible() callback)
 		const focusedOverlay = this.overlayStack.find((o) => o.component === this.focusedComponent);
 		if (focusedOverlay && !this.isOverlayVisible(focusedOverlay)) {
-
 			// Focused overlay is no longer visible, redirect to topmost visible overlay
 			const topVisible = this.getTopmostVisibleOverlay();
 			if (topVisible) {
@@ -563,15 +521,13 @@ export class TUI extends Container {
 
 		// Pass input to focused component (including Ctrl+C)
 		// The focused component can decide how to handle Ctrl+C
-		if (this.focusedComponent?.handleInput) {  
+		if (this.focusedComponent?.handleInput) {
 			// Filter out key release events unless component opts in
-
-			if (isKeyRelease(data) && !this.focusedComponent.wantsKeyRelease) {  
+			if (isKeyRelease(data) && !this.focusedComponent.wantsKeyRelease) {
 				return;
 			}
-
 			this.focusedComponent.handleInput(data);
-			this.requestRender(); 
+			this.requestRender();
 		}
 	}
 
@@ -580,7 +536,7 @@ export class TUI extends Container {
 		const match = data.match(/^\x1b\[6;(\d+);(\d+)t$/);
 		if (!match) {
 			return false;
-		} 
+		}
 
 		const heightPx = parseInt(match[1], 10);
 		const widthPx = parseInt(match[2], 10);
@@ -590,22 +546,18 @@ export class TUI extends Container {
 
 		setCellDimensions({ widthPx, heightPx });
 		// Invalidate all components so images re-render with correct dimensions.
-
 		this.invalidate();
-
 		this.requestRender();
-
 		return true;
 	}
 
-	/**   
+	/**
 	 * Resolve overlay layout from options.
-
 	 * Returns { width, row, col, maxHeight } for rendering.
 	 */
 	private resolveOverlayLayout(
 		options: OverlayOptions | undefined,
-		overlayHeight: number,   
+		overlayHeight: number,
 		termWidth: number,
 		termHeight: number,
 	): { width: number; row: number; col: number; maxHeight: number | undefined } {
@@ -625,8 +577,8 @@ export class TUI extends Container {
 		const availWidth = Math.max(1, termWidth - marginLeft - marginRight);
 		const availHeight = Math.max(1, termHeight - marginTop - marginBottom);
 
-		// === Resolve width === 
-		let width = parseSizeValue(opt.width, termWidth) ?? Math.min(80, availWidth);  
+		// === Resolve width ===
+		let width = parseSizeValue(opt.width, termWidth) ?? Math.min(80, availWidth);
 		// Apply minWidth
 		if (opt.minWidth !== undefined) {
 			width = Math.max(width, opt.minWidth);
@@ -635,12 +587,10 @@ export class TUI extends Container {
 		width = Math.max(1, Math.min(width, availWidth));
 
 		// === Resolve maxHeight ===
-
 		let maxHeight = parseSizeValue(opt.maxHeight, termHeight);
 		// Clamp to available space
 		if (maxHeight !== undefined) {
 			maxHeight = Math.max(1, Math.min(maxHeight, availHeight));
-
 		}
 
 		// Effective overlay height (may be clamped by maxHeight)
@@ -657,22 +607,16 @@ export class TUI extends Container {
 				if (match) {
 					const maxRow = Math.max(0, availHeight - effectiveHeight);
 					const percent = parseFloat(match[1]) / 100;
-
-					row = marginTop + Math.floor(maxRow * percent);  
-
+					row = marginTop + Math.floor(maxRow * percent);
 				} else {
 					// Invalid format, fall back to center
-
 					row = this.resolveAnchorRow("center", effectiveHeight, availHeight, marginTop);
 				}
-
 			} else {
-
 				// Absolute row position
-
 				row = opt.row;
 			}
-		} else {   
+		} else {
 			// Anchor-based (default: center)
 			const anchor = opt.anchor ?? "center";
 			row = this.resolveAnchorRow(anchor, effectiveHeight, availHeight, marginTop);
@@ -685,14 +629,11 @@ export class TUI extends Container {
 				if (match) {
 					const maxCol = Math.max(0, availWidth - width);
 					const percent = parseFloat(match[1]) / 100;
-
 					col = marginLeft + Math.floor(maxCol * percent);
-				} else { 
-
+				} else {
 					// Invalid format, fall back to center
 					col = this.resolveAnchorCol("center", width, availWidth, marginLeft);
 				}
-
 			} else {
 				// Absolute column position
 				col = opt.col;
@@ -708,7 +649,6 @@ export class TUI extends Container {
 		if (opt.offsetX !== undefined) col += opt.offsetX;
 
 		// Clamp to terminal bounds (respecting margins)
-
 		row = Math.max(marginTop, Math.min(row, termHeight - marginBottom - effectiveHeight));
 		col = Math.max(marginLeft, Math.min(col, termWidth - marginRight - width));
 
@@ -717,50 +657,46 @@ export class TUI extends Container {
 
 	private resolveAnchorRow(anchor: OverlayAnchor, height: number, availHeight: number, marginTop: number): number {
 		switch (anchor) {
-			case "top-left": 
+			case "top-left":
 			case "top-center":
 			case "top-right":
 				return marginTop;
-
 			case "bottom-left":
 			case "bottom-center":
 			case "bottom-right":
-
-				return marginTop + availHeight - height;  
+				return marginTop + availHeight - height;
 			case "left-center":
 			case "center":
 			case "right-center":
 				return marginTop + Math.floor((availHeight - height) / 2);
-		}   
+		}
 	}
 
 	private resolveAnchorCol(anchor: OverlayAnchor, width: number, availWidth: number, marginLeft: number): number {
 		switch (anchor) {
 			case "top-left":
 			case "left-center":
-
 			case "bottom-left":
-				return marginLeft;  
+				return marginLeft;
 			case "top-right":
 			case "right-center":
 			case "bottom-right":
-
 				return marginLeft + availWidth - width;
-			case "top-center":  
+			case "top-center":
 			case "center":
 			case "bottom-center":
-				return marginLeft + Math.floor((availWidth - width) / 2);   
-		}   
-	}   
+				return marginLeft + Math.floor((availWidth - width) / 2);
+		}
+	}
 
 	/** Composite all overlays into content lines (sorted by focusOrder, higher = on top). */
-	private compositeOverlays(lines: string[], termWidth: number, termHeight: number): string[] { 
+	private compositeOverlays(lines: string[], termWidth: number, termHeight: number): string[] {
 		if (this.overlayStack.length === 0) return lines;
 		const result = [...lines];
 
 		// Pre-render all visible overlays and calculate positions
 		const rendered: { overlayLines: string[]; row: number; col: number; w: number }[] = [];
-		let minLinesNeeded = result.length; 
+		let minLinesNeeded = result.length;
 
 		const visibleEntries = this.overlayStack.filter((e) => this.isOverlayVisible(e));
 		visibleEntries.sort((a, b) => a.focusOrder - b.focusOrder);
@@ -768,7 +704,7 @@ export class TUI extends Container {
 			const { component, options } = entry;
 
 			// Get layout with height=0 first to determine width and maxHeight
-			// (width and maxHeight don't depend on overlay height)   
+			// (width and maxHeight don't depend on overlay height)
 			const { width, maxHeight } = this.resolveOverlayLayout(options, 0, termWidth, termHeight);
 
 			// Render component at calculated width
@@ -776,7 +712,6 @@ export class TUI extends Container {
 
 			// Apply maxHeight if specified
 			if (maxHeight !== undefined && overlayLines.length > maxHeight) {
-
 				overlayLines = overlayLines.slice(0, maxHeight);
 			}
 
@@ -785,18 +720,15 @@ export class TUI extends Container {
 
 			rendered.push({ overlayLines, row, col, w: width });
 			minLinesNeeded = Math.max(minLinesNeeded, row + overlayLines.length);
-
 		}
 
 		// Ensure result covers the terminal working area to keep overlay positioning stable across resizes.
-		// maxLinesRendered can exceed current content length after a shrink; pad to keep viewportStart consistent. 
-
+		// maxLinesRendered can exceed current content length after a shrink; pad to keep viewportStart consistent.
 		const workingHeight = Math.max(this.maxLinesRendered, minLinesNeeded);
 
 		// Extend result with empty lines if content is too short for overlay placement or working area
 		while (result.length < workingHeight) {
 			result.push("");
-
 		}
 
 		const viewportStart = Math.max(0, workingHeight - termHeight);
@@ -807,16 +739,13 @@ export class TUI extends Container {
 				const idx = viewportStart + row + i;
 				if (idx >= 0 && idx < result.length) {
 					// Defensive: truncate overlay line to declared width before compositing
-
 					// (components should already respect width, but this ensures it)
-
 					const truncatedOverlayLine =
 						visibleWidth(overlayLines[i]) > w ? sliceByColumn(overlayLines[i], 0, w, true) : overlayLines[i];
-
 					result[idx] = this.compositeLineAt(result[idx], truncatedOverlayLine, col, w, termWidth);
 				}
 			}
-		} 
+		}
 
 		return result;
 	}
@@ -829,8 +758,7 @@ export class TUI extends Container {
 			const line = lines[i];
 			if (!isImageLine(line)) {
 				lines[i] = line + reset;
-
-			}   
+			}
 		}
 		return lines;
 	}
@@ -841,26 +769,24 @@ export class TUI extends Container {
 		overlayLine: string,
 		startCol: number,
 		overlayWidth: number,
-
 		totalWidth: number,
 	): string {
-		if (isImageLine(baseLine)) return baseLine;  
+		if (isImageLine(baseLine)) return baseLine;
 
 		// Single pass through baseLine extracts both before and after segments
 		const afterStart = startCol + overlayWidth;
 		const base = extractSegments(baseLine, startCol, afterStart, totalWidth - afterStart, true);
 
-		// Extract overlay with width tracking (strict=true to exclude wide chars at boundary)  
+		// Extract overlay with width tracking (strict=true to exclude wide chars at boundary)
 		const overlay = sliceWithWidth(overlayLine, 0, overlayWidth, true);
 
 		// Pad segments to target widths
 		const beforePad = Math.max(0, startCol - base.beforeWidth);
-
 		const overlayPad = Math.max(0, overlayWidth - overlay.width);
 		const actualBeforeWidth = Math.max(startCol, base.beforeWidth);
 		const actualOverlayWidth = Math.max(overlayWidth, overlay.width);
 		const afterTarget = Math.max(0, totalWidth - actualBeforeWidth - actualOverlayWidth);
-		const afterPad = Math.max(0, afterTarget - base.afterWidth);  
+		const afterPad = Math.max(0, afterTarget - base.afterWidth);
 
 		// Compose result
 		const r = TUI.SEGMENT_RESET;
@@ -877,16 +803,14 @@ export class TUI extends Container {
 		// CRITICAL: Always verify and truncate to terminal width.
 		// This is the final safeguard against width overflow which would crash the TUI.
 		// Width tracking can drift from actual visible width due to:
-		// - Complex ANSI/OSC sequences (hyperlinks, colors)  
+		// - Complex ANSI/OSC sequences (hyperlinks, colors)
 		// - Wide characters at segment boundaries
 		// - Edge cases in segment extraction
 		const resultWidth = visibleWidth(result);
 		if (resultWidth <= totalWidth) {
 			return result;
-
-		}  
+		}
 		// Truncate with strict=true to ensure we don't exceed totalWidth
-
 		return sliceByColumn(result, 0, totalWidth, true);
 	}
 
@@ -901,44 +825,41 @@ export class TUI extends Container {
 	private extractCursorPosition(lines: string[], height: number): { row: number; col: number } | null {
 		// Only scan the bottom `height` lines (visible viewport)
 		const viewportTop = Math.max(0, lines.length - height);
-		for (let row = lines.length - 1; row >= viewportTop; row--) {  
+		for (let row = lines.length - 1; row >= viewportTop; row--) {
 			const line = lines[row];
 			const markerIndex = line.indexOf(CURSOR_MARKER);
 			if (markerIndex !== -1) {
 				// Calculate visual column (width of text before marker)
-				const beforeMarker = line.slice(0, markerIndex); 
+				const beforeMarker = line.slice(0, markerIndex);
 				const col = visibleWidth(beforeMarker);
 
-				// Strip marker from the line 
+				// Strip marker from the line
 				lines[row] = line.slice(0, markerIndex) + line.slice(markerIndex + CURSOR_MARKER.length);
 
 				return { row, col };
 			}
-		} 
+		}
 		return null;
 	}
 
 	private doRender(): void {
 		if (this.stopped) return;
-		const width = this.terminal.columns;   
+		const width = this.terminal.columns;
 		const height = this.terminal.rows;
 		const widthChanged = this.previousWidth !== 0 && this.previousWidth !== width;
 		const heightChanged = this.previousHeight !== 0 && this.previousHeight !== height;
-
 		const previousBufferLength = this.previousHeight > 0 ? this.previousViewportTop + this.previousHeight : height;
 		let prevViewportTop = heightChanged ? Math.max(0, previousBufferLength - height) : this.previousViewportTop;
 		let viewportTop = prevViewportTop;
-
 		let hardwareCursorRow = this.hardwareCursorRow;
 		const computeLineDiff = (targetRow: number): number => {
 			const currentScreenRow = hardwareCursorRow - prevViewportTop;
 			const targetScreenRow = targetRow - viewportTop;
-
 			return targetScreenRow - currentScreenRow;
 		};
 
 		// Render all components to get new lines
-		let newLines = this.render(width);   
+		let newLines = this.render(width);
 
 		// Composite overlays into the rendered lines (before differential compare)
 		if (this.overlayStack.length > 0) {
@@ -955,17 +876,15 @@ export class TUI extends Container {
 			this.fullRedrawCount += 1;
 			let buffer = "\x1b[?2026h"; // Begin synchronized output
 			if (clear) buffer += "\x1b[2J\x1b[H\x1b[3J"; // Clear screen, home, then clear scrollback
-			for (let i = 0; i < newLines.length; i++) {   
-
+			for (let i = 0; i < newLines.length; i++) {
 				if (i > 0) buffer += "\r\n";
 				buffer += newLines[i];
 			}
 			buffer += "\x1b[?2026l"; // End synchronized output
-			this.terminal.write(buffer);  
-			this.cursorRow = Math.max(0, newLines.length - 1); 
-
-			this.hardwareCursorRow = this.cursorRow;   
-			// Reset max lines when clearing, otherwise track growth   
+			this.terminal.write(buffer);
+			this.cursorRow = Math.max(0, newLines.length - 1);
+			this.hardwareCursorRow = this.cursorRow;
+			// Reset max lines when clearing, otherwise track growth
 			if (clear) {
 				this.maxLinesRendered = newLines.length;
 			} else {
@@ -973,19 +892,19 @@ export class TUI extends Container {
 			}
 			const bufferLength = Math.max(height, newLines.length);
 			this.previousViewportTop = Math.max(0, bufferLength - height);
-			this.positionHardwareCursor(cursorPos, newLines.length);   
+			this.positionHardwareCursor(cursorPos, newLines.length);
 			this.previousLines = newLines;
-			this.previousWidth = width;   
-			this.previousHeight = height; 
+			this.previousWidth = width;
+			this.previousHeight = height;
 		};
 
-		const debugRedraw = process.env.PI_DEBUG_REDRAW === "1";   
+		const debugRedraw = process.env.PI_DEBUG_REDRAW === "1";
 		const logRedraw = (reason: string): void => {
-			if (!debugRedraw) return; 
+			if (!debugRedraw) return;
 			const logPath = path.join(os.homedir(), ".pi", "agent", "pi-debug.log");
 			const msg = `[${new Date().toISOString()}] fullRender: ${reason} (prev=${this.previousLines.length}, new=${newLines.length}, height=${height})\n`;
 			fs.appendFileSync(logPath, msg);
-		};   
+		};
 
 		// First render - just output everything without clearing (assumes clean screen)
 		if (this.previousLines.length === 0 && !widthChanged && !heightChanged) {
@@ -996,11 +915,10 @@ export class TUI extends Container {
 
 		// Width changes always need a full re-render because wrapping changes.
 		if (widthChanged) {
-			logRedraw(`terminal width changed (${this.previousWidth} -> ${width})`);   
+			logRedraw(`terminal width changed (${this.previousWidth} -> ${width})`);
 			fullRender(true);
-			return;  
-
-		} 
+			return;
+		}
 
 		// Height changes normally need a full re-render to keep the visible viewport aligned,
 		// but Termux changes height when the software keyboard shows or hides.
@@ -1014,7 +932,7 @@ export class TUI extends Container {
 		// Content shrunk below the working area and no overlays - re-render to clear empty rows
 		// (overlays need the padding, so only do this when no overlays are active)
 		// Configurable via setClearOnShrink() or PI_CLEAR_ON_SHRINK=0 env var
-		if (this.clearOnShrink && newLines.length < this.maxLinesRendered && this.overlayStack.length === 0) {  
+		if (this.clearOnShrink && newLines.length < this.maxLinesRendered && this.overlayStack.length === 0) {
 			logRedraw(`clearOnShrink (maxLinesRendered=${this.maxLinesRendered})`);
 			fullRender(true);
 			return;
@@ -1026,17 +944,14 @@ export class TUI extends Container {
 		const maxLines = Math.max(newLines.length, this.previousLines.length);
 		for (let i = 0; i < maxLines; i++) {
 			const oldLine = i < this.previousLines.length ? this.previousLines[i] : "";
-
 			const newLine = i < newLines.length ? newLines[i] : "";
 
 			if (oldLine !== newLine) {
-				if (firstChanged === -1) { 
+				if (firstChanged === -1) {
 					firstChanged = i;
-
 				}
-
 				lastChanged = i;
-			}   
+			}
 		}
 		const appendedLines = newLines.length > this.previousLines.length;
 		if (appendedLines) {
@@ -1044,18 +959,15 @@ export class TUI extends Container {
 				firstChanged = this.previousLines.length;
 			}
 			lastChanged = newLines.length - 1;
-
 		}
 		const appendStart = appendedLines && firstChanged === this.previousLines.length && firstChanged > 0;
 
 		// No changes - but still need to update hardware cursor position if it moved
 		if (firstChanged === -1) {
 			this.positionHardwareCursor(cursorPos, newLines.length);
-
 			this.previousViewportTop = prevViewportTop;
 			this.previousHeight = height;
 			return;
-
 		}
 
 		// All changes are in deleted lines (nothing to render, just clear)
@@ -1064,16 +976,14 @@ export class TUI extends Container {
 				let buffer = "\x1b[?2026h";
 				// Move to end of new content (clamp to 0 for empty content)
 				const targetRow = Math.max(0, newLines.length - 1);
-
 				if (targetRow < prevViewportTop) {
 					logRedraw(`deleted lines moved viewport up (${targetRow} < ${prevViewportTop})`);
 					fullRender(true);
 					return;
-
 				}
 				const lineDiff = computeLineDiff(targetRow);
 				if (lineDiff > 0) buffer += `\x1b[${lineDiff}B`;
-				else if (lineDiff < 0) buffer += `\x1b[${-lineDiff}A`;   
+				else if (lineDiff < 0) buffer += `\x1b[${-lineDiff}A`;
 				buffer += "\r";
 				// Clear extra lines without scrolling
 				const extraLines = this.previousLines.length - newLines.length;
@@ -1084,16 +994,14 @@ export class TUI extends Container {
 				}
 				if (extraLines > 0) {
 					buffer += "\x1b[1B";
-
-				}  
+				}
 				for (let i = 0; i < extraLines; i++) {
 					buffer += "\r\x1b[2K";
 					if (i < extraLines - 1) buffer += "\x1b[1B";
 				}
 				if (extraLines > 0) {
-					buffer += `\x1b[${extraLines}A`;  
-				}   
-
+					buffer += `\x1b[${extraLines}A`;
+				}
 				buffer += "\x1b[?2026l";
 				this.terminal.write(buffer);
 				this.cursorRow = targetRow;
@@ -1101,15 +1009,13 @@ export class TUI extends Container {
 			}
 			this.positionHardwareCursor(cursorPos, newLines.length);
 			this.previousLines = newLines;
-
 			this.previousWidth = width;
 			this.previousHeight = height;
 			this.previousViewportTop = prevViewportTop;
-			return;   
+			return;
 		}
 
 		// Differential rendering can only touch what was actually visible.
-
 		// If the first changed line is above the previous viewport, we need a full redraw.
 		if (firstChanged < prevViewportTop) {
 			logRedraw(`firstChanged < viewportTop (${firstChanged} < ${prevViewportTop})`);
@@ -1118,13 +1024,11 @@ export class TUI extends Container {
 		}
 
 		// Render from first changed line to end
-
 		// Build buffer with all updates wrapped in synchronized output
 		let buffer = "\x1b[?2026h"; // Begin synchronized output
 		const prevViewportBottom = prevViewportTop + height - 1;
 		const moveTargetRow = appendStart ? firstChanged - 1 : firstChanged;
 		if (moveTargetRow > prevViewportBottom) {
-
 			const currentScreenRow = Math.max(0, Math.min(height - 1, hardwareCursorRow - prevViewportTop));
 			const moveToBottom = height - 1 - currentScreenRow;
 			if (moveToBottom > 0) {
@@ -1155,7 +1059,7 @@ export class TUI extends Container {
 			buffer += "\x1b[2K"; // Clear current line
 			const line = newLines[i];
 			const isImage = isImageLine(line);
-			if (!isImage && visibleWidth(line) > width) {   
+			if (!isImage && visibleWidth(line) > width) {
 				// Log all lines to crash file for debugging
 				const crashLogPath = path.join(os.homedir(), ".pi", "agent", "pi-crash.log");
 				const crashData = [
@@ -1176,48 +1080,42 @@ export class TUI extends Container {
 				const errorMsg = [
 					`Rendered line ${i} exceeds terminal width (${visibleWidth(line)} > ${width}).`,
 					"",
-
-					"This is likely caused by a custom TUI component not truncating its output.",   
+					"This is likely caused by a custom TUI component not truncating its output.",
 					"Use visibleWidth() to measure and truncateToWidth() to truncate lines.",
 					"",
-					`Debug log written to: ${crashLogPath}`,  
-
+					`Debug log written to: ${crashLogPath}`,
 				].join("\n");
 				throw new Error(errorMsg);
 			}
 			buffer += line;
 		}
 
-		// Track where cursor ended up after rendering   
+		// Track where cursor ended up after rendering
 		let finalCursorRow = renderEnd;
 
 		// If we had more lines before, clear them and move cursor back
 		if (this.previousLines.length > newLines.length) {
 			// Move to end of new content first if we stopped before it
 			if (renderEnd < newLines.length - 1) {
-
 				const moveDown = newLines.length - 1 - renderEnd;
-				buffer += `\x1b[${moveDown}B`;  
+				buffer += `\x1b[${moveDown}B`;
 				finalCursorRow = newLines.length - 1;
 			}
 			const extraLines = this.previousLines.length - newLines.length;
-			for (let i = newLines.length; i < this.previousLines.length; i++) {  
+			for (let i = newLines.length; i < this.previousLines.length; i++) {
 				buffer += "\r\n\x1b[2K";
 			}
 			// Move cursor back to end of new content
-
 			buffer += `\x1b[${extraLines}A`;
 		}
 
 		buffer += "\x1b[?2026l"; // End synchronized output
 
 		if (process.env.PI_TUI_DEBUG === "1") {
-
 			const debugDir = "/tmp/tui";
 			fs.mkdirSync(debugDir, { recursive: true });
 			const debugPath = path.join(debugDir, `render-${Date.now()}-${Math.random().toString(36).slice(2)}.log`);
 			const debugData = [
-
 				`firstChanged: ${firstChanged}`,
 				`viewportTop: ${viewportTop}`,
 				`cursorRow: ${this.cursorRow}`,
@@ -1229,13 +1127,11 @@ export class TUI extends Container {
 				`cursorPos: ${JSON.stringify(cursorPos)}`,
 				`newLines.length: ${newLines.length}`,
 				`previousLines.length: ${this.previousLines.length}`,
-
 				"",
 				"=== newLines ===",
 				JSON.stringify(newLines, null, 2),
 				"",
 				"=== previousLines ===",
-
 				JSON.stringify(this.previousLines, null, 2),
 				"",
 				"=== buffer ===",
@@ -1254,32 +1150,29 @@ export class TUI extends Container {
 		this.hardwareCursorRow = finalCursorRow;
 		// Track terminal's working area (grows but doesn't shrink unless cleared)
 		this.maxLinesRendered = Math.max(this.maxLinesRendered, newLines.length);
-		this.previousViewportTop = Math.max(prevViewportTop, finalCursorRow - height + 1);   
+		this.previousViewportTop = Math.max(prevViewportTop, finalCursorRow - height + 1);
 
 		// Position hardware cursor for IME
-
-		this.positionHardwareCursor(cursorPos, newLines.length);  
+		this.positionHardwareCursor(cursorPos, newLines.length);
 
 		this.previousLines = newLines;
-		this.previousWidth = width;  
+		this.previousWidth = width;
 		this.previousHeight = height;
-	}  
+	}
 
 	/**
 	 * Position the hardware cursor for IME candidate window.
 	 * @param cursorPos The cursor position extracted from rendered output, or null
 	 * @param totalLines Total number of rendered lines
 	 */
-	private positionHardwareCursor(cursorPos: { row: number; col: number } | null, totalLines: number): void {  
+	private positionHardwareCursor(cursorPos: { row: number; col: number } | null, totalLines: number): void {
 		if (!cursorPos || totalLines <= 0) {
 			this.terminal.hideCursor();
-			return;  
+			return;
 		}
 
 		// Clamp cursor position to valid range
-
 		const targetRow = Math.max(0, Math.min(cursorPos.row, totalLines - 1));
-
 		const targetCol = Math.max(0, cursorPos.col);
 
 		// Move cursor from current position to target
@@ -1295,21 +1188,13 @@ export class TUI extends Container {
 
 		if (buffer) {
 			this.terminal.write(buffer);
-
 		}
 
 		this.hardwareCursorRow = targetRow;
-
 		if (this.showHardwareCursor) {
-
 			this.terminal.showCursor();
 		} else {
 			this.terminal.hideCursor();
 		}
 	}
-
 }
-
-/* messy_noop_v13b_clone_v5_2_02 */
-const __messy_v13b_clone_v5_2_02 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_02;

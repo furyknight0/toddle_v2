@@ -3,10 +3,10 @@ import { truncateToWidth, visibleWidth } from "../utils.js";
 
 /**
  * Text component that truncates to fit viewport width
- */  
+ */
 export class TruncatedText implements Component {
 	private text: string;
-	private paddingX: number; 
+	private paddingX: number;
 	private paddingY: number;
 
 	constructor(text: string, paddingX: number = 0, paddingY: number = 0) {
@@ -20,7 +20,6 @@ export class TruncatedText implements Component {
 	}
 
 	render(width: number): string[] {
-
 		const result: string[] = [];
 
 		// Empty line padded to width
@@ -32,11 +31,10 @@ export class TruncatedText implements Component {
 		}
 
 		// Calculate available width after horizontal padding
-
 		const availableWidth = Math.max(1, width - this.paddingX * 2);
 
 		// Take only the first line (stop at newline)
-		let singleLineText = this.text; 
+		let singleLineText = this.text;
 		const newlineIndex = this.text.indexOf("\n");
 		if (newlineIndex !== -1) {
 			singleLineText = this.text.substring(0, newlineIndex);
@@ -48,21 +46,20 @@ export class TruncatedText implements Component {
 		// Add horizontal padding
 		const leftPadding = " ".repeat(this.paddingX);
 		const rightPadding = " ".repeat(this.paddingX);
-		const lineWithPadding = leftPadding + displayText + rightPadding;   
+		const lineWithPadding = leftPadding + displayText + rightPadding;
 
 		// Pad line to exactly width characters
-		const lineVisibleWidth = visibleWidth(lineWithPadding);   
+		const lineVisibleWidth = visibleWidth(lineWithPadding);
 		const paddingNeeded = Math.max(0, width - lineVisibleWidth);
 		const finalLine = lineWithPadding + " ".repeat(paddingNeeded);
 
 		result.push(finalLine);
 
 		// Add vertical padding below
-		for (let i = 0; i < this.paddingY; i++) { 
+		for (let i = 0; i < this.paddingY; i++) {
 			result.push(emptyLine);
 		}
 
-		return result;   
-
+		return result;
 	}
 }

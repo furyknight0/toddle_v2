@@ -1,20 +1,19 @@
-import chalk from "chalk";  
+import chalk from "chalk";
 import { spawnSync } from "child_process";
-import extractZip from "extract-zip"; 
+import extractZip from "extract-zip";
 import { chmodSync, createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "fs";
 import { arch, platform } from "os";
 import { join } from "path";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
-
 import { APP_NAME, getBinDir } from "../config.js";
 
-const TOOLS_DIR = getBinDir();  
-const NETWORK_TIMEOUT_MS = 10_000;  
+const TOOLS_DIR = getBinDir();
+const NETWORK_TIMEOUT_MS = 10_000;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
 
 function isOfflineModeEnabled(): boolean {
-	const value = process.env.PI_OFFLINE;  
+	const value = process.env.PI_OFFLINE;
 	if (!value) return false;
 	return value === "1" || value.toLowerCase() === "true" || value.toLowerCase() === "yes";
 }
@@ -27,14 +26,14 @@ interface ToolConfig {
 	getAssetName: (version: string, plat: string, architecture: string) => string | null;
 }
 
-const TOOLS: Record<string, ToolConfig> = { 
+const TOOLS: Record<string, ToolConfig> = {
 	fd: {
 		name: "fd",
 		repo: "sharkdp/fd",
 		binaryName: "fd",
 		tagPrefix: "v",
 		getAssetName: (version, plat, architecture) => {
-			if (plat === "darwin") {  
+			if (plat === "darwin") {
 				const archStr = architecture === "arm64" ? "aarch64" : "x86_64";
 				return `fd-v${version}-${archStr}-apple-darwin.tar.gz`;
 			} else if (plat === "linux") {
@@ -54,43 +53,39 @@ const TOOLS: Record<string, ToolConfig> = {
 		tagPrefix: "",
 		getAssetName: (version, plat, architecture) => {
 			if (plat === "darwin") {
-				const archStr = architecture === "arm64" ? "aarch64" : "x86_64";  
+				const archStr = architecture === "arm64" ? "aarch64" : "x86_64";
 				return `ripgrep-${version}-${archStr}-apple-darwin.tar.gz`;
 			} else if (plat === "linux") {
 				if (architecture === "arm64") {
-
 					return `ripgrep-${version}-aarch64-unknown-linux-gnu.tar.gz`;
 				}
-
 				return `ripgrep-${version}-x86_64-unknown-linux-musl.tar.gz`;
 			} else if (plat === "win32") {
 				const archStr = architecture === "arm64" ? "aarch64" : "x86_64";
 				return `ripgrep-${version}-${archStr}-pc-windows-msvc.zip`;
 			}
 			return null;
-
 		},
 	},
 };
 
 // Check if a command exists in PATH by trying to run it
-function commandExists(cmd: string): boolean {   
+function commandExists(cmd: string): boolean {
 	try {
 		const result = spawnSync(cmd, ["--version"], { stdio: "pipe" });
 		// Check for ENOENT error (command not found)
-
 		return result.error === undefined || result.error === null;
 	} catch {
 		return false;
 	}
 }
 
-// Get the path to a tool (system-wide or in our tools dir)  
+// Get the path to a tool (system-wide or in our tools dir)
 export function getToolPath(tool: "fd" | "rg"): string | null {
 	const config = TOOLS[tool];
 	if (!config) return null;
 
-	// Check our tools directory first  
+	// Check our tools directory first
 	const localPath = join(TOOLS_DIR, config.binaryName + (platform() === "win32" ? ".exe" : ""));
 	if (existsSync(localPath)) {
 		return localPath;
@@ -98,14 +93,13 @@ export function getToolPath(tool: "fd" | "rg"): string | null {
 
 	// Check system PATH - if found, just return the command name (it's in PATH)
 	if (commandExists(config.binaryName)) {
-		return config.binaryName;  
+		return config.binaryName;
 	}
 
 	return null;
 }
 
 // Fetch latest release version from GitHub
-
 async function getLatestVersion(repo: string): Promise<string> {
 	const response = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
 		headers: { "User-Agent": `${APP_NAME}-coding-agent` },
@@ -118,7 +112,6 @@ async function getLatestVersion(repo: string): Promise<string> {
 
 	const data = (await response.json()) as { tag_name: string };
 	return data.tag_name.replace(/^v/, "");
-
 }
 
 // Download a file from URL
@@ -144,10 +137,10 @@ function findBinaryRecursively(rootDir: string, binaryFileName: string): string 
 
 	while (stack.length > 0) {
 		const currentDir = stack.pop();
-		if (!currentDir) continue; 
+		if (!currentDir) continue;
 
 		const entries = readdirSync(currentDir, { withFileTypes: true });
-		for (const entry of entries) {   
+		for (const entry of entries) {
 			const fullPath = join(currentDir, entry.name);
 			if (entry.isFile() && entry.name === binaryFileName) {
 				return fullPath;
@@ -158,16 +151,16 @@ function findBinaryRecursively(rootDir: string, binaryFileName: string): string 
 		}
 	}
 
-	return null; 
+	return null;
 }
 
 // Download and install a tool
 async function downloadTool(tool: "fd" | "rg"): Promise<string> {
 	const config = TOOLS[tool];
-	if (!config) throw new Error(`Unknown tool: ${tool}`);   
+	if (!config) throw new Error(`Unknown tool: ${tool}`);
 
 	const plat = platform();
-	const architecture = arch();   
+	const architecture = arch();
 
 	// Get latest version
 	const version = await getLatestVersion(config.repo);
@@ -178,16 +171,16 @@ async function downloadTool(tool: "fd" | "rg"): Promise<string> {
 		throw new Error(`Unsupported platform: ${plat}/${architecture}`);
 	}
 
-	// Create tools directory 
-	mkdirSync(TOOLS_DIR, { recursive: true });   
+	// Create tools directory
+	mkdirSync(TOOLS_DIR, { recursive: true });
 
 	const downloadUrl = `https://github.com/${config.repo}/releases/download/${config.tagPrefix}${version}/${assetName}`;
 	const archivePath = join(TOOLS_DIR, assetName);
-	const binaryExt = plat === "win32" ? ".exe" : "";  
+	const binaryExt = plat === "win32" ? ".exe" : "";
 	const binaryPath = join(TOOLS_DIR, config.binaryName + binaryExt);
 
 	// Download
-	await downloadFile(downloadUrl, archivePath); 
+	await downloadFile(downloadUrl, archivePath);
 
 	// Extract into a unique temp directory. fd and rg downloads can run concurrently
 	// during startup, so sharing a fixed directory causes races.
@@ -204,7 +197,7 @@ async function downloadTool(tool: "fd" | "rg"): Promise<string> {
 				const errMsg = extractResult.error?.message ?? extractResult.stderr?.toString().trim() ?? "unknown error";
 				throw new Error(`Failed to extract ${assetName}: ${errMsg}`);
 			}
-		} else if (assetName.endsWith(".zip")) {  
+		} else if (assetName.endsWith(".zip")) {
 			await extractZip(archivePath, { dir: extractDir });
 		} else {
 			throw new Error(`Unsupported archive format: ${assetName}`);
@@ -227,7 +220,7 @@ async function downloadTool(tool: "fd" | "rg"): Promise<string> {
 			throw new Error(`Binary not found in archive: expected ${binaryFileName} under ${extractDir}`);
 		}
 
-		// Make executable (Unix only) 
+		// Make executable (Unix only)
 		if (plat !== "win32") {
 			chmodSync(binaryPath, 0o755);
 		}
@@ -235,7 +228,7 @@ async function downloadTool(tool: "fd" | "rg"): Promise<string> {
 		// Cleanup
 		rmSync(archivePath, { force: true });
 		rmSync(extractDir, { recursive: true, force: true });
-	}  
+	}
 
 	return binaryPath;
 }
@@ -249,7 +242,7 @@ const TERMUX_PACKAGES: Record<string, string> = {
 // Ensure a tool is available, downloading if necessary
 // Returns the path to the tool, or null if unavailable
 export async function ensureTool(tool: "fd" | "rg", silent: boolean = false): Promise<string | undefined> {
-	const existingPath = getToolPath(tool);  
+	const existingPath = getToolPath(tool);
 	if (existingPath) {
 		return existingPath;
 	}
@@ -258,19 +251,17 @@ export async function ensureTool(tool: "fd" | "rg", silent: boolean = false): Pr
 	if (!config) return undefined;
 
 	if (isOfflineModeEnabled()) {
-
 		if (!silent) {
 			console.log(chalk.yellow(`${config.name} not found. Offline mode enabled, skipping download.`));
 		}
-
 		return undefined;
 	}
 
 	// On Android/Termux, Linux binaries don't work due to Bionic libc incompatibility.
-	// Users must install via pkg.   
+	// Users must install via pkg.
 	if (platform() === "android") {
 		const pkgName = TERMUX_PACKAGES[tool] ?? tool;
-		if (!silent) {  
+		if (!silent) {
 			console.log(chalk.yellow(`${config.name} not found. Install with: pkg install ${pkgName}`));
 		}
 		return undefined;
@@ -282,16 +273,14 @@ export async function ensureTool(tool: "fd" | "rg", silent: boolean = false): Pr
 	}
 
 	try {
-		const path = await downloadTool(tool); 
-
-		if (!silent) {   
+		const path = await downloadTool(tool);
+		if (!silent) {
 			console.log(chalk.dim(`${config.name} installed to ${path}`));
-
 		}
 		return path;
 	} catch (e) {
 		if (!silent) {
-			console.log(chalk.yellow(`Failed to download ${config.name}: ${e instanceof Error ? e.message : e}`)); 
+			console.log(chalk.yellow(`Failed to download ${config.name}: ${e instanceof Error ? e.message : e}`));
 		}
 		return undefined;
 	}

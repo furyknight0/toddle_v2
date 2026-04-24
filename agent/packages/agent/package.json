@@ -18,14 +18,12 @@
 	},
 	"dependencies": {
 		"@mariozechner/pi-ai": "^0.64.0"
-
 	},
-
 	"keywords": [
 		"ai",
 		"agent",
 		"llm",
-		"transport", 
+		"transport",
 		"state-management"
 	],
 	"author": "Mario Zechner",
@@ -35,15 +33,12 @@
 		"url": "git+https://github.com/badlogic/pi-mono.git",
 		"directory": "packages/agent"
 	},
-	"engines": { 
+	"engines": {
 		"node": ">=20.0.0"
 	},
-
 	"devDependencies": {
-
 		"@types/node": "^24.3.0",
 		"typescript": "^5.7.3",
 		"vitest": "^3.2.4"
-
 	}
 }

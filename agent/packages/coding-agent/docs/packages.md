@@ -21,9 +21,9 @@ Pi packages bundle extensions, skills, prompt templates, and themes so you can s
 
 ```bash
 pi install npm:@foo/bar@1.0.0
-pi install git:github.com/user/repo@v1 
+pi install git:github.com/user/repo@v1
 pi install https://github.com/user/repo  # raw URLs work too
-pi install /absolute/path/to/package 
+pi install /absolute/path/to/package
 pi install ./relative/path/to/package
 
 pi remove npm:@foo/bar
@@ -33,11 +33,11 @@ pi update  # update all non-pinned packages
 
 By default, `install` and `remove` write to global settings (`~/.pi/agent/settings.json`). Use `-l` to write to project settings (`.pi/settings.json`) instead. Project settings can be shared with your team, and pi installs any missing packages automatically on startup.
 
-To try a package without installing it, use `--extension` or `-e`. This installs to a temporary directory for the current run only:  
+To try a package without installing it, use `--extension` or `-e`. This installs to a temporary directory for the current run only:
 
 ```bash
 pi -e npm:@foo/bar
-pi -e git:github.com/user/repo 
+pi -e git:github.com/user/repo
 ```
 
 ## Package Sources
@@ -49,28 +49,25 @@ Pi accepts three source types in settings and `pi install`.
 ```
 npm:@scope/pkg@1.2.3
 npm:pkg
-```  
+```
 
 - Versioned specs are pinned and skipped by `pi update`.
 - Global installs use `npm install -g`.
-- Project installs go under `.pi/npm/`. 
-
+- Project installs go under `.pi/npm/`.
 - Set `npmCommand` in `settings.json` to pin npm package lookup and install operations to a specific wrapper command such as `mise` or `asdf`.
 
-Example:   
+Example:
 
 ```json
 {
-
   "npmCommand": ["mise", "exec", "node@20", "--", "npm"]
-
 }
 ```
 
-### git 
+### git
 
-```   
-git:github.com/user/repo@v1   
+```
+git:github.com/user/repo@v1
 git:git@github.com:user/repo@v1
 https://github.com/user/repo@v1
 ssh://git@github.com/user/repo@v1
@@ -79,9 +76,9 @@ ssh://git@github.com/user/repo@v1
 - Without `git:` prefix, only protocol URLs are accepted (`https://`, `http://`, `ssh://`, `git://`).
 - With `git:` prefix, shorthand formats are accepted, including `github.com/user/repo` and `git@github.com:user/repo`.
 - HTTPS and SSH URLs are both supported.
-- SSH URLs use your configured SSH keys automatically (respects `~/.ssh/config`). 
+- SSH URLs use your configured SSH keys automatically (respects `~/.ssh/config`).
 - For non-interactive runs (for example CI), you can set `GIT_TERMINAL_PROMPT=0` to disable credential prompts and set `GIT_SSH_COMMAND` (for example `ssh -o BatchMode=yes -o ConnectTimeout=5`) to fail fast.
-- Refs pin the package and skip `pi update`. 
+- Refs pin the package and skip `pi update`.
 - Cloned to `~/.pi/agent/git/<host>/<path>` (global) or `.pi/git/<host>/<path>` (project).
 - Runs `npm install` after clone or pull if `package.json` exists.
 
@@ -91,7 +88,6 @@ ssh://git@github.com/user/repo@v1
 pi install git:git@github.com:user/repo
 
 # ssh:// protocol format
-
 pi install ssh://git@github.com/user/repo
 
 # With version ref
@@ -111,16 +107,16 @@ Local paths point to files or directories on disk and are added to settings with
 
 Add a `pi` manifest to `package.json` or use conventional directories. Include the `pi-package` keyword for discoverability.
 
-```json  
+```json
 {
   "name": "my-package",
   "keywords": ["pi-package"],
   "pi": {
-    "extensions": ["./extensions"], 
+    "extensions": ["./extensions"],
     "skills": ["./skills"],
     "prompts": ["./prompts"],
     "themes": ["./themes"]
-  }   
+  }
 }
 ```
 
@@ -132,13 +128,12 @@ The [package gallery](https://shittycodingagent.ai/packages) displays packages t
 
 ```json
 {
-
   "name": "my-package",
   "keywords": ["pi-package"],
   "pi": {
     "extensions": ["./extensions"],
     "video": "https://example.com/demo.mp4",
-    "image": "https://example.com/screenshot.png" 
+    "image": "https://example.com/screenshot.png"
   }
 }
 ```
@@ -154,7 +149,7 @@ If both are set, video takes precedence.
 
 If no `pi` manifest is present, pi auto-discovers resources from these directories:
 
-- `extensions/` loads `.ts` and `.js` files  
+- `extensions/` loads `.ts` and `.js` files
 - `skills/` recursively finds `SKILL.md` folders and loads top-level `.md` files as skills
 - `prompts/` loads `.md` files
 - `themes/` loads `.json` files
@@ -169,20 +164,17 @@ Other pi packages must be bundled in your tarball. Add them to `dependencies` an
 
 Example:
 
-```json   
+```json
 {
   "dependencies": {
     "shitty-extensions": "^1.0.1"
   },
-
-  "bundledDependencies": ["shitty-extensions"], 
-
+  "bundledDependencies": ["shitty-extensions"],
   "pi": {
     "extensions": ["extensions", "node_modules/shitty-extensions/extensions"],
     "skills": ["skills", "node_modules/shitty-extensions/skills"]
   }
 }
-
 ```
 
 ## Package Filtering
@@ -195,17 +187,13 @@ Filter what a package loads using the object form in settings:
     "npm:simple-pkg",
     {
       "source": "npm:my-package",
-
       "extensions": ["extensions/*.ts", "!extensions/legacy.ts"],
-      "skills": [],  
-
+      "skills": [],
       "prompts": ["prompts/review.md"],
-
       "themes": ["+themes/legacy.json"]
     }
-
   ]
-}   
+}
 ```
 
 `+path` and `-path` are exact paths relative to the package root.
@@ -215,16 +203,15 @@ Filter what a package loads using the object form in settings:
 - `!pattern` excludes matches.
 - `+path` force-includes an exact path.
 - `-path` force-excludes an exact path.
+- Filters layer on top of the manifest. They narrow down what is already allowed.
 
-- Filters layer on top of the manifest. They narrow down what is already allowed.   
-
-## Enable and Disable Resources   
+## Enable and Disable Resources
 
 Use `pi config` to enable or disable extensions, skills, prompt templates, and themes from installed packages and local directories. Works for both global (`~/.pi/agent`) and project (`.pi/`) scopes.
 
 ## Scope and Deduplication
 
-Packages can appear in both global and project settings. If the same package appears in both, the project entry wins. Identity is determined by:  
+Packages can appear in both global and project settings. If the same package appears in both, the project entry wins. Identity is determined by:
 
 - npm: package name
 - git: repository URL without ref

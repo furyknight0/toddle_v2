@@ -1,27 +1,23 @@
 /**
  * Core modules shared between all run modes.
- */ 
+ */
 
 export {
 	AgentSession,
 	type AgentSessionConfig,
 	type AgentSessionEvent,
-
 	type AgentSessionEventListener,
 	type ModelCycleResult,
-	type PromptOptions,  
-
-	type SessionStats, 
-
+	type PromptOptions,
+	type SessionStats,
 } from "./agent-session.js";
 export {
 	type AgentSessionRuntimeBootstrap,
-	AgentSessionRuntimeHost,   
+	AgentSessionRuntimeHost,
 	type CreateAgentSessionRuntimeOptions,
 	createAgentSessionRuntime,
 } from "./agent-session-runtime.js";
 export { type BashExecutorOptions, type BashResult, executeBash, executeBashWithOperations } from "./bash-executor.js";
-
 export type { CompactionResult } from "./compaction/index.js";
 export { createEventBus, type EventBus, type EventBusController } from "./event-bus.js";
 // Extensions system
@@ -29,10 +25,8 @@ export {
 	type AgentEndEvent,
 	type AgentStartEvent,
 	type AgentToolResult,
-
 	type AgentToolUpdateCallback,
-	type BeforeAgentStartEvent,  
-
+	type BeforeAgentStartEvent,
 	type ContextEvent,
 	discoverAndLoadExtensions,
 	type ExecOptions,
@@ -43,21 +37,20 @@ export {
 	type ExtensionContext,
 	type ExtensionError,
 	type ExtensionEvent,
-	type ExtensionFactory,  
+	type ExtensionFactory,
 	type ExtensionFlag,
-
 	type ExtensionHandler,
 	ExtensionRunner,
 	type ExtensionShortcut,
 	type ExtensionUIContext,
 	type LoadExtensionsResult,
 	type MessageRenderer,
-	type RegisteredCommand,   
+	type RegisteredCommand,
 	type SessionBeforeCompactEvent,
 	type SessionBeforeForkEvent,
 	type SessionBeforeSwitchEvent,
 	type SessionBeforeTreeEvent,
-	type SessionCompactEvent,  
+	type SessionCompactEvent,
 	type SessionShutdownEvent,
 	type SessionStartEvent,
 	type SessionTreeEvent,

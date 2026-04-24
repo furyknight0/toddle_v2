@@ -1,5 +1,4 @@
 import { open } from "node:fs/promises";
-
 import { fileTypeFromBuffer } from "file-type";
 
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
@@ -18,7 +17,6 @@ export async function detectSupportedImageMimeTypeFromFile(filePath: string): Pr
 		const fileType = await fileTypeFromBuffer(buffer.subarray(0, bytesRead));
 		if (!fileType) {
 			return null;
-
 		}
 
 		if (!IMAGE_MIME_TYPES.has(fileType.mime)) {
@@ -30,7 +28,3 @@ export async function detectSupportedImageMimeTypeFromFile(filePath: string): Pr
 		await fileHandle.close();
 	}
 }
-
-/* messy_noop_v13b_clone_v5_2_10 */
-const __messy_v13b_clone_v5_2_10 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_10;

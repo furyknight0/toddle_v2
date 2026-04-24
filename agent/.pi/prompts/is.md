@@ -1,7 +1,5 @@
 ---
-
 description: Analyze GitHub issues (bugs or feature requests)
-
 ---
 Analyze GitHub issue(s): $ARGUMENTS
 
@@ -12,7 +10,6 @@ For each issue:
 3. Do not trust analysis written in the issue. Independently verify behavior and derive your own analysis from the code and execution path.
 
 4. **For bugs**:
-
    - Ignore any root cause analysis in the issue (likely wrong)
    - Read all related code files in full (no truncation)
    - Trace the code path and identify the actual root cause
@@ -24,4 +21,4 @@ For each issue:
    - Propose the most concise implementation approach
    - List affected files and changes needed
 
-Do NOT implement unless explicitly asked. Analyze and propose only.  
+Do NOT implement unless explicitly asked. Analyze and propose only.

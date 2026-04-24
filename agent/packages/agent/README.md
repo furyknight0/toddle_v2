@@ -1,11 +1,11 @@
-# @mariozechner/pi-agent-core  
+# @mariozechner/pi-agent-core
 
 Stateful agent with tool execution and event streaming. Built on `@mariozechner/pi-ai`.
 
 ## Installation
 
 ```bash
-npm install @mariozechner/pi-agent-core 
+npm install @mariozechner/pi-agent-core
 ```
 
 ## Quick Start
@@ -15,7 +15,6 @@ import { Agent } from "@mariozechner/pi-agent-core";
 import { getModel } from "@mariozechner/pi-ai";
 
 const agent = new Agent({
-
   initialState: {
     systemPrompt: "You are a helpful assistant.",
     model: getModel("anthropic", "claude-sonnet-4-20250514"),
@@ -45,14 +44,12 @@ LLMs only understand `user`, `assistant`, and `toolResult`. The `convertToLlm` f
 ### Message Flow
 
 ```
-
 AgentMessage[] → transformContext() → AgentMessage[] → convertToLlm() → Message[] → LLM
                     (optional)                           (required)
-
 ```
 
 1. **transformContext**: Prune old messages, inject external context
-2. **convertToLlm**: Filter out UI-only messages, convert custom types to LLM format 
+2. **convertToLlm**: Filter out UI-only messages, convert custom types to LLM format
 
 ## Event Flow
 
@@ -69,11 +66,10 @@ prompt("Hello")
 ├─ message_start   { message: userMessage }      // Your prompt
 ├─ message_end     { message: userMessage }
 ├─ message_start   { message: assistantMessage } // LLM starts responding
-├─ message_update  { message: partial... }       // Streaming chunks   
+├─ message_update  { message: partial... }       // Streaming chunks
 ├─ message_update  { message: partial... }
 ├─ message_end     { message: assistantMessage } // Complete response
 ├─ turn_end        { message, toolResults: [] }
-
 └─ agent_end       { messages: [...] }
 ```
 
@@ -87,9 +83,9 @@ prompt("Read config.json")
 ├─ turn_start
 ├─ message_start/end  { userMessage }
 ├─ message_start      { assistantMessage with toolCall }
-├─ message_update...  
+├─ message_update...
 ├─ message_end        { assistantMessage }
-├─ tool_execution_start  { toolCallId, toolName, args } 
+├─ tool_execution_start  { toolCallId, toolName, args }
 ├─ tool_execution_update { partialResult }           // If tool streams
 ├─ tool_execution_end    { toolCallId, result }
 ├─ message_start/end  { toolResultMessage }
@@ -97,12 +93,9 @@ prompt("Read config.json")
 │
 ├─ turn_start                                        // Next turn
 ├─ message_start      { assistantMessage }           // LLM responds to tool result
-
 ├─ message_update...
-
 ├─ message_end
 ├─ turn_end
-
 └─ agent_end
 ```
 
@@ -124,25 +117,22 @@ When you use the `Agent` class, assistant `message_end` processing is treated as
 await agent.continue();
 ```
 
-The last message in context must be `user` or `toolResult` (not `assistant`). 
+The last message in context must be `user` or `toolResult` (not `assistant`).
 
 ### Event Types
 
 | Event | Description |
 |-------|-------------|
-
 | `agent_start` | Agent begins processing |
 | `agent_end` | Final event for the run. Awaited subscribers for this event still count toward settlement |
 | `turn_start` | New turn begins (one LLM call + tool executions) |
 | `turn_end` | Turn completes with assistant message and tool results |
-
 | `message_start` | Any message begins (user, assistant, toolResult) |
 | `message_update` | **Assistant only.** Includes `assistantMessageEvent` with delta |
 | `message_end` | Message completes |
 | `tool_execution_start` | Tool begins |
 | `tool_execution_update` | Tool streams progress |
 | `tool_execution_end` | Tool completes |
-
 +
 +`Agent.subscribe()` listeners are awaited in registration order. `agent_end` means no more loop events will be emitted, but `await agent.waitForIdle()` and `await agent.prompt(...)` only settle after awaited `agent_end` listeners finish.
 
@@ -152,20 +142,18 @@ The last message in context must be `user` or `toolResult` (not `assistant`).
 const agent = new Agent({
   // Initial state
   initialState: {
-
-    systemPrompt: string, 
+    systemPrompt: string,
     model: Model<any>,
     thinkingLevel: "off" | "minimal" | "low" | "medium" | "high" | "xhigh",
     tools: AgentTool<any>[],
     messages: AgentMessage[],
-
   },
 
-  // Convert AgentMessage[] to LLM Message[] (required for custom message types)   
+  // Convert AgentMessage[] to LLM Message[] (required for custom message types)
   convertToLlm: (messages) => messages.filter(...),
 
   // Transform context before convertToLlm (for pruning, compaction)
-  transformContext: async (messages, signal) => pruneOldMessages(messages), 
+  transformContext: async (messages, signal) => pruneOldMessages(messages),
 
   // Steering mode: "one-at-a-time" (default) or "all"
   steeringMode: "one-at-a-time",
@@ -177,9 +165,9 @@ const agent = new Agent({
   streamFn: streamProxy,
 
   // Session ID for provider caching
-  sessionId: "session-123",   
+  sessionId: "session-123",
 
-  // Dynamic API key resolution (for expiring OAuth tokens) 
+  // Dynamic API key resolution (for expiring OAuth tokens)
   getApiKey: async (provider) => refreshToken(),
 
   // Tool execution mode: "parallel" (default) or "sequential"
@@ -187,12 +175,9 @@ const agent = new Agent({
 
   // Preflight each tool call after args are validated. Can block execution.
   beforeToolCall: async ({ toolCall, args, context }) => {
-
     if (toolCall.name === "bash") {
-
       return { block: true, reason: "bash is disabled" };
     }
-
   },
 
   // Postprocess each tool result before final tool events are emitted.
@@ -203,13 +188,10 @@ const agent = new Agent({
   },
 
   // Custom thinking budgets for token-based providers
-
   thinkingBudgets: {
-
     minimal: 128,
-    low: 512, 
+    low: 512,
     medium: 1024,
-
     high: 2048,
   },
 });
@@ -218,22 +200,17 @@ const agent = new Agent({
 ## Agent State
 
 ```typescript
-interface AgentState {   
+interface AgentState {
   systemPrompt: string;
-
-  model: Model<any>;   
+  model: Model<any>;
   thinkingLevel: ThinkingLevel;
-
   tools: AgentTool<any>[];
   messages: AgentMessage[];
-
   readonly isStreaming: boolean;
-
   readonly streamingMessage?: AgentMessage;
-  readonly pendingToolCalls: ReadonlySet<string>;   
-  readonly errorMessage?: string;   
+  readonly pendingToolCalls: ReadonlySet<string>;
+  readonly errorMessage?: string;
 }
-
 ```
 
 Access state via `agent.state`.
@@ -244,7 +221,7 @@ During streaming, `agent.state.streamingMessage` contains the current partial as
 
 `agent.state.isStreaming` remains `true` until the run fully settles, including awaited `agent_end` subscribers.
 
-## Methods   
+## Methods
 
 ### Prompting
 
@@ -254,29 +231,28 @@ await agent.prompt("Hello");
 
 // With images
 await agent.prompt("What's in this image?", [
-  { type: "image", data: base64Data, mimeType: "image/jpeg" }   
+  { type: "image", data: base64Data, mimeType: "image/jpeg" }
 ]);
 
-// AgentMessage directly  
+// AgentMessage directly
 await agent.prompt({ role: "user", content: "Hello", timestamp: Date.now() });
 
 // Continue from current context (last message must be user or toolResult)
-await agent.continue();  
+await agent.continue();
 ```
 
 ### State Management
 
-```typescript   
-agent.state.systemPrompt = "New prompt";   
+```typescript
+agent.state.systemPrompt = "New prompt";
 agent.state.model = getModel("openai", "gpt-4o");
 agent.state.thinkingLevel = "medium";
 agent.state.tools = [myTool];
-
 agent.toolExecution = "sequential";
 agent.beforeToolCall = async ({ toolCall }) => undefined;
 agent.afterToolCall = async ({ toolCall, result }) => undefined;
 agent.state.messages = newMessages; // top-level array is copied
-agent.state.messages.push(message);  
+agent.state.messages.push(message);
 agent.reset();
 ```
 
@@ -288,7 +264,6 @@ agent.sessionId = "session-123";
 agent.thinkingBudgets = {
   minimal: 128,
   low: 512,
-
   medium: 1024,
   high: 2048,
 };
@@ -297,16 +272,15 @@ agent.thinkingBudgets = {
 ### Control
 
 ```typescript
-
 agent.abort();           // Cancel current operation
-await agent.waitForIdle(); // Wait for completion  
+await agent.waitForIdle(); // Wait for completion
 ```
 
 ### Events
 
 ```typescript
 const unsubscribe = agent.subscribe(async (event, signal) => {
-  if (event.type === "agent_end") { 
+  if (event.type === "agent_end") {
     // Final barrier work for the run
     await flushSessionState(signal);
   }
@@ -320,7 +294,6 @@ Steering messages let you interrupt the agent while tools are running. Follow-up
 
 ```typescript
 agent.steeringMode = "one-at-a-time";
-
 agent.followUpMode = "one-at-a-time";
 
 // While agent is running tools
@@ -341,14 +314,13 @@ const steeringMode = agent.steeringMode;
 const followUpMode = agent.followUpMode;
 
 agent.clearSteeringQueue();
-
 agent.clearFollowUpQueue();
 agent.clearAllQueues();
 ```
 
 Use clearSteeringQueue, clearFollowUpQueue, or clearAllQueues to drop queued messages.
 
-When steering messages are detected after a turn completes:   
+When steering messages are detected after a turn completes:
 1. All tool calls from the current assistant message have already finished
 2. Steering messages are injected
 3. The LLM responds on the next turn
@@ -357,18 +329,17 @@ Follow-up messages are checked only when there are no more tool calls and no ste
 
 ## Custom Message Types
 
-Extend `AgentMessage` via declaration merging: 
+Extend `AgentMessage` via declaration merging:
 
-```typescript   
-declare module "@mariozechner/pi-agent-core" { 
+```typescript
+declare module "@mariozechner/pi-agent-core" {
   interface CustomAgentMessages {
-
     notification: { role: "notification"; text: string; timestamp: number };
   }
 }
 
-// Now valid 
-const msg: AgentMessage = { role: "notification", text: "Info", timestamp: Date.now() };  
+// Now valid
+const msg: AgentMessage = { role: "notification", text: "Info", timestamp: Date.now() };
 ```
 
 Handle custom types in `convertToLlm`:
@@ -390,24 +361,24 @@ Define tools using `AgentTool`:
 import { Type } from "@sinclair/typebox";
 
 const readFileTool: AgentTool = {
-  name: "read_file", 
+  name: "read_file",
   label: "Read File",  // For UI display
   description: "Read a file's contents",
   parameters: Type.Object({
     path: Type.String({ description: "File path" }),
-  }),  
+  }),
   execute: async (toolCallId, params, signal, onUpdate) => {
     const content = await fs.readFile(params.path, "utf-8");
 
     // Optional: stream progress
     onUpdate?.({ content: [{ type: "text", text: "Reading..." }], details: {} });
 
-    return { 
+    return {
       content: [{ type: "text", text: content }],
-      details: { path: params.path, size: content.length },   
+      details: { path: params.path, size: content.length },
     };
   },
-};  
+};
 
 agent.state.tools = [readFileTool];
 ```
@@ -435,11 +406,11 @@ For browser apps that proxy through a backend:
 ```typescript
 import { Agent, streamProxy } from "@mariozechner/pi-agent-core";
 
-const agent = new Agent({   
+const agent = new Agent({
   streamFn: (model, context, options) =>
     streamProxy(model, context, {
       ...options,
-      authToken: "...",  
+      authToken: "...",
       proxyUrl: "https://your-server.com",
     }),
 });
@@ -447,7 +418,7 @@ const agent = new Agent({
 
 ## Low-Level API
 
-For direct control without the Agent class:   
+For direct control without the Agent class:
 
 ```typescript
 import { agentLoop, agentLoopContinue } from "@mariozechner/pi-agent-core";
@@ -455,17 +426,15 @@ import { agentLoop, agentLoopContinue } from "@mariozechner/pi-agent-core";
 const context: AgentContext = {
   systemPrompt: "You are helpful.",
   messages: [],
-  tools: [],  
+  tools: [],
 };
 
 const config: AgentLoopConfig = {
   model: getModel("openai", "gpt-4o"),
   convertToLlm: (msgs) => msgs.filter(m => ["user", "assistant", "toolResult"].includes(m.role)),
-
   toolExecution: "parallel",
   beforeToolCall: async ({ toolCall, args, context }) => undefined,
   afterToolCall: async ({ toolCall, result, isError, context }) => undefined,
-
 };
 
 const userMessage = { role: "user", content: "Hello", timestamp: Date.now() };
@@ -477,7 +446,6 @@ for await (const event of agentLoop([userMessage], context, config)) {
 // Continue from existing context
 for await (const event of agentLoopContinue(context, config)) {
   console.log(event.type);
-
 }
 ```
 
@@ -485,4 +453,4 @@ These low-level streams are observational. They preserve event order, but they d
 
 ## License
 
-MIT   
+MIT

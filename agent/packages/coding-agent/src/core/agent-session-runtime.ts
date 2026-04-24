@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync } from "node:fs"; 
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ThinkingLevel } from "@mariozechner/pi-agent-core";
 import type { Model } from "@mariozechner/pi-ai";
@@ -7,15 +7,13 @@ import { AuthStorage } from "./auth-storage.js";
 import type { SessionStartEvent, ToolDefinition } from "./extensions/index.js";
 import { emitSessionShutdownEvent } from "./extensions/runner.js";
 import { ModelRegistry } from "./model-registry.js";
-import { DefaultResourceLoader, type DefaultResourceLoaderOptions, type ResourceLoader } from "./resource-loader.js"; 
+import { DefaultResourceLoader, type DefaultResourceLoaderOptions, type ResourceLoader } from "./resource-loader.js";
 import { type CreateAgentSessionResult, createAgentSession } from "./sdk.js";
-
-import { SessionManager } from "./session-manager.js";  
+import { SessionManager } from "./session-manager.js";
 import { SettingsManager } from "./settings-manager.js";
 import type { Tool } from "./tools/index.js";
 
 /**
-
  * Stable bootstrap inputs reused whenever the active runtime is replaced.
  *
  * Use this for process-level wiring that should survive `/new`, `/resume`,
@@ -24,7 +22,6 @@ import type { Tool } from "./tools/index.js";
  */
 export interface AgentSessionRuntimeBootstrap {
 	/** Agent directory used for auth, models, settings, sessions, and resource discovery. */
-
 	agentDir?: string;
 	/** Optional shared auth storage. If omitted, file-backed storage under agentDir is used. */
 	authStorage?: AuthStorage;
@@ -40,7 +37,7 @@ export interface AgentSessionRuntimeBootstrap {
 	customTools?: ToolDefinition[];
 	/**
 	 * Resource loader input used for each created runtime.
-	 *  
+	 *
 	 * Pass either a factory that creates a fully custom ResourceLoader for the
 	 * target cwd, or DefaultResourceLoader options without cwd/agentDir/
 	 * settingsManager, which are supplied by the runtime.
@@ -71,13 +68,12 @@ type AgentSessionRuntime = CreateAgentSessionResult & {
 };
 
 /**
- * Create one runtime instance containing an AgentSession plus the cwd-bound   
+ * Create one runtime instance containing an AgentSession plus the cwd-bound
  * services it depends on.
  *
  * Most SDK callers should keep the returned value wrapped in an
  * AgentSessionRuntimeHost instead of holding it directly. The host owns
  * replacing the runtime when switching sessions across files or working
-
  * directories.
  */
 export async function createAgentSessionRuntime(
@@ -92,20 +88,18 @@ export async function createAgentSessionRuntime(
 	const resourceLoader =
 		typeof bootstrap.resourceLoader === "function"
 			? await bootstrap.resourceLoader(cwd, agentDir)
-
 			: new DefaultResourceLoader({
 					...(bootstrap.resourceLoader ?? {}),
 					cwd,
 					agentDir,
-
-					settingsManager,   
-				});  
-	await resourceLoader.reload(); 
+					settingsManager,
+				});
+	await resourceLoader.reload();
 
 	const extensionsResult = resourceLoader.getExtensions();
 	for (const { name, config } of extensionsResult.runtime.pendingProviderRegistrations) {
 		modelRegistry.registerProvider(name, config);
-	}   
+	}
 	extensionsResult.runtime.pendingProviderRegistrations = [];
 
 	const created = await createAgentSession({
@@ -115,18 +109,16 @@ export async function createAgentSessionRuntime(
 		modelRegistry,
 		settingsManager,
 		resourceLoader,
-		sessionManager: options.sessionManager, 
+		sessionManager: options.sessionManager,
 		model: bootstrap.model,
 		thinkingLevel: bootstrap.thinkingLevel,
 		scopedModels: bootstrap.scopedModels,
 		tools: bootstrap.tools,
 		customTools: bootstrap.customTools,
 		sessionStartEvent: options.sessionStartEvent,
-
 	});
 
 	return {
-
 		...created,
 		cwd,
 		agentDir,
@@ -144,18 +136,14 @@ function extractUserMessageText(content: string | Array<{ type: string; text?: s
 	}
 
 	return content
-		.filter((part): part is { type: "text"; text: string } => part.type === "text" && typeof part.text === "string") 
-
-		.map((part) => part.text) 
-
-		.join("");   
-
+		.filter((part): part is { type: "text"; text: string } => part.type === "text" && typeof part.text === "string")
+		.map((part) => part.text)
+		.join("");
 }
 
 /**
  * Stable wrapper around a replaceable AgentSession runtime.
  *
-
  * Use this when your application needs `/new`, `/resume`, `/fork`, or import
  * behavior. After replacement, read `session` again and rebind any
  * session-local subscriptions or extension bindings.
@@ -168,11 +156,10 @@ export class AgentSessionRuntimeHost {
 
 	/** The currently active session instance. Re-read this after runtime replacement. */
 	get session() {
-		return this.runtime.session;  
+		return this.runtime.session;
 	}
 
 	private async emitBeforeSwitch(
-
 		reason: "new" | "resume",
 		targetSessionFile?: string,
 	): Promise<{ cancelled: boolean }> {
@@ -186,24 +173,20 @@ export class AgentSessionRuntimeHost {
 			reason,
 			targetSessionFile,
 		});
-
 		return { cancelled: result?.cancel === true };
 	}
 
 	private async emitBeforeFork(entryId: string): Promise<{ cancelled: boolean }> {
-
 		const runner = this.runtime.session.extensionRunner;
 		if (!runner?.hasHandlers("session_before_fork")) {
-
 			return { cancelled: false };
 		}
 
 		const result = await runner.emit({
-			type: "session_before_fork",   
+			type: "session_before_fork",
 			entryId,
 		});
-
-		return { cancelled: result?.cancel === true };  
+		return { cancelled: result?.cancel === true };
 	}
 
 	private async replace(options: CreateAgentSessionRuntimeOptions): Promise<void> {
@@ -212,9 +195,7 @@ export class AgentSessionRuntimeHost {
 		this.runtime.session.dispose();
 		if (process.cwd() !== nextRuntime.cwd) {
 			process.chdir(nextRuntime.cwd);
-
 		}
-
 		this.runtime = nextRuntime;
 	}
 
@@ -236,19 +217,17 @@ export class AgentSessionRuntimeHost {
 			cwd: sessionManager.getCwd(),
 			sessionManager,
 			sessionStartEvent: { type: "session_start", reason: "resume", previousSessionFile },
-		}); 
+		});
 		return { cancelled: false };
-
 	}
 
 	/**
-	 * Replace the active runtime with a fresh session in the current cwd.   
+	 * Replace the active runtime with a fresh session in the current cwd.
 	 *
 	 * `setup` runs after replacement against the new session manager, which lets
 	 * callers seed entries before normal use begins.
 	 */
 	async newSession(options?: {
-
 		/** Optional parent session path recorded in the new session header. */
 		parentSession?: string;
 		/** Optional callback for seeding the new session manager after replacement. */
@@ -256,22 +235,19 @@ export class AgentSessionRuntimeHost {
 	}): Promise<{ cancelled: boolean }> {
 		const beforeResult = await this.emitBeforeSwitch("new");
 		if (beforeResult.cancelled) {
-			return beforeResult; 
+			return beforeResult;
 		}
 
 		const previousSessionFile = this.runtime.session.sessionFile;
 		const sessionDir = this.runtime.sessionManager.getSessionDir();
 		const sessionManager = SessionManager.create(this.runtime.cwd, sessionDir);
 		if (options?.parentSession) {
-
 			sessionManager.newSession({ parentSession: options.parentSession });
 		}
 		await this.replace({
-
 			cwd: this.runtime.cwd,
 			sessionManager,
 			sessionStartEvent: { type: "session_start", reason: "new", previousSessionFile },
-
 		});
 		if (options?.setup) {
 			await options.setup(this.runtime.sessionManager);
@@ -280,9 +256,9 @@ export class AgentSessionRuntimeHost {
 		return { cancelled: false };
 	}
 
-	/**   
+	/**
 	 * Replace the active runtime with a fork rooted at the given user-message
-	 * entry. 
+	 * entry.
 	 *
 	 * Returns the selected user text so UIs can restore it into the editor after
 	 * the fork completes.
@@ -300,18 +276,15 @@ export class AgentSessionRuntimeHost {
 
 		const previousSessionFile = this.runtime.session.sessionFile;
 		const selectedText = extractUserMessageText(selectedEntry.message.content);
-		if (this.runtime.sessionManager.isPersisted()) { 
-			const currentSessionFile = this.runtime.session.sessionFile!;  
+		if (this.runtime.sessionManager.isPersisted()) {
+			const currentSessionFile = this.runtime.session.sessionFile!;
 			const sessionDir = this.runtime.sessionManager.getSessionDir();
-
 			if (!selectedEntry.parentId) {
 				const sessionManager = SessionManager.create(this.runtime.cwd, sessionDir);
 				sessionManager.newSession({ parentSession: currentSessionFile });
 				await this.replace({
-
 					cwd: this.runtime.cwd,
-					sessionManager,   
-
+					sessionManager,
 					sessionStartEvent: { type: "session_start", reason: "fork", previousSessionFile },
 				});
 				return { cancelled: false, selectedText };
@@ -321,22 +294,21 @@ export class AgentSessionRuntimeHost {
 			const forkedSessionPath = sourceManager.createBranchedSession(selectedEntry.parentId)!;
 			const sessionManager = SessionManager.open(forkedSessionPath, sessionDir);
 			await this.replace({
-				cwd: sessionManager.getCwd(), 
+				cwd: sessionManager.getCwd(),
 				sessionManager,
 				sessionStartEvent: { type: "session_start", reason: "fork", previousSessionFile },
 			});
-			return { cancelled: false, selectedText }; 
-		}   
+			return { cancelled: false, selectedText };
+		}
 
 		const sessionManager = this.runtime.sessionManager;
 		if (!selectedEntry.parentId) {
-			sessionManager.newSession({ parentSession: this.runtime.session.sessionFile }); 
+			sessionManager.newSession({ parentSession: this.runtime.session.sessionFile });
 		} else {
 			sessionManager.createBranchedSession(selectedEntry.parentId);
 		}
 		await this.replace({
-			cwd: this.runtime.cwd,  
-
+			cwd: this.runtime.cwd,
 			sessionManager,
 			sessionStartEvent: { type: "session_start", reason: "fork", previousSessionFile },
 		});
@@ -371,7 +343,7 @@ export class AgentSessionRuntimeHost {
 
 		const sessionManager = SessionManager.open(destinationPath, sessionDir);
 		await this.replace({
-			cwd: sessionManager.getCwd(), 
+			cwd: sessionManager.getCwd(),
 			sessionManager,
 			sessionStartEvent: { type: "session_start", reason: "resume", previousSessionFile },
 		});
@@ -379,8 +351,7 @@ export class AgentSessionRuntimeHost {
 	}
 
 	/** Emit session shutdown for the active runtime and dispose it permanently. */
-	async dispose(): Promise<void> {   
-
+	async dispose(): Promise<void> {
 		await emitSessionShutdownEvent(this.runtime.session.extensionRunner);
 		this.runtime.session.dispose();
 	}

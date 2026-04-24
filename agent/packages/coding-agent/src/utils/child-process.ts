@@ -5,21 +5,17 @@ const EXIT_STDIO_GRACE_MS = 100;
 /**
  * Wait for a child process to terminate without hanging on inherited stdio handles.
  *
- * On Windows, daemonized descendants can inherit the child's stdout/stderr pipe  
+ * On Windows, daemonized descendants can inherit the child's stdout/stderr pipe
  * handles. In that case the child emits `exit`, but `close` can hang forever even
- * though the original process is already gone. We wait briefly for stdio to end,  
- * then forcibly stop tracking the inherited handles.   
-
+ * though the original process is already gone. We wait briefly for stdio to end,
+ * then forcibly stop tracking the inherited handles.
  */
 export function waitForChildProcess(child: ChildProcess): Promise<number | null> {
-
 	return new Promise((resolve, reject) => {
 		let settled = false;
-
 		let exited = false;
-
 		let exitCode: number | null = null;
-		let postExitTimer: NodeJS.Timeout | undefined; 
+		let postExitTimer: NodeJS.Timeout | undefined;
 		let stdoutEnded = child.stdout === null;
 		let stderrEnded = child.stderr === null;
 
@@ -41,36 +37,29 @@ export function waitForChildProcess(child: ChildProcess): Promise<number | null>
 			cleanup();
 			child.stdout?.destroy();
 			child.stderr?.destroy();
-			resolve(code);  
+			resolve(code);
 		};
 
 		const maybeFinalizeAfterExit = () => {
-
 			if (!exited || settled) return;
 			if (stdoutEnded && stderrEnded) {
 				finalize(exitCode);
-			}   
-
+			}
 		};
 
 		const onStdoutEnd = () => {
-
 			stdoutEnded = true;
 			maybeFinalizeAfterExit();
-
 		};
 
 		const onStderrEnd = () => {
 			stderrEnded = true;
-
-			maybeFinalizeAfterExit();  
-
+			maybeFinalizeAfterExit();
 		};
 
 		const onError = (err: Error) => {
 			if (settled) return;
 			settled = true;
-
 			cleanup();
 			reject(err);
 		};

@@ -2,9 +2,9 @@
 
 # Prompt Templates
 
-Prompt templates are Markdown snippets that expand into full prompts. Type `/name` in the editor to invoke a template, where `name` is the filename without `.md`.  
+Prompt templates are Markdown snippets that expand into full prompts. Type `/name` in the editor to invoke a template, where `name` is the filename without `.md`.
 
-## Locations   
+## Locations
 
 Pi loads prompt templates from:
 
@@ -25,11 +25,11 @@ description: Review staged git changes
 Review the staged changes (`git diff --cached`). Focus on:
 - Bugs and logic errors
 - Security issues
-- Error handling gaps   
+- Error handling gaps
 ```
 
 - The filename becomes the command name. `review.md` becomes `/review`.
-- `description` is optional. If missing, the first non-empty line is used.  
+- `description` is optional. If missing, the first non-empty line is used.
 
 ## Usage
 
@@ -46,7 +46,7 @@ Type `/` followed by the template name in the editor. Autocomplete shows availab
 Templates support positional arguments and simple slicing:
 
 - `$1`, `$2`, ... positional args
-- `$@` or `$ARGUMENTS` for all args joined  
+- `$@` or `$ARGUMENTS` for all args joined
 - `${@:N}` for args from the Nth position (1-indexed)
 - `${@:N:L}` for `L` args starting at N
 
@@ -57,14 +57,11 @@ Example:
 description: Create a component
 ---
 Create a React component named $1 with features: $@
-
-```   
+```
 
 Usage: `/component Button "onClick handler" "disabled support"`
 
 ## Loading Rules
 
 - Template discovery in `prompts/` is non-recursive.
-
 - If you want templates in subdirectories, add them explicitly via `prompts` settings or a package manifest.
-

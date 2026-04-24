@@ -1,6 +1,6 @@
 /**
  * Shared utility for truncating text to visual lines (accounting for line wrapping).
- * Used by both tool-execution.ts and bash-execution.ts for consistent behavior. 
+ * Used by both tool-execution.ts and bash-execution.ts for consistent behavior.
  */
 
 import { Text } from "@mariozechner/pi-tui";
@@ -8,13 +8,11 @@ import { Text } from "@mariozechner/pi-tui";
 export interface VisualTruncateResult {
 	/** The visual lines to display */
 	visualLines: string[];
-
 	/** Number of visual lines that were skipped (hidden) */
 	skippedCount: number;
 }
 
 /**
-
  * Truncate text to a maximum number of visual lines (from the end).
  * This accounts for line wrapping based on terminal width.
  *
@@ -33,7 +31,7 @@ export function truncateToVisualLines(
 	paddingX: number = 0,
 ): VisualTruncateResult {
 	if (!text) {
-		return { visualLines: [], skippedCount: 0 };  
+		return { visualLines: [], skippedCount: 0 };
 	}
 
 	// Create a temporary Text component to render and get visual lines
@@ -46,8 +44,7 @@ export function truncateToVisualLines(
 
 	// Take the last N visual lines
 	const truncatedLines = allVisualLines.slice(-maxVisualLines);
-	const skippedCount = allVisualLines.length - maxVisualLines;   
+	const skippedCount = allVisualLines.length - maxVisualLines;
 
 	return { visualLines: truncatedLines, skippedCount };
-
 }

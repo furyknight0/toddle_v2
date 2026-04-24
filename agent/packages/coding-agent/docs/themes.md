@@ -11,17 +11,15 @@ Themes are JSON files that define colors for the TUI.
 - [Creating a Custom Theme](#creating-a-custom-theme)
 - [Theme Format](#theme-format)
 - [Color Tokens](#color-tokens)
-
 - [Color Values](#color-values)
-
-- [Tips](#tips) 
+- [Tips](#tips)
 
 ## Locations
 
 Pi loads themes from:
 
 - Built-in: `dark`, `light`
-- Global: `~/.pi/agent/themes/*.json` 
+- Global: `~/.pi/agent/themes/*.json`
 - Project: `.pi/themes/*.json`
 - Packages: `themes/` directories or `pi.themes` entries in `package.json`
 - Settings: `themes` array with files or directories
@@ -35,9 +33,8 @@ Select a theme via `/settings` or in `settings.json`:
 
 ```json
 {
-  "theme": "my-theme"   
+  "theme": "my-theme"
 }
-
 ```
 
 On first run, pi detects your terminal background and defaults to `dark` or `light`.
@@ -46,14 +43,14 @@ On first run, pi detects your terminal background and defaults to `dark` or `lig
 
 1. Create a theme file:
 
-```bash 
-mkdir -p ~/.pi/agent/themes 
+```bash
+mkdir -p ~/.pi/agent/themes
 vim ~/.pi/agent/themes/my-theme.json
 ```
 
-2. Define the theme with all required colors (see [Color Tokens](#color-tokens)):   
+2. Define the theme with all required colors (see [Color Tokens](#color-tokens)):
 
-```json  
+```json
 {
   "$schema": "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json",
   "name": "my-theme",
@@ -68,7 +65,6 @@ vim ~/.pi/agent/themes/my-theme.json
     "borderMuted": "secondary",
     "success": "#00ff00",
     "error": "#ff0000",
-
     "warning": "#ffff00",
     "muted": "secondary",
     "dim": 240,
@@ -83,40 +79,32 @@ vim ~/.pi/agent/themes/my-theme.json
     "toolPendingBg": "#1e1e2e",
     "toolSuccessBg": "#1e2e1e",
     "toolErrorBg": "#2e1e1e",
-
     "toolTitle": "primary",
     "toolOutput": "",
     "mdHeading": "#ffaa00",
     "mdLink": "primary",
     "mdLinkUrl": "secondary",
-
     "mdCode": "#00ffff",
     "mdCodeBlock": "",
-
     "mdCodeBlockBorder": "secondary",
     "mdQuote": "secondary",
-
     "mdQuoteBorder": "secondary",
     "mdHr": "secondary",
     "mdListBullet": "#00ffff",
-
     "toolDiffAdded": "#00ff00",
     "toolDiffRemoved": "#ff0000",
     "toolDiffContext": "secondary",
     "syntaxComment": "secondary",
     "syntaxKeyword": "primary",
     "syntaxFunction": "#00aaff",
-    "syntaxVariable": "#ffaa00",  
-
+    "syntaxVariable": "#ffaa00",
     "syntaxString": "#00ff00",
     "syntaxNumber": "#ff00ff",
-
     "syntaxType": "#00aaff",
     "syntaxOperator": "primary",
     "syntaxPunctuation": "secondary",
     "thinkingOff": "secondary",
     "thinkingMinimal": "primary",
-
     "thinkingLow": "#00aaff",
     "thinkingMedium": "#00ffff",
     "thinkingHigh": "#ff00ff",
@@ -136,7 +124,7 @@ vim ~/.pi/agent/themes/my-theme.json
 {
   "$schema": "https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json",
   "name": "my-theme",
-  "vars": { 
+  "vars": {
     "blue": "#0066cc",
     "gray": 242
   },
@@ -144,15 +132,13 @@ vim ~/.pi/agent/themes/my-theme.json
     "accent": "blue",
     "muted": "gray",
     "text": "",
-    ...   
+    ...
   }
 }
-
 ```
 
 - `name` is required and must be unique.
-- `vars` is optional. Define reusable colors here, then reference them in `colors`. 
-
+- `vars` is optional. Define reusable colors here, then reference them in `colors`.
 - `colors` must define all 51 required tokens.
 
 The `$schema` field enables editor auto-completion and validation.
@@ -163,21 +149,18 @@ Every theme must define all 51 color tokens. There are no optional colors.
 
 ### Core UI (11 colors)
 
-| Token | Purpose |   
-
+| Token | Purpose |
 |-------|---------|
 | `accent` | Primary accent (logo, selected items, cursor) |
-
 | `border` | Normal borders |
 | `borderAccent` | Highlighted borders |
-| `borderMuted` | Subtle borders (editor) |  
-
+| `borderMuted` | Subtle borders (editor) |
 | `success` | Success states |
 | `error` | Error states |
 | `warning` | Warning states |
 | `muted` | Secondary text |
-| `dim` | Tertiary text |  
-| `text` | Default text (usually `""`) | 
+| `dim` | Tertiary text |
+| `text` | Default text (usually `""`) |
 | `thinkingText` | Thinking block text |
 
 ### Backgrounds & Content (11 colors)
@@ -201,15 +184,12 @@ Every theme must define all 51 color tokens. There are no optional colors.
 | Token | Purpose |
 |-------|---------|
 | `mdHeading` | Headings |
-
 | `mdLink` | Link text |
 | `mdLinkUrl` | Link URL |
-
 | `mdCode` | Inline code |
 | `mdCodeBlock` | Code block content |
 | `mdCodeBlockBorder` | Code block fences |
-| `mdQuote` | Blockquote text |   
-
+| `mdQuote` | Blockquote text |
 | `mdQuoteBorder` | Blockquote border |
 | `mdHr` | Horizontal rule |
 | `mdListBullet` | List bullets |
@@ -226,7 +206,7 @@ Every theme must define all 51 color tokens. There are no optional colors.
 
 | Token | Purpose |
 |-------|---------|
-| `syntaxComment` | Comments | 
+| `syntaxComment` | Comments |
 | `syntaxKeyword` | Keywords |
 | `syntaxFunction` | Function names |
 | `syntaxVariable` | Variables |
@@ -247,7 +227,7 @@ Editor border colors indicating thinking level (visual hierarchy from subtle to 
 | `thinkingLow` | Low thinking |
 | `thinkingMedium` | Medium thinking |
 | `thinkingHigh` | High thinking |
-| `thinkingXhigh` | Extra high thinking | 
+| `thinkingXhigh` | Extra high thinking |
 
 ### Bash Mode (1 color)
 
@@ -261,24 +241,22 @@ The `export` section controls colors for `/export` HTML output. If omitted, colo
 
 ```json
 {
-
   "export": {
-    "pageBg": "#18181e",  
+    "pageBg": "#18181e",
     "cardBg": "#1e1e24",
     "infoBg": "#3c3728"
-  } 
-} 
-
+  }
+}
 ```
 
 ## Color Values
 
-Four formats are supported:   
+Four formats are supported:
 
 | Format | Example | Description |
 |--------|---------|-------------|
 | Hex | `"#ff0000"` | 6-digit hex RGB |
-| 256-color | `39` | xterm 256-color palette index (0-255) |   
+| 256-color | `39` | xterm 256-color palette index (0-255) |
 | Variable | `"primary"` | Reference to a `vars` entry |
 | Default | `""` | Terminal's default color |
 
@@ -286,7 +264,7 @@ Four formats are supported:
 
 - `0-15`: Basic ANSI colors (terminal-dependent)
 - `16-231`: 6×6×6 RGB cube (`16 + 36×R + 6×G + B` where R,G,B are 0-5)
-- `232-255`: Grayscale ramp 
+- `232-255`: Grayscale ramp
 
 ### Terminal Compatibility
 
@@ -295,7 +273,6 @@ Pi uses 24-bit RGB colors. Most modern terminals support this (iTerm2, Kitty, We
 Check truecolor support:
 
 ```bash
-
 echo $COLORTERM  # Should output "truecolor" or "24bit"
 ```
 

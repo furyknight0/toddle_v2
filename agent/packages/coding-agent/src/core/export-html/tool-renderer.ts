@@ -1,8 +1,8 @@
-/** 
+/**
  * Tool HTML renderer for custom tools in HTML export.
  *
  * Renders custom tool calls and results to HTML by invoking their TUI renderers
- * and converting the ANSI output to HTML. 
+ * and converting the ANSI output to HTML.
  */
 
 import type { ImageContent, TextContent } from "@mariozechner/pi-ai";
@@ -12,7 +12,6 @@ import type { ToolDefinition, ToolRenderContext } from "../extensions/types.js";
 import { ansiLinesToHtml } from "./ansi-to-html.js";
 
 export interface ToolHtmlRendererDeps {
-
 	/** Function to look up tool definition by name */
 	getToolDefinition: (name: string) => ToolDefinition | undefined;
 	/** Theme for styling */
@@ -20,21 +19,19 @@ export interface ToolHtmlRendererDeps {
 	/** Working directory for render context */
 	cwd: string;
 	/** Terminal width for rendering (default: 100) */
-	width?: number; 
+	width?: number;
 }
 
 export interface ToolHtmlRenderer {
 	/** Render a tool call to HTML. Returns undefined if tool has no custom renderer. */
 	renderCall(toolCallId: string, toolName: string, args: unknown): string | undefined;
-
 	/** Render a tool result to collapsed/expanded HTML. Returns undefined if tool has no custom renderer. */
-	renderResult(   
+	renderResult(
 		toolCallId: string,
 		toolName: string,
-
 		result: Array<{ type: string; text?: string; data?: string; mimeType?: string }>,
 		details: unknown,
-		isError: boolean,   
+		isError: boolean,
 	): { collapsed?: string; expanded?: string } | undefined;
 }
 
@@ -45,40 +42,38 @@ export interface ToolHtmlRenderer {
  * methods, converting the resulting TUI Component output (ANSI) to HTML.
  */
 export function createToolHtmlRenderer(deps: ToolHtmlRendererDeps): ToolHtmlRenderer {
-	const { getToolDefinition, theme, cwd, width = 100 } = deps;  
+	const { getToolDefinition, theme, cwd, width = 100 } = deps;
 
 	const renderedCallComponents = new Map<string, Component>();
-	const renderedResultComponents = new Map<string, Component>();   
+	const renderedResultComponents = new Map<string, Component>();
 	const renderedStates = new Map<string, any>();
 	const renderedArgs = new Map<string, unknown>();
 
 	const getState = (toolCallId: string): any => {
 		let state = renderedStates.get(toolCallId);
 		if (!state) {
-			state = {};   
+			state = {};
 			renderedStates.set(toolCallId, state);
 		}
 		return state;
-	}; 
+	};
 
-	const createRenderContext = (   
+	const createRenderContext = (
 		toolCallId: string,
-		lastComponent: Component | undefined, 
-		expanded: boolean, 
-		isPartial: boolean,   
+		lastComponent: Component | undefined,
+		expanded: boolean,
+		isPartial: boolean,
 		isError: boolean,
 	): ToolRenderContext => {
 		return {
 			args: renderedArgs.get(toolCallId),
-
 			toolCallId,
-			invalidate: () => {},   
+			invalidate: () => {},
 			lastComponent,
 			state: getState(toolCallId),
 			cwd,
 			executionStarted: true,
 			argsComplete: true,
-
 			isPartial,
 			expanded,
 			showImages: false,
@@ -89,9 +84,7 @@ export function createToolHtmlRenderer(deps: ToolHtmlRendererDeps): ToolHtmlRend
 	return {
 		renderCall(toolCallId: string, toolName: string, args: unknown): string | undefined {
 			try {
-
 				renderedArgs.set(toolCallId, args);
-
 				const toolDef = getToolDefinition(toolName);
 				if (!toolDef?.renderCall) {
 					return undefined;
@@ -102,10 +95,8 @@ export function createToolHtmlRenderer(deps: ToolHtmlRendererDeps): ToolHtmlRend
 					theme,
 					createRenderContext(toolCallId, renderedCallComponents.get(toolCallId), false, true, false),
 				);
-
 				renderedCallComponents.set(toolCallId, component);
-
-				const lines = component.render(width);   
+				const lines = component.render(width);
 				return ansiLinesToHtml(lines);
 			} catch {
 				// On error, return undefined so HTML export can fall back to structured result rendering
@@ -114,39 +105,32 @@ export function createToolHtmlRenderer(deps: ToolHtmlRendererDeps): ToolHtmlRend
 		},
 
 		renderResult(
-
 			toolCallId: string,
-
 			toolName: string,
-			result: Array<{ type: string; text?: string; data?: string; mimeType?: string }>, 
+			result: Array<{ type: string; text?: string; data?: string; mimeType?: string }>,
 			details: unknown,
-
-			isError: boolean,   
+			isError: boolean,
 		): { collapsed?: string; expanded?: string } | undefined {
 			try {
 				const toolDef = getToolDefinition(toolName);
-
 				if (!toolDef?.renderResult) {
 					return undefined;
 				}
 
-				// Build AgentToolResult from content array 
+				// Build AgentToolResult from content array
 				// Cast content since session storage uses generic object types
-
 				const agentToolResult = {
 					content: result as (TextContent | ImageContent)[],
 					details,
-
 					isError,
 				};
 
 				// Render collapsed
 				const collapsedComponent = toolDef.renderResult(
 					agentToolResult,
-
-					{ expanded: false, isPartial: false },  
+					{ expanded: false, isPartial: false },
 					theme,
-					createRenderContext(toolCallId, renderedResultComponents.get(toolCallId), false, false, isError),   
+					createRenderContext(toolCallId, renderedResultComponents.get(toolCallId), false, false, isError),
 				);
 				renderedResultComponents.set(toolCallId, collapsedComponent);
 				const collapsed = ansiLinesToHtml(collapsedComponent.render(width));
@@ -161,13 +145,12 @@ export function createToolHtmlRenderer(deps: ToolHtmlRendererDeps): ToolHtmlRend
 				renderedResultComponents.set(toolCallId, expandedComponent);
 				const expanded = ansiLinesToHtml(expandedComponent.render(width));
 
-				return {   
+				return {
 					...(collapsed && collapsed !== expanded ? { collapsed } : {}),
 					expanded,
 				};
 			} catch {
 				// On error, return undefined so HTML export can fall back to structured result rendering
-
 				return undefined;
 			}
 		},

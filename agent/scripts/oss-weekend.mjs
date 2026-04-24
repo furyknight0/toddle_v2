@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, rm, writeFile } from "node:fs/promises";   
+import { readFile, rm, writeFile } from "node:fs/promises";
 import process from "node:process";
 
 const TIME_ZONE = "Europe/Berlin";
@@ -23,7 +23,7 @@ function parseArgs(argv) {
       continue;
     }
 
-    const key = trimmedArg.slice(0, separatorIndex);   
+    const key = trimmedArg.slice(0, separatorIndex);
     const value = trimmedArg.slice(separatorIndex + 1);
     options[key] = value;
   }
@@ -32,7 +32,6 @@ function parseArgs(argv) {
 }
 
 function getOption(name, cliOptions, envName, fallback) {
-
   const cliValue = cliOptions[name];
   if (cliValue !== undefined) return cliValue;
 
@@ -48,7 +47,7 @@ function isTruthy(value) {
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}  
+}
 
 function formatLongDate(date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -61,19 +60,17 @@ function formatLongDate(date) {
 }
 
 function parseDateInput(value) {
-
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) {
     throw new Error(`Invalid end date: ${value}. Use YYYY-MM-DD.`);
-
-  }   
+  }
 
   const [, year, month, day] = match;
-  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12, 0, 0));  
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12, 0, 0));
 }
 
 function buildBanner(now, endDate) {
-  const startDate = formatLongDate(now); 
+  const startDate = formatLongDate(now);
   const reopenDate = formatLongDate(endDate);
 
   return [
@@ -88,14 +85,12 @@ function buildBanner(now, endDate) {
     "---",
     "",
     "",
-
   ].join("\n");
 }
 
 function upsertBanner(readme, now, endDate) {
   const banner = buildBanner(now, endDate);
   const bannerPattern = new RegExp(
-
     `${escapeRegExp(MARKER_START)}[\\s\\S]*?${escapeRegExp(MARKER_END)}\\n\\n---\\n\\n?`,
     "m",
   );
@@ -104,52 +99,45 @@ function upsertBanner(readme, now, endDate) {
     return readme.replace(bannerPattern, banner);
   }
 
-  return `${banner}${readme}`; 
+  return `${banner}${readme}`;
 }
 
 function removeBanner(readme) {
   const bannerPattern = new RegExp(
-
     `^${escapeRegExp(MARKER_START)}[\\s\\S]*?${escapeRegExp(MARKER_END)}\\n\\n---\\n\\n?`,
     "m",
   );
 
-  return readme.replace(bannerPattern, "");   
-} 
+  return readme.replace(bannerPattern, "");
+}
 
 function parseReadmePaths(cliOptions) {
-  const readmeOption = getOption("readme", cliOptions, "OSS_WEEKEND_README_PATH", ""); 
+  const readmeOption = getOption("readme", cliOptions, "OSS_WEEKEND_README_PATH", "");
   if (!readmeOption) return DEFAULT_README_PATHS;
 
   return readmeOption
-
     .split(",")
     .map((path) => path.trim())
     .filter(Boolean);
 }
 
 function buildState(now, endDateInput, endDate) {
-  return JSON.stringify(  
-
+  return JSON.stringify(
     {
-
-      active: true,  
-      mode: "weekend",   
+      active: true,
+      mode: "weekend",
       startsAt: now.toISOString(),
       startsAtText: formatLongDate(now),
       reopensOn: endDateInput,
-      reopensOnText: formatLongDate(endDate), 
+      reopensOnText: formatLongDate(endDate),
       discordUrl: DISCORD_URL,
-    },  
+    },
     null,
     2,
-
   );
-
-}   
+}
 
 async function readOptionalFile(path) {
-
   try {
     return await readFile(path, "utf8");
   } catch (error) {
@@ -157,11 +145,10 @@ async function readOptionalFile(path) {
       return null;
     }
     throw error;
-
-  } 
+  }
 }
 
-function runCommand(command, args, options = {}) {   
+function runCommand(command, args, options = {}) {
   return execFileSync(command, args, { encoding: "utf8", ...options });
 }
 
@@ -170,8 +157,8 @@ function quoteArg(arg) {
 }
 
 function formatCommand(command, args) {
-  return [command, ...args].map(quoteArg).join(" "); 
-}  
+  return [command, ...args].map(quoteArg).join(" ");
+}
 
 function hasStagedChanges(paths) {
   try {
@@ -192,12 +179,11 @@ function runGitOperations(mode, paths, dryRun) {
     commands.push(`git commit -m ${quoteArg(commitMessage)}`);
     commands.push(formatCommand("git", pushArgs));
     return {
-      commitMessage, 
+      commitMessage,
       commands,
       committed: false,
       pushed: false,
       stagedChanges: false,
-
     };
   }
 
@@ -205,20 +191,16 @@ function runGitOperations(mode, paths, dryRun) {
 
   if (!hasStagedChanges(paths)) {
     return {
-
       commitMessage,
       commands,
-
       committed: false,
       pushed: false,
       stagedChanges: false,
     };
-
   }
 
   const commitArgs = ["commit", "-m", commitMessage];
   commands.push(formatCommand("git", commitArgs));
-
   runCommand("git", commitArgs, { stdio: "inherit" });
 
   commands.push(formatCommand("git", pushArgs));
@@ -231,7 +213,7 @@ function runGitOperations(mode, paths, dryRun) {
     pushed: true,
     stagedChanges: true,
   };
-} 
+}
 
 function printUsage() {
   process.stdout.write(
@@ -241,7 +223,7 @@ function printUsage() {
       "  node scripts/oss-weekend.mjs --mode=close --end-date=2026-03-23 --git",
       "  node scripts/oss-weekend.mjs --mode=open",
       "  node scripts/oss-weekend.mjs --mode=open --git",
-      "", 
+      "",
       "Options:",
       "  --mode=close|open     Required. close enables OSS weekend mode. open disables it.",
       "  --end-date=YYYY-MM-DD Required for --mode=close.",
@@ -254,14 +236,13 @@ function printUsage() {
       "",
     ].join("\n"),
   );
-
 }
 
 async function main() {
   const cliOptions = parseArgs(process.argv.slice(2));
 
   if (isTruthy(cliOptions.help ?? "false")) {
-    printUsage();   
+    printUsage();
     return;
   }
 
@@ -271,7 +252,7 @@ async function main() {
   }
 
   const dryRun = isTruthy(getOption("dry-run", cliOptions, "OSS_WEEKEND_DRY_RUN", "false"));
-  const runGit = isTruthy(getOption("git", cliOptions, "OSS_WEEKEND_GIT", "false"));  
+  const runGit = isTruthy(getOption("git", cliOptions, "OSS_WEEKEND_GIT", "false"));
   const nowInput = getOption("now", cliOptions, "OSS_WEEKEND_NOW", "");
   const readmePaths = parseReadmePaths(cliOptions);
   const statePath = getOption("state", cliOptions, "OSS_WEEKEND_STATE_PATH", DEFAULT_STATE_PATH);
@@ -283,7 +264,6 @@ async function main() {
   }
 
   if (mode === "close" && !endDateInput) {
-
     throw new Error("--end-date is required when --mode=close.");
   }
 
@@ -297,14 +277,13 @@ async function main() {
 
     if (changed && !dryRun) {
       await writeFile(readmePath, nextReadme, "utf8");
-    }   
+    }
 
     readmeResults.push({ path: readmePath, changed });
   }
 
   const currentState = await readOptionalFile(statePath);
-  const nextState = mode === "close" ? buildState(now, endDateInput, endDate) : null; 
-
+  const nextState = mode === "close" ? buildState(now, endDateInput, endDate) : null;
   const stateChanged = mode === "close" ? currentState !== nextState : currentState !== null;
 
   if (!dryRun) {
@@ -324,19 +303,17 @@ async function main() {
     weekend_active: mode === "close" ? "true" : "false",
     readme_paths: readmeResults.map((result) => result.path).join(","),
     readme_changed: readmeResults.some((result) => result.changed) ? "true" : "false",
-
     readme_changed_paths: readmeResults
       .filter((result) => result.changed)
       .map((result) => result.path)
       .join(","),
-    state_path: statePath, 
+    state_path: statePath,
     state_changed: stateChanged ? "true" : "false",
     git_enabled: runGit ? "true" : "false",
     git_paths: gitPaths.join(","),
     git_commit_message: gitResult?.commitMessage ?? "",
-    git_committed: gitResult?.committed ? "true" : "false",   
+    git_committed: gitResult?.committed ? "true" : "false",
     git_pushed: gitResult?.pushed ? "true" : "false",
-
     git_commands: gitResult ? gitResult.commands.join(" && ") : "",
     end_date: endDate ? endDateInput : "",
     end_date_text: endDate ? formatLongDate(endDate) : "",
@@ -351,15 +328,13 @@ async function main() {
       second: "2-digit",
       hourCycle: "h23",
     }).format(now),
-
   };
 
   process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
-} 
+}
 
 main().catch((error) => {
   console.error(error instanceof Error ? error.message : String(error));
   printUsage();
   process.exit(1);
 });
-

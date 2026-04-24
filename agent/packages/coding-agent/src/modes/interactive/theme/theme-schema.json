@@ -1,23 +1,19 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
-
 	"title": "Pi Coding Agent Theme",
 	"description": "Theme schema for Pi coding agent",
 	"type": "object",
 	"required": ["name", "colors"],
-
 	"properties": {
 		"$schema": {
 			"type": "string",
 			"description": "JSON schema reference"
 		},
-		"name": { 
-
-			"type": "string",  
-			"description": "Theme name"   
+		"name": {
+			"type": "string",
+			"description": "Theme name"
 		},
-
-		"vars": { 
+		"vars": {
 			"type": "object",
 			"description": "Reusable color variables",
 			"additionalProperties": {
@@ -25,12 +21,12 @@
 					{
 						"type": "string",
 						"description": "Hex color (#RRGGBB), variable reference, or empty string for terminal default"
-					},  
+					},
 					{
 						"type": "integer",
 						"minimum": 0,
 						"maximum": 255,
-						"description": "256-color palette index (0-255)" 
+						"description": "256-color palette index (0-255)"
 					}
 				]
 			}
@@ -41,80 +37,72 @@
 			"required": [
 				"accent",
 				"border",
-				"borderAccent",   
-
-				"borderMuted",  
+				"borderAccent",
+				"borderMuted",
 				"success",
 				"error",
 				"warning",
 				"muted",
 				"dim",
-				"text",   
+				"text",
 				"thinkingText",
 				"selectedBg",
-				"userMessageBg",   
+				"userMessageBg",
 				"userMessageText",
 				"customMessageBg",
 				"customMessageText",
-				"customMessageLabel", 
+				"customMessageLabel",
 				"toolPendingBg",
-
 				"toolSuccessBg",
 				"toolErrorBg",
 				"toolTitle",
 				"toolOutput",
-
 				"mdHeading",
 				"mdLink",
 				"mdLinkUrl",
-
-				"mdCode", 
-				"mdCodeBlock",   
+				"mdCode",
+				"mdCodeBlock",
 				"mdCodeBlockBorder",
-
 				"mdQuote",
 				"mdQuoteBorder",
 				"mdHr",
-
-				"mdListBullet",  
-				"toolDiffAdded",   
+				"mdListBullet",
+				"toolDiffAdded",
 				"toolDiffRemoved",
 				"toolDiffContext",
 				"syntaxComment",
 				"syntaxKeyword",
-				"syntaxFunction", 
+				"syntaxFunction",
 				"syntaxVariable",
 				"syntaxString",
 				"syntaxNumber",
 				"syntaxType",
-
 				"syntaxOperator",
 				"syntaxPunctuation",
 				"thinkingOff",
 				"thinkingMinimal",
-				"thinkingLow",   
+				"thinkingLow",
 				"thinkingMedium",
 				"thinkingHigh",
-				"thinkingXhigh",  
+				"thinkingXhigh",
 				"bashMode"
-
 			],
 			"properties": {
 				"accent": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Primary accent color (logo, selected items, cursor)"
 				},
-				"border": {   
+				"border": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Normal borders"
 				},
 				"borderAccent": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Highlighted borders"
-				},  
+				},
 				"borderMuted": {
 					"$ref": "#/$defs/colorValue",
-					"description": "Subtle borders" 
+					"description": "Subtle borders"
 				},
 				"success": {
 					"$ref": "#/$defs/colorValue",
@@ -123,23 +111,20 @@
 				"error": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Error states"
-
 				},
 				"warning": {
 					"$ref": "#/$defs/colorValue",
-
-					"description": "Warning states" 
+					"description": "Warning states"
 				},
 				"muted": {
 					"$ref": "#/$defs/colorValue",
-					"description": "Secondary/dimmed text"  
+					"description": "Secondary/dimmed text"
 				},
 				"dim": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Very dimmed text (more subtle than muted)"
 				},
 				"text": {
-
 					"$ref": "#/$defs/colorValue",
 					"description": "Default text color (usually empty string)"
 				},
@@ -151,10 +136,9 @@
 					"$ref": "#/$defs/colorValue",
 					"description": "Selected item background"
 				},
-
 				"userMessageBg": {
 					"$ref": "#/$defs/colorValue",
-					"description": "User message background" 
+					"description": "User message background"
 				},
 				"userMessageText": {
 					"$ref": "#/$defs/colorValue",
@@ -162,15 +146,14 @@
 				},
 				"customMessageBg": {
 					"$ref": "#/$defs/colorValue",
-
 					"description": "Custom message background (hook-injected messages)"
 				},
 				"customMessageText": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Custom message text color"
 				},
-				"customMessageLabel": {  
-					"$ref": "#/$defs/colorValue",  
+				"customMessageLabel": {
+					"$ref": "#/$defs/colorValue",
 					"description": "Custom message type label color"
 				},
 				"toolPendingBg": {
@@ -188,45 +171,40 @@
 				"toolTitle": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Tool execution box title color"
-				},   
+				},
 				"toolOutput": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Tool execution box output text color"
 				},
-				"mdHeading": {  
+				"mdHeading": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown heading text"
 				},
 				"mdLink": {
-					"$ref": "#/$defs/colorValue", 
+					"$ref": "#/$defs/colorValue",
 					"description": "Markdown link text"
 				},
 				"mdLinkUrl": {
-
 					"$ref": "#/$defs/colorValue",
-					"description": "Markdown link URL"   
+					"description": "Markdown link URL"
 				},
 				"mdCode": {
-
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown inline code"
-
 				},
 				"mdCodeBlock": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown code block content"
 				},
-				"mdCodeBlockBorder": { 
+				"mdCodeBlockBorder": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown code block fences"
-
 				},
 				"mdQuote": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown blockquote text"
 				},
 				"mdQuoteBorder": {
-
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown blockquote border"
 				},
@@ -238,55 +216,52 @@
 					"$ref": "#/$defs/colorValue",
 					"description": "Markdown list bullets/numbers"
 				},
-				"toolDiffAdded": {  
-					"$ref": "#/$defs/colorValue",   
-					"description": "Added lines in tool diffs"  
+				"toolDiffAdded": {
+					"$ref": "#/$defs/colorValue",
+					"description": "Added lines in tool diffs"
 				},
 				"toolDiffRemoved": {
 					"$ref": "#/$defs/colorValue",
-
 					"description": "Removed lines in tool diffs"
 				},
 				"toolDiffContext": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Context lines in tool diffs"
-				}, 
+				},
 				"syntaxComment": {
-					"$ref": "#/$defs/colorValue",  
+					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: comments"
-				}, 
-				"syntaxKeyword": {  
+				},
+				"syntaxKeyword": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: keywords"
-				},   
+				},
 				"syntaxFunction": {
-
 					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: function names"
 				},
 				"syntaxVariable": {
-					"$ref": "#/$defs/colorValue", 
+					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: variable names"
-				},  
+				},
 				"syntaxString": {
-					"$ref": "#/$defs/colorValue", 
+					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: string literals"
 				},
 				"syntaxNumber": {
-					"$ref": "#/$defs/colorValue", 
+					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: number literals"
-				}, 
+				},
 				"syntaxType": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Syntax highlighting: type names"
-				}, 
+				},
 				"syntaxOperator": {
 					"$ref": "#/$defs/colorValue",
-					"description": "Syntax highlighting: operators"   
+					"description": "Syntax highlighting: operators"
 				},
 				"syntaxPunctuation": {
 					"$ref": "#/$defs/colorValue",
-
 					"description": "Syntax highlighting: punctuation"
 				},
 				"thinkingOff": {
@@ -298,14 +273,14 @@
 					"description": "Thinking level border: minimal"
 				},
 				"thinkingLow": {
-					"$ref": "#/$defs/colorValue",   
+					"$ref": "#/$defs/colorValue",
 					"description": "Thinking level border: low"
 				},
 				"thinkingMedium": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Thinking level border: medium"
 				},
-				"thinkingHigh": { 
+				"thinkingHigh": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Thinking level border: high"
 				},
@@ -314,10 +289,9 @@
 					"description": "Thinking level border: xhigh (OpenAI codex-max only)"
 				},
 				"bashMode": {
-					"$ref": "#/$defs/colorValue",   
+					"$ref": "#/$defs/colorValue",
 					"description": "Editor border color in bash mode"
 				}
-
 			},
 			"additionalProperties": false
 		},
@@ -327,38 +301,33 @@
 			"properties": {
 				"pageBg": {
 					"$ref": "#/$defs/colorValue",
-
-					"description": "Page background color"   
+					"description": "Page background color"
 				},
 				"cardBg": {
 					"$ref": "#/$defs/colorValue",
 					"description": "Card/container background color"
 				},
 				"infoBg": {
-
 					"$ref": "#/$defs/colorValue",
 					"description": "Info sections background (system prompt, notices)"
 				}
 			},
 			"additionalProperties": false
 		}
-	},   
+	},
 	"additionalProperties": false,
 	"$defs": {
 		"colorValue": {
 			"oneOf": [
-				{   
-
+				{
 					"type": "string",
 					"description": "Hex color (#RRGGBB), variable reference, or empty string for terminal default"
 				},
-
-				{   
-
+				{
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 255,
-					"description": "256-color palette index (0-255)"   
+					"description": "256-color palette index (0-255)"
 				}
 			]
 		}

@@ -21,17 +21,16 @@ export interface ProcessFileOptions {
 }
 
 /** Process @file arguments into text content and image attachments */
-export async function processFileArguments(fileArgs: string[], options?: ProcessFileOptions): Promise<ProcessedFiles> {   
+export async function processFileArguments(fileArgs: string[], options?: ProcessFileOptions): Promise<ProcessedFiles> {
 	const autoResizeImages = options?.autoResizeImages ?? true;
 	let text = "";
 	const images: ImageContent[] = [];
 
-	for (const fileArg of fileArgs) { 
-		// Expand and resolve path (handles ~ expansion and macOS screenshot Unicode spaces)   
+	for (const fileArg of fileArgs) {
+		// Expand and resolve path (handles ~ expansion and macOS screenshot Unicode spaces)
 		const absolutePath = resolve(resolveReadPath(fileArg, process.cwd()));
 
-		// Check if file exists 
-
+		// Check if file exists
 		try {
 			await access(absolutePath);
 		} catch {
@@ -54,10 +53,10 @@ export async function processFileArguments(fileArgs: string[], options?: Process
 			const base64Content = content.toString("base64");
 
 			let attachment: ImageContent;
-			let dimensionNote: string | undefined; 
+			let dimensionNote: string | undefined;
 
 			if (autoResizeImages) {
-				const resized = await resizeImage({ type: "image", data: base64Content, mimeType });  
+				const resized = await resizeImage({ type: "image", data: base64Content, mimeType });
 				if (!resized) {
 					text += `<file name="${absolutePath}">[Image omitted: could not be resized below the inline image size limit.]</file>\n`;
 					continue;
@@ -65,29 +64,26 @@ export async function processFileArguments(fileArgs: string[], options?: Process
 				dimensionNote = formatDimensionNote(resized);
 				attachment = {
 					type: "image",
-					mimeType: resized.mimeType,  
+					mimeType: resized.mimeType,
 					data: resized.data,
-
 				};
 			} else {
 				attachment = {
 					type: "image",
 					mimeType,
 					data: base64Content,
-				}; 
+				};
 			}
 
 			images.push(attachment);
 
-			// Add text reference to image with optional dimension note 
+			// Add text reference to image with optional dimension note
 			if (dimensionNote) {
 				text += `<file name="${absolutePath}">${dimensionNote}</file>\n`;
 			} else {
 				text += `<file name="${absolutePath}"></file>\n`;
 			}
-
 		} else {
-
 			// Handle text file
 			try {
 				const content = await readFile(absolutePath, "utf-8");

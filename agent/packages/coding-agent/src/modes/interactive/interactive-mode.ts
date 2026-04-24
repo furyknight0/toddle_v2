@@ -1,4 +1,4 @@
-/**  
+/**
  * Interactive mode for the coding agent.
  * Handles TUI rendering and user interaction, delegating business logic to AgentSession.
  */
@@ -8,26 +8,22 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
-import type { AssistantMessage, ImageContent, Message, Model, OAuthProviderId } from "@mariozechner/pi-ai";   
-
+import type { AssistantMessage, ImageContent, Message, Model, OAuthProviderId } from "@mariozechner/pi-ai";
 import type {
 	AutocompleteItem,
 	EditorComponent,
-	EditorTheme,  
+	EditorTheme,
 	Keybinding,
-
 	KeyId,
 	MarkdownTheme,
 	OverlayHandle,
 	OverlayOptions,
 	SlashCommand,
-
-} from "@mariozechner/pi-tui";  
+} from "@mariozechner/pi-tui";
 import {
-	CombinedAutocompleteProvider, 
+	CombinedAutocompleteProvider,
 	type Component,
 	Container,
-
 	fuzzyFilter,
 	Loader,
 	Markdown,
@@ -35,14 +31,12 @@ import {
 	ProcessTerminal,
 	Spacer,
 	setKeybindings,
-
 	Text,
 	TruncatedText,
 	TUI,
 	visibleWidth,
 } from "@mariozechner/pi-tui";
 import { spawn, spawnSync } from "child_process";
-
 import {
 	APP_NAME,
 	getAgentDir,
@@ -50,10 +44,9 @@ import {
 	getDebugLogPath,
 	getShareViewerUrl,
 	getUpdateInstruction,
-	VERSION,   
+	VERSION,
 } from "../../config.js";
 import { type AgentSession, type AgentSessionEvent, parseSkillBlock } from "../../core/agent-session.js";
-
 import type { AgentSessionRuntimeHost } from "../../core/agent-session-runtime.js";
 import type {
 	ExtensionContext,
@@ -66,8 +59,8 @@ import { FooterDataProvider, type ReadonlyFooterDataProvider } from "../../core/
 import { type AppKeybinding, KeybindingsManager } from "../../core/keybindings.js";
 import { createCompactionSummaryMessage } from "../../core/messages.js";
 import { findExactModelReferenceMatch, resolveModelScope } from "../../core/model-resolver.js";
-import { DefaultPackageManager } from "../../core/package-manager.js"; 
-import type { ResourceDiagnostic } from "../../core/resource-loader.js";  
+import { DefaultPackageManager } from "../../core/package-manager.js";
+import type { ResourceDiagnostic } from "../../core/resource-loader.js";
 import { type SessionContext, SessionManager } from "../../core/session-manager.js";
 import { BUILTIN_SLASH_COMMANDS } from "../../core/slash-commands.js";
 import type { SourceInfo } from "../../core/source-info.js";
@@ -80,13 +73,12 @@ import { ensureTool } from "../../utils/tools-manager.js";
 import { ArminComponent } from "./components/armin.js";
 import { AssistantMessageComponent } from "./components/assistant-message.js";
 import { BashExecutionComponent } from "./components/bash-execution.js";
-import { BorderedLoader } from "./components/bordered-loader.js";   
+import { BorderedLoader } from "./components/bordered-loader.js";
 import { BranchSummaryMessageComponent } from "./components/branch-summary-message.js";
 import { CompactionSummaryMessageComponent } from "./components/compaction-summary-message.js";
 import { CustomEditor } from "./components/custom-editor.js";
 import { CustomMessageComponent } from "./components/custom-message.js";
 import { DaxnutsComponent } from "./components/daxnuts.js";
-
 import { DynamicBorder } from "./components/dynamic-border.js";
 import { ExtensionEditorComponent } from "./components/extension-editor.js";
 import { ExtensionInputComponent } from "./components/extension-input.js";
@@ -98,36 +90,32 @@ import { ModelSelectorComponent } from "./components/model-selector.js";
 import { OAuthSelectorComponent } from "./components/oauth-selector.js";
 import { ScopedModelsSelectorComponent } from "./components/scoped-models-selector.js";
 import { SessionSelectorComponent } from "./components/session-selector.js";
-import { SettingsSelectorComponent } from "./components/settings-selector.js"; 
-
+import { SettingsSelectorComponent } from "./components/settings-selector.js";
 import { SkillInvocationMessageComponent } from "./components/skill-invocation-message.js";
 import { ToolExecutionComponent } from "./components/tool-execution.js";
 import { TreeSelectorComponent } from "./components/tree-selector.js";
 import { UserMessageComponent } from "./components/user-message.js";
-
 import { UserMessageSelectorComponent } from "./components/user-message-selector.js";
 import {
 	getAvailableThemes,
 	getAvailableThemesWithPaths,
 	getEditorTheme,
-	getMarkdownTheme, 
-
+	getMarkdownTheme,
 	getThemeByName,
 	initTheme,
-
 	onThemeChange,
-	setRegisteredThemes,   
+	setRegisteredThemes,
 	setTheme,
 	setThemeInstance,
 	Theme,
 	type ThemeColor,
-	theme,  
+	theme,
 } from "./theme/theme.js";
 
 /** Interface for components that can be expanded/collapsed */
 interface Expandable {
 	setExpanded(expanded: boolean): void;
-}   
+}
 
 function isExpandable(obj: unknown): obj is Expandable {
 	return typeof obj === "object" && obj !== null && "setExpanded" in obj && typeof obj.setExpanded === "function";
@@ -143,56 +131,52 @@ type CompactionQueuedMessage = {
  */
 export interface InteractiveModeOptions {
 	/** Providers that were migrated to auth.json (shows warning) */
-	migratedProviders?: string[];   
+	migratedProviders?: string[];
 	/** Warning message if session model couldn't be restored */
 	modelFallbackMessage?: string;
 	/** Initial message to send on startup (can include @file content) */
 	initialMessage?: string;
-
 	/** Images to attach to the initial message */
-
 	initialImages?: ImageContent[];
 	/** Additional messages to send after the initial message */
-	initialMessages?: string[];   
+	initialMessages?: string[];
 	/** Force verbose startup (overrides quietStartup setting) */
 	verbose?: boolean;
 }
 
 export class InteractiveMode {
-
 	private runtimeHost: AgentSessionRuntimeHost;
-	private ui: TUI; 
+	private ui: TUI;
 	private chatContainer: Container;
-	private pendingMessagesContainer: Container;   
+	private pendingMessagesContainer: Container;
 	private statusContainer: Container;
-
 	private defaultEditor: CustomEditor;
 	private editor: EditorComponent;
-	private autocompleteProvider: CombinedAutocompleteProvider | undefined;  
+	private autocompleteProvider: CombinedAutocompleteProvider | undefined;
 	private fdPath: string | undefined;
 	private editorContainer: Container;
-	private footer: FooterComponent;   
+	private footer: FooterComponent;
 	private footerDataProvider: FooterDataProvider;
-	// Stored so the same manager can be injected into custom editors, selectors, and extension UI.   
+	// Stored so the same manager can be injected into custom editors, selectors, and extension UI.
 	private keybindings: KeybindingsManager;
-	private version: string;  
+	private version: string;
 	private isInitialized = false;
 	private onInputCallback?: (text: string) => void;
-	private loadingAnimation: Loader | undefined = undefined; 
+	private loadingAnimation: Loader | undefined = undefined;
 	private pendingWorkingMessage: string | undefined = undefined;
 	private readonly defaultWorkingMessage = "Working...";
 	private readonly defaultHiddenThinkingLabel = "Thinking...";
-	private hiddenThinkingLabel = this.defaultHiddenThinkingLabel;  
+	private hiddenThinkingLabel = this.defaultHiddenThinkingLabel;
 
 	private lastSigintTime = 0;
 	private lastEscapeTime = 0;
-	private changelogMarkdown: string | undefined = undefined; 
+	private changelogMarkdown: string | undefined = undefined;
 
 	// Status line tracking (for mutating immediately-sequential status updates)
 	private lastStatusSpacer: Spacer | undefined = undefined;
 	private lastStatusText: Text | undefined = undefined;
 
-	// Streaming message tracking  
+	// Streaming message tracking
 	private streamingComponent: AssistantMessageComponent | undefined = undefined;
 	private streamingMessage: AssistantMessage | undefined = undefined;
 
@@ -205,7 +189,7 @@ export class InteractiveMode {
 	// Thinking block visibility state
 	private hideThinkingBlock = false;
 
-	// Skill commands: command name -> skill file path 
+	// Skill commands: command name -> skill file path
 	private skillCommands = new Map<string, string>();
 
 	// Agent subscription unsubscribe function
@@ -215,7 +199,7 @@ export class InteractiveMode {
 	private isBashMode = false;
 
 	// Track current bash execution component
-	private bashComponent: BashExecutionComponent | undefined = undefined;  
+	private bashComponent: BashExecutionComponent | undefined = undefined;
 
 	// Track pending bash components (shown in pending area, moved to chat on submit)
 	private pendingBashComponents: BashExecutionComponent[] = [];
@@ -225,7 +209,7 @@ export class InteractiveMode {
 	private autoCompactionEscapeHandler?: () => void;
 
 	// Auto-retry state
-	private retryLoader: Loader | undefined = undefined; 
+	private retryLoader: Loader | undefined = undefined;
 	private retryEscapeHandler?: () => void;
 
 	// Messages queued while compaction is running
@@ -236,22 +220,21 @@ export class InteractiveMode {
 
 	// Extension UI state
 	private extensionSelector: ExtensionSelectorComponent | undefined = undefined;
-
 	private extensionInput: ExtensionInputComponent | undefined = undefined;
-	private extensionEditor: ExtensionEditorComponent | undefined = undefined;  
+	private extensionEditor: ExtensionEditorComponent | undefined = undefined;
 	private extensionTerminalInputUnsubscribers = new Set<() => void>();
 
 	// Extension widgets (components rendered above/below the editor)
 	private extensionWidgetsAbove = new Map<string, Component & { dispose?(): void }>();
 	private extensionWidgetsBelow = new Map<string, Component & { dispose?(): void }>();
 	private widgetContainerAbove!: Container;
-	private widgetContainerBelow!: Container;  
+	private widgetContainerBelow!: Container;
 
 	// Custom footer from extension (undefined = use built-in footer)
 	private customFooter: (Component & { dispose?(): void }) | undefined = undefined;
 
-	// Header container that holds the built-in or custom header   
-	private headerContainer: Container;  
+	// Header container that holds the built-in or custom header
+	private headerContainer: Container;
 
 	// Built-in header (logo + keybinding hints + changelog)
 	private builtInHeader: Component | undefined = undefined;
@@ -275,30 +258,26 @@ export class InteractiveMode {
 
 	constructor(
 		runtimeHost: AgentSessionRuntimeHost,
-
-		private options: InteractiveModeOptions = {},  
-	) { 
+		private options: InteractiveModeOptions = {},
+	) {
 		this.runtimeHost = runtimeHost;
 		this.version = VERSION;
 		this.ui = new TUI(new ProcessTerminal(), this.settingsManager.getShowHardwareCursor());
 		this.ui.setClearOnShrink(this.settingsManager.getClearOnShrink());
 		this.headerContainer = new Container();
-
 		this.chatContainer = new Container();
-
 		this.pendingMessagesContainer = new Container();
 		this.statusContainer = new Container();
 		this.widgetContainerAbove = new Container();
 		this.widgetContainerBelow = new Container();
 		this.keybindings = KeybindingsManager.create();
-		setKeybindings(this.keybindings); 
+		setKeybindings(this.keybindings);
 		const editorPaddingX = this.settingsManager.getEditorPaddingX();
 		const autocompleteMaxVisible = this.settingsManager.getAutocompleteMaxVisible();
 		this.defaultEditor = new CustomEditor(this.ui, getEditorTheme(), this.keybindings, {
 			paddingX: editorPaddingX,
 			autocompleteMaxVisible,
 		});
-
 		this.editor = this.defaultEditor;
 		this.editorContainer = new Container();
 		this.editorContainer.addChild(this.editor as Component);
@@ -307,7 +286,7 @@ export class InteractiveMode {
 		this.footer.setAutoCompactEnabled(this.session.autoCompactionEnabled);
 
 		// Load hide thinking block setting
-		this.hideThinkingBlock = this.settingsManager.getHideThinkingBlock(); 
+		this.hideThinkingBlock = this.settingsManager.getHideThinkingBlock();
 
 		// Register themes from resource loader and initialize
 		setRegisteredThemes(this.session.resourceLoader.getThemes().themes);
@@ -315,7 +294,7 @@ export class InteractiveMode {
 	}
 
 	private getAutocompleteSourceTag(sourceInfo?: SourceInfo): string | undefined {
-		if (!sourceInfo) {   
+		if (!sourceInfo) {
 			return undefined;
 		}
 
@@ -327,7 +306,6 @@ export class InteractiveMode {
 		}
 
 		if (source.startsWith("npm:")) {
-
 			return `${scopePrefix}:${source}`;
 		}
 
@@ -349,7 +327,7 @@ export class InteractiveMode {
 	}
 
 	private getBuiltInCommandConflictDiagnostics(extensionRunner: ExtensionRunner | undefined): ResourceDiagnostic[] {
-		if (!extensionRunner) { 
+		if (!extensionRunner) {
 			return [];
 		}
 
@@ -359,8 +337,7 @@ export class InteractiveMode {
 			.filter((command) => builtinNames.has(command.name))
 			.map((command) => ({
 				type: "warning" as const,
-
-				message: 
+				message:
 					command.invocationName === command.name
 						? `Extension command '/${command.name}' conflicts with built-in interactive command. Skipping in autocomplete.`
 						: `Extension command '/${command.name}' conflicts with built-in interactive command. Available as '/${command.invocationName}'.`,
@@ -371,16 +348,13 @@ export class InteractiveMode {
 	private setupAutocomplete(fdPath: string | undefined): void {
 		// Define commands for autocomplete
 		const slashCommands: SlashCommand[] = BUILTIN_SLASH_COMMANDS.map((command) => ({
-
 			name: command.name,
-
 			description: command.description,
 		}));
 
 		const modelCommand = slashCommands.find((command) => command.name === "model");
 		if (modelCommand) {
 			modelCommand.getArgumentCompletions = (prefix: string): AutocompleteItem[] | null => {
-
 				// Get available models (scoped or from registry)
 				const models =
 					this.session.scopedModels.length > 0
@@ -394,7 +368,6 @@ export class InteractiveMode {
 					id: m.id,
 					provider: m.provider,
 					label: `${m.provider}/${m.id}`,
-
 				}));
 
 				// Fuzzy filter by model ID + provider (allows "opus anthropic" to match)
@@ -412,7 +385,6 @@ export class InteractiveMode {
 
 		// Convert prompt templates to SlashCommand format for autocomplete
 		const templateCommands: SlashCommand[] = this.session.promptTemplates.map((cmd) => ({
-
 			name: cmd.name,
 			description: this.prefixAutocompleteDescription(cmd.description, cmd.sourceInfo),
 		}));
@@ -421,9 +393,8 @@ export class InteractiveMode {
 		const builtinCommandNames = new Set(slashCommands.map((c) => c.name));
 		const extensionCommands: SlashCommand[] = (
 			this.session.extensionRunner?.getRegisteredCommands().filter((cmd) => !builtinCommandNames.has(cmd.name)) ?? []
-		).map((cmd) => ({   
+		).map((cmd) => ({
 			name: cmd.invocationName,
-
 			description: this.prefixAutocompleteDescription(cmd.description, cmd.sourceInfo),
 			getArgumentCompletions: cmd.getArgumentCompletions,
 		}));
@@ -433,18 +404,17 @@ export class InteractiveMode {
 		const skillCommandList: SlashCommand[] = [];
 		if (this.settingsManager.getEnableSkillCommands()) {
 			for (const skill of this.session.resourceLoader.getSkills().skills) {
-
 				const commandName = `skill:${skill.name}`;
-				this.skillCommands.set(commandName, skill.filePath);  
+				this.skillCommands.set(commandName, skill.filePath);
 				skillCommandList.push({
 					name: commandName,
 					description: this.prefixAutocompleteDescription(skill.description, skill.sourceInfo),
-				});   
+				});
 			}
 		}
 
 		// Setup autocomplete
-		this.autocompleteProvider = new CombinedAutocompleteProvider(   
+		this.autocompleteProvider = new CombinedAutocompleteProvider(
 			[...slashCommands, ...templateCommands, ...extensionCommands, ...skillCommandList],
 			this.sessionManager.getCwd(),
 			fdPath,
@@ -455,7 +425,7 @@ export class InteractiveMode {
 		}
 	}
 
-	async init(): Promise<void> {  
+	async init(): Promise<void> {
 		if (this.isInitialized) return;
 
 		// Load changelog (only show new entries, skip for resumed sessions)
@@ -463,35 +433,33 @@ export class InteractiveMode {
 
 		// Ensure fd and rg are available (downloads if missing, adds to PATH via getBinDir)
 		// Both are needed: fd for autocomplete, rg for grep tool and bash commands
-		const [fdPath] = await Promise.all([ensureTool("fd"), ensureTool("rg")]); 
+		const [fdPath] = await Promise.all([ensureTool("fd"), ensureTool("rg")]);
 		this.fdPath = fdPath;
 
 		// Add header container as first child
 		this.ui.addChild(this.headerContainer);
 
 		// Add header with keybindings from config (unless silenced)
-		if (this.options.verbose || !this.settingsManager.getQuietStartup()) {   
-
+		if (this.options.verbose || !this.settingsManager.getQuietStartup()) {
 			const logo = theme.bold(theme.fg("accent", APP_NAME)) + theme.fg("dim", ` v${this.version}`);
 
-			// Build startup instructions using keybinding hint helpers   
+			// Build startup instructions using keybinding hint helpers
 			const hint = (keybinding: AppKeybinding, description: string) => keyHint(keybinding, description);
 
 			const instructions = [
 				hint("app.interrupt", "to interrupt"),
 				hint("app.clear", "to clear"),
-
 				rawKeyHint(`${keyText("app.clear")} twice`, "to exit"),
 				hint("app.exit", "to exit (empty)"),
 				hint("app.suspend", "to suspend"),
 				keyHint("tui.editor.deleteToLineEnd", "to delete to end"),
 				hint("app.thinking.cycle", "to cycle thinking level"),
 				rawKeyHint(`${keyText("app.model.cycleForward")}/${keyText("app.model.cycleBackward")}`, "to cycle models"),
-				hint("app.model.select", "to select model"), 
+				hint("app.model.select", "to select model"),
 				hint("app.tools.expand", "to expand tools"),
 				hint("app.thinking.toggle", "to expand thinking"),
-				hint("app.editor.external", "for external editor"),   
-				rawKeyHint("/", "for commands"),   
+				hint("app.editor.external", "for external editor"),
+				rawKeyHint("/", "for commands"),
 				rawKeyHint("!", "to run bash"),
 				rawKeyHint("!!", "to run bash (no context)"),
 				hint("app.message.followUp", "to queue follow-up"),
@@ -499,8 +467,7 @@ export class InteractiveMode {
 				hint("app.clipboard.pasteImage", "to paste image"),
 				rawKeyHint("drop files", "to attach"),
 			].join("\n");
-			const onboarding = theme.fg(  
-
+			const onboarding = theme.fg(
 				"dim",
 				`Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.`,
 			);
@@ -520,7 +487,7 @@ export class InteractiveMode {
 					const condensedText = `Updated to v${latestVersion}. Use ${theme.bold("/changelog")} to view full changelog.`;
 					this.headerContainer.addChild(new Text(condensedText, 1, 0));
 				} else {
-					this.headerContainer.addChild(new Text(theme.bold(theme.fg("accent", "What's New")), 1, 0)); 
+					this.headerContainer.addChild(new Text(theme.bold(theme.fg("accent", "What's New")), 1, 0));
 					this.headerContainer.addChild(new Spacer(1));
 					this.headerContainer.addChild(
 						new Markdown(this.changelogMarkdown.trim(), 1, 0, this.getMarkdownThemeWithSettings()),
@@ -530,7 +497,6 @@ export class InteractiveMode {
 				this.headerContainer.addChild(new DynamicBorder());
 			}
 		} else {
-
 			// Minimal header when silenced
 			this.builtInHeader = new Text("", 0, 0);
 			this.headerContainer.addChild(this.builtInHeader);
@@ -539,7 +505,7 @@ export class InteractiveMode {
 				this.headerContainer.addChild(new Spacer(1));
 				const versionMatch = this.changelogMarkdown.match(/##\s+\[?(\d+\.\d+\.\d+)\]?/);
 				const latestVersion = versionMatch ? versionMatch[1] : this.version;
-				const condensedText = `Updated to v${latestVersion}. Use ${theme.bold("/changelog")} to view full changelog.`; 
+				const condensedText = `Updated to v${latestVersion}. Use ${theme.bold("/changelog")} to view full changelog.`;
 				this.headerContainer.addChild(new Text(condensedText, 1, 0));
 			}
 		}
@@ -559,10 +525,10 @@ export class InteractiveMode {
 
 		// Start the UI before initializing extensions so session_start handlers can use interactive dialogs
 		this.ui.start();
-		this.isInitialized = true;   
+		this.isInitialized = true;
 
 		// Initialize extensions first so resources are shown before messages
-		await this.bindCurrentSessionExtensions();  
+		await this.bindCurrentSessionExtensions();
 
 		// Render initial messages AFTER showing loaded resources
 		this.renderInitialMessages();
@@ -570,13 +536,13 @@ export class InteractiveMode {
 		// Set terminal title
 		this.updateTerminalTitle();
 
-		// Subscribe to agent events  
+		// Subscribe to agent events
 		this.subscribeToAgent();
 
 		// Set up theme file watcher
 		onThemeChange(() => {
 			this.ui.invalidate();
-			this.updateEditorBorderColor();   
+			this.updateEditorBorderColor();
 			this.ui.requestRender();
 		});
 
@@ -593,18 +559,17 @@ export class InteractiveMode {
 	 * Update terminal title with session name and cwd.
 	 */
 	private updateTerminalTitle(): void {
-
 		const cwdBasename = path.basename(this.sessionManager.getCwd());
 		const sessionName = this.sessionManager.getSessionName();
-		if (sessionName) {  
+		if (sessionName) {
 			this.ui.terminal.setTitle(`π - ${sessionName} - ${cwdBasename}`);
 		} else {
-			this.ui.terminal.setTitle(`π - ${cwdBasename}`);  
-		}   
+			this.ui.terminal.setTitle(`π - ${cwdBasename}`);
+		}
 	}
 
 	/**
-	 * Run the interactive mode. This is the main entry point. 
+	 * Run the interactive mode. This is the main entry point.
 	 * Initializes the UI, shows warnings, processes initial messages, and starts the interactive loop.
 	 */
 	async run(): Promise<void> {
@@ -619,7 +584,6 @@ export class InteractiveMode {
 
 		// Start package update check asynchronously
 		this.checkForPackageUpdates().then((updates) => {
-
 			if (updates.length > 0) {
 				this.showPackageUpdateNotification(updates);
 			}
@@ -629,25 +593,24 @@ export class InteractiveMode {
 		this.checkTmuxKeyboardSetup().then((warning) => {
 			if (warning) {
 				this.showWarning(warning);
-			}  
+			}
 		});
 
 		// Show startup warnings
-
 		const { migratedProviders, modelFallbackMessage, initialMessage, initialImages, initialMessages } = this.options;
 
 		if (migratedProviders && migratedProviders.length > 0) {
 			this.showWarning(`Migrated credentials to auth.json: ${migratedProviders.join(", ")}`);
-		}  
+		}
 
-		const modelsJsonError = this.session.modelRegistry.getError();  
+		const modelsJsonError = this.session.modelRegistry.getError();
 		if (modelsJsonError) {
 			this.showError(`models.json error: ${modelsJsonError}`);
 		}
 
 		if (modelFallbackMessage) {
 			this.showWarning(modelFallbackMessage);
-		}  
+		}
 
 		// Process initial messages
 		if (initialMessage) {
@@ -655,37 +618,31 @@ export class InteractiveMode {
 				await this.session.prompt(initialMessage, { images: initialImages });
 			} catch (error: unknown) {
 				const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
-
 				this.showError(errorMessage);
-
 			}
 		}
 
-		if (initialMessages) {   
+		if (initialMessages) {
 			for (const message of initialMessages) {
 				try {
-					await this.session.prompt(message);  
-
+					await this.session.prompt(message);
 				} catch (error: unknown) {
 					const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
 					this.showError(errorMessage);
 				}
-
-			}  
+			}
 		}
 
 		// Main interactive loop
-
 		while (true) {
 			const userInput = await this.getUserInput();
 			try {
-				await this.session.prompt(userInput);   
+				await this.session.prompt(userInput);
 			} catch (error: unknown) {
-
 				const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
 				this.showError(errorMessage);
 			}
-		}  
+		}
 	}
 
 	/**
@@ -701,7 +658,7 @@ export class InteractiveMode {
 			if (!response.ok) return undefined;
 
 			const data = (await response.json()) as { version?: string };
-			const latestVersion = data.version;   
+			const latestVersion = data.version;
 
 			if (latestVersion && latestVersion !== this.version) {
 				return latestVersion;
@@ -714,8 +671,8 @@ export class InteractiveMode {
 	}
 
 	private async checkForPackageUpdates(): Promise<string[]> {
-		if (process.env.PI_OFFLINE) { 
-			return [];  
+		if (process.env.PI_OFFLINE) {
+			return [];
 		}
 
 		try {
@@ -728,19 +685,18 @@ export class InteractiveMode {
 			return updates.map((update) => update.displayName);
 		} catch {
 			return [];
-
 		}
 	}
 
 	private async checkTmuxKeyboardSetup(): Promise<string | undefined> {
-		if (!process.env.TMUX) return undefined; 
+		if (!process.env.TMUX) return undefined;
 
-		const runTmuxShow = (option: string): Promise<string | undefined> => {  
+		const runTmuxShow = (option: string): Promise<string | undefined> => {
 			return new Promise((resolve) => {
 				const proc = spawn("tmux", ["show", "-gv", option], {
 					stdio: ["ignore", "pipe", "ignore"],
 				});
-				let stdout = ""; 
+				let stdout = "";
 				const timer = setTimeout(() => {
 					proc.kill();
 					resolve(undefined);
@@ -752,18 +708,16 @@ export class InteractiveMode {
 				proc.on("error", () => {
 					clearTimeout(timer);
 					resolve(undefined);
-				});  
-
+				});
 				proc.on("close", (code) => {
-
 					clearTimeout(timer);
 					resolve(code === 0 ? stdout.trim() : undefined);
 				});
 			});
-		}; 
+		};
 
 		const [extendedKeys, extendedKeysFormat] = await Promise.all([
-			runTmuxShow("extended-keys"),  
+			runTmuxShow("extended-keys"),
 			runTmuxShow("extended-keys-format"),
 		]);
 
@@ -771,10 +725,10 @@ export class InteractiveMode {
 		if (extendedKeys === undefined) return undefined;
 
 		if (extendedKeys !== "on" && extendedKeys !== "always") {
-			return "tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and restart tmux.";  
+			return "tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and restart tmux.";
 		}
 
-		if (extendedKeysFormat === "xterm") { 
+		if (extendedKeysFormat === "xterm") {
 			return "tmux extended-keys-format is xterm. Pi works best with csi-u. Add `set -g extended-keys-format csi-u` to ~/.tmux.conf and restart tmux.";
 		}
 
@@ -783,14 +737,12 @@ export class InteractiveMode {
 
 	/**
 	 * Get changelog entries to display on startup.
-	 * Only shows new entries since last seen version, skips for resumed sessions. 
-
+	 * Only shows new entries since last seen version, skips for resumed sessions.
 	 */
-	private getChangelogForDisplay(): string | undefined {  
+	private getChangelogForDisplay(): string | undefined {
 		// Skip changelog for resumed/continued sessions (already have messages)
 		if (this.session.state.messages.length > 0) {
 			return undefined;
-
 		}
 
 		const lastVersion = this.settingsManager.getLastChangelogVersion();
@@ -798,10 +750,9 @@ export class InteractiveMode {
 		const entries = parseChangelog(changelogPath);
 
 		if (!lastVersion) {
-
 			// Fresh install - just record the version, don't show changelog
 			this.settingsManager.setLastChangelogVersion(VERSION);
-			return undefined;   
+			return undefined;
 		} else {
 			const newEntries = getNewEntries(entries, lastVersion);
 			if (newEntries.length > 0) {
@@ -816,14 +767,13 @@ export class InteractiveMode {
 	private getMarkdownThemeWithSettings(): MarkdownTheme {
 		return {
 			...getMarkdownTheme(),
-
 			codeBlockIndent: this.settingsManager.getCodeBlockIndent(),
 		};
 	}
 
 	// =========================================================================
 	// Extension System
-	// ========================================================================= 
+	// =========================================================================
 
 	private formatDisplayPath(p: string): string {
 		const home = os.homedir();
@@ -840,9 +790,9 @@ export class InteractiveMode {
 	/**
 	 * Get a short path relative to the package root for display.
 	 */
-	private getShortPath(fullPath: string, sourceInfo?: SourceInfo): string {  
+	private getShortPath(fullPath: string, sourceInfo?: SourceInfo): string {
 		const source = sourceInfo?.source ?? "";
-		const npmMatch = fullPath.match(/node_modules\/(@?[^/]+(?:\/[^/]+)?)\/(.*)/); 
+		const npmMatch = fullPath.match(/node_modules\/(@?[^/]+(?:\/[^/]+)?)\/(.*)/);
 		if (npmMatch && source.startsWith("npm:")) {
 			return npmMatch[2];
 		}
@@ -850,7 +800,7 @@ export class InteractiveMode {
 		const gitMatch = fullPath.match(/git\/[^/]+\/[^/]+\/(.*)/);
 		if (gitMatch && source.startsWith("git:")) {
 			return gitMatch[1];
-		}  
+		}
 
 		return this.formatDisplayPath(fullPath);
 	}
@@ -858,23 +808,20 @@ export class InteractiveMode {
 	private getDisplaySourceInfo(sourceInfo?: SourceInfo): {
 		label: string;
 		scopeLabel?: string;
-		color: "accent" | "muted";  
+		color: "accent" | "muted";
 	} {
 		const source = sourceInfo?.source ?? "local";
-
 		const scope = sourceInfo?.scope ?? "project";
 		if (source === "local") {
 			if (scope === "user") {
-
 				return { label: "user", color: "muted" };
 			}
 			if (scope === "project") {
 				return { label: "project", color: "muted" };
-
 			}
 			if (scope === "temporary") {
 				return { label: "path", scopeLabel: "temp", color: "muted" };
-			} 
+			}
 			return { label: "path", color: "muted" };
 		}
 
@@ -884,7 +831,7 @@ export class InteractiveMode {
 
 		const scopeLabel =
 			scope === "user" ? "user" : scope === "project" ? "project" : scope === "temporary" ? "temp" : undefined;
-		return { label: source, scopeLabel, color: "accent" };  
+		return { label: source, scopeLabel, color: "accent" };
 	}
 
 	private getScopeGroup(sourceInfo?: SourceInfo): "user" | "project" | "path" {
@@ -898,13 +845,12 @@ export class InteractiveMode {
 
 	private isPackageSource(sourceInfo?: SourceInfo): boolean {
 		const source = sourceInfo?.source ?? "";
-
 		return source.startsWith("npm:") || source.startsWith("git:");
 	}
 
 	private buildScopeGroups(items: Array<{ path: string; sourceInfo?: SourceInfo }>): Array<{
 		scope: "user" | "project" | "path";
-		paths: Array<{ path: string; sourceInfo?: SourceInfo }>;  
+		paths: Array<{ path: string; sourceInfo?: SourceInfo }>;
 		packages: Map<string, Array<{ path: string; sourceInfo?: SourceInfo }>>;
 	}> {
 		const groups: Record<
@@ -912,7 +858,7 @@ export class InteractiveMode {
 			{
 				scope: "user" | "project" | "path";
 				paths: Array<{ path: string; sourceInfo?: SourceInfo }>;
-				packages: Map<string, Array<{ path: string; sourceInfo?: SourceInfo }>>; 
+				packages: Map<string, Array<{ path: string; sourceInfo?: SourceInfo }>>;
 			}
 		> = {
 			user: { scope: "user", paths: [], packages: new Map() },
@@ -921,14 +867,13 @@ export class InteractiveMode {
 		};
 
 		for (const item of items) {
-			const groupKey = this.getScopeGroup(item.sourceInfo);  
+			const groupKey = this.getScopeGroup(item.sourceInfo);
 			const group = groups[groupKey];
 			const source = item.sourceInfo?.source ?? "local";
 
 			if (this.isPackageSource(item.sourceInfo)) {
 				const list = group.packages.get(source) ?? [];
 				list.push(item);
-
 				group.packages.set(source, list);
 			} else {
 				group.paths.push(item);
@@ -937,17 +882,14 @@ export class InteractiveMode {
 
 		return [groups.project, groups.user, groups.path].filter(
 			(group) => group.paths.length > 0 || group.packages.size > 0,
-
 		);
-	} 
+	}
 
 	private formatScopeGroups(
-		groups: Array<{  
+		groups: Array<{
 			scope: "user" | "project" | "path";
 			paths: Array<{ path: string; sourceInfo?: SourceInfo }>;
-
 			packages: Map<string, Array<{ path: string; sourceInfo?: SourceInfo }>>;
-
 		}>,
 		options: {
 			formatPath: (item: { path: string; sourceInfo?: SourceInfo }) => string;
@@ -956,12 +898,11 @@ export class InteractiveMode {
 	): string {
 		const lines: string[] = [];
 
-		for (const group of groups) { 
+		for (const group of groups) {
 			lines.push(`  ${theme.fg("accent", group.scope)}`);
 
 			const sortedPaths = [...group.paths].sort((a, b) => a.path.localeCompare(b.path));
 			for (const item of sortedPaths) {
-
 				lines.push(theme.fg("dim", `    ${options.formatPath(item)}`));
 			}
 
@@ -970,9 +911,9 @@ export class InteractiveMode {
 				lines.push(`    ${theme.fg("mdLink", source)}`);
 				const sortedPackagePaths = [...items].sort((a, b) => a.path.localeCompare(b.path));
 				for (const item of sortedPackagePaths) {
-					lines.push(theme.fg("dim", `      ${options.formatPackagePath(item, source)}`)); 
+					lines.push(theme.fg("dim", `      ${options.formatPackagePath(item, source)}`));
 				}
-			}   
+			}
 		}
 
 		return lines.join("\n");
@@ -986,7 +927,7 @@ export class InteractiveMode {
 		while (current.includes("/")) {
 			current = current.substring(0, current.lastIndexOf("/"));
 			const parent = sourceInfos.get(current);
-			if (parent) return parent;   
+			if (parent) return parent;
 		}
 
 		return undefined;
@@ -998,7 +939,6 @@ export class InteractiveMode {
 			const { label, scopeLabel } = this.getDisplaySourceInfo(sourceInfo);
 			const labelText = scopeLabel ? `${label} (${scopeLabel})` : label;
 			return `${labelText} ${shortPath}`;
-
 		}
 		return this.formatDisplayPath(p);
 	}
@@ -1007,22 +947,18 @@ export class InteractiveMode {
 		const lines: string[] = [];
 
 		// Group collision diagnostics by name
-
 		const collisions = new Map<string, ResourceDiagnostic[]>();
 		const otherDiagnostics: ResourceDiagnostic[] = [];
 
 		for (const d of diagnostics) {
 			if (d.type === "collision" && d.collision) {
 				const list = collisions.get(d.collision.name) ?? [];
-
 				list.push(d);
-				collisions.set(d.collision.name, list); 
-
+				collisions.set(d.collision.name, list);
 			} else {
-
 				otherDiagnostics.push(d);
 			}
-		}   
+		}
 
 		// Format collision diagnostics grouped by name
 		for (const [name, collisionList] of collisions) {
@@ -1045,22 +981,19 @@ export class InteractiveMode {
 					);
 				}
 			}
-
-		} 
+		}
 
 		for (const d of otherDiagnostics) {
 			if (d.path) {
 				const formattedPath = this.formatPathWithSource(d.path, this.findSourceInfoForPath(d.path, sourceInfos));
 				lines.push(theme.fg(d.type === "error" ? "error" : "warning", `  ${formattedPath}`));
-
 				lines.push(theme.fg(d.type === "error" ? "error" : "warning", `    ${d.message}`));
-			} else {   
+			} else {
 				lines.push(theme.fg(d.type === "error" ? "error" : "warning", `  ${d.message}`));
 			}
 		}
 
 		return lines.join("\n");
-
 	}
 
 	private showLoadedResources(options?: {
@@ -1070,7 +1003,6 @@ export class InteractiveMode {
 	}): void {
 		const showListing = options?.force || this.options.verbose || !this.settingsManager.getQuietStartup();
 		const showDiagnostics = showListing || options?.showDiagnosticsWhenQuiet === true;
-
 		if (!showListing && !showDiagnostics) {
 			return;
 		}
@@ -1085,12 +1017,11 @@ export class InteractiveMode {
 			this.session.resourceLoader.getExtensions().extensions.map((extension) => ({
 				path: extension.path,
 				sourceInfo: extension.sourceInfo,
-			})); 
+			}));
 		const sourceInfos = new Map<string, SourceInfo>();
 		for (const extension of extensions) {
 			if (extension.sourceInfo) {
 				sourceInfos.set(extension.path, extension.sourceInfo);
-
 			}
 		}
 		for (const skill of skillsResult.skills) {
@@ -1100,13 +1031,11 @@ export class InteractiveMode {
 		}
 		for (const prompt of promptsResult.prompts) {
 			if (prompt.sourceInfo) {
-
 				sourceInfos.set(prompt.filePath, prompt.sourceInfo);
-
 			}
 		}
 		for (const loadedTheme of themesResult.themes) {
-			if (loadedTheme.sourcePath && loadedTheme.sourceInfo) { 
+			if (loadedTheme.sourcePath && loadedTheme.sourceInfo) {
 				sourceInfos.set(loadedTheme.sourcePath, loadedTheme.sourceInfo);
 			}
 		}
@@ -1125,7 +1054,6 @@ export class InteractiveMode {
 			const skills = skillsResult.skills;
 			if (skills.length > 0) {
 				const groups = this.buildScopeGroups(
-
 					skills.map((skill) => ({ path: skill.filePath, sourceInfo: skill.sourceInfo })),
 				);
 				const skillList = this.formatScopeGroups(groups, {
@@ -1138,7 +1066,6 @@ export class InteractiveMode {
 
 			const templates = this.session.promptTemplates;
 			if (templates.length > 0) {
-
 				const groups = this.buildScopeGroups(
 					templates.map((template) => ({ path: template.filePath, sourceInfo: template.sourceInfo })),
 				);
@@ -1146,19 +1073,18 @@ export class InteractiveMode {
 				const templateList = this.formatScopeGroups(groups, {
 					formatPath: (item) => {
 						const template = templateByPath.get(item.path);
-
 						return template ? `/${template.name}` : this.formatDisplayPath(item.path);
 					},
 					formatPackagePath: (item) => {
-						const template = templateByPath.get(item.path); 
-						return template ? `/${template.name}` : this.formatDisplayPath(item.path); 
+						const template = templateByPath.get(item.path);
+						return template ? `/${template.name}` : this.formatDisplayPath(item.path);
 					},
 				});
 				this.chatContainer.addChild(new Text(`${sectionHeader("Prompts")}\n${templateList}`, 0, 0));
 				this.chatContainer.addChild(new Spacer(1));
 			}
 
-			if (extensions.length > 0) {  
+			if (extensions.length > 0) {
 				const groups = this.buildScopeGroups(extensions);
 				const extList = this.formatScopeGroups(groups, {
 					formatPath: (item) => this.formatDisplayPath(item.path),
@@ -1173,11 +1099,11 @@ export class InteractiveMode {
 			const customThemes = loadedThemes.filter((t) => t.sourcePath);
 			if (customThemes.length > 0) {
 				const groups = this.buildScopeGroups(
-					customThemes.map((loadedTheme) => ({  
+					customThemes.map((loadedTheme) => ({
 						path: loadedTheme.sourcePath!,
 						sourceInfo: loadedTheme.sourceInfo,
 					})),
-				); 
+				);
 				const themeList = this.formatScopeGroups(groups, {
 					formatPath: (item) => this.formatDisplayPath(item.path),
 					formatPackagePath: (item) => this.getShortPath(item.path, item.sourceInfo),
@@ -1190,64 +1116,60 @@ export class InteractiveMode {
 		if (showDiagnostics) {
 			const skillDiagnostics = skillsResult.diagnostics;
 			if (skillDiagnostics.length > 0) {
-				const warningLines = this.formatDiagnostics(skillDiagnostics, sourceInfos); 
+				const warningLines = this.formatDiagnostics(skillDiagnostics, sourceInfos);
 				this.chatContainer.addChild(new Text(`${theme.fg("warning", "[Skill conflicts]")}\n${warningLines}`, 0, 0));
 				this.chatContainer.addChild(new Spacer(1));
 			}
 
 			const promptDiagnostics = promptsResult.diagnostics;
-			if (promptDiagnostics.length > 0) {   
+			if (promptDiagnostics.length > 0) {
 				const warningLines = this.formatDiagnostics(promptDiagnostics, sourceInfos);
 				this.chatContainer.addChild(
 					new Text(`${theme.fg("warning", "[Prompt conflicts]")}\n${warningLines}`, 0, 0),
-				);   
+				);
 				this.chatContainer.addChild(new Spacer(1));
-			} 
+			}
 
 			const extensionDiagnostics: ResourceDiagnostic[] = [];
 			const extensionErrors = this.session.resourceLoader.getExtensions().errors;
 			if (extensionErrors.length > 0) {
 				for (const error of extensionErrors) {
 					extensionDiagnostics.push({ type: "error", message: error.error, path: error.path });
-
 				}
 			}
 
 			const commandDiagnostics = this.session.extensionRunner?.getCommandDiagnostics() ?? [];
-
 			extensionDiagnostics.push(...commandDiagnostics);
 			extensionDiagnostics.push(...this.getBuiltInCommandConflictDiagnostics(this.session.extensionRunner));
 
-			const shortcutDiagnostics = this.session.extensionRunner?.getShortcutDiagnostics() ?? []; 
+			const shortcutDiagnostics = this.session.extensionRunner?.getShortcutDiagnostics() ?? [];
 			extensionDiagnostics.push(...shortcutDiagnostics);
 
-			if (extensionDiagnostics.length > 0) { 
+			if (extensionDiagnostics.length > 0) {
 				const warningLines = this.formatDiagnostics(extensionDiagnostics, sourceInfos);
 				this.chatContainer.addChild(
 					new Text(`${theme.fg("warning", "[Extension issues]")}\n${warningLines}`, 0, 0),
 				);
 				this.chatContainer.addChild(new Spacer(1));
-			} 
+			}
 
 			const themeDiagnostics = themesResult.diagnostics;
 			if (themeDiagnostics.length > 0) {
 				const warningLines = this.formatDiagnostics(themeDiagnostics, sourceInfos);
-
 				this.chatContainer.addChild(new Text(`${theme.fg("warning", "[Theme conflicts]")}\n${warningLines}`, 0, 0));
 				this.chatContainer.addChild(new Spacer(1));
-			}  
+			}
 		}
 	}
 
 	/**
-	 * Initialize the extension system with TUI-based UI context.   
+	 * Initialize the extension system with TUI-based UI context.
 	 */
 	private async bindCurrentSessionExtensions(): Promise<void> {
 		const uiContext = this.createExtensionUIContext();
 		await this.session.bindExtensions({
 			uiContext,
-
-			commandContextActions: {  
+			commandContextActions: {
 				waitForIdle: () => this.session.agent.waitForIdle(),
 				newSession: async (options) => {
 					if (this.loadingAnimation) {
@@ -1255,10 +1177,8 @@ export class InteractiveMode {
 						this.loadingAnimation = undefined;
 					}
 					this.statusContainer.clear();
-
-					const result = await this.runtimeHost.newSession(options); 
+					const result = await this.runtimeHost.newSession(options);
 					if (!result.cancelled) {
-
 						await this.handleRuntimeSessionChange();
 						this.renderCurrentSessionState();
 						this.ui.requestRender();
@@ -1273,24 +1193,20 @@ export class InteractiveMode {
 						this.editor.setText(result.selectedText ?? "");
 						this.showStatus("Forked to new session");
 					}
-
 					return { cancelled: result.cancelled };
-
 				},
 				navigateTree: async (targetId, options) => {
 					const result = await this.session.navigateTree(targetId, {
-
 						summarize: options?.summarize,
 						customInstructions: options?.customInstructions,
-
 						replaceInstructions: options?.replaceInstructions,
 						label: options?.label,
 					});
-					if (result.cancelled) { 
+					if (result.cancelled) {
 						return { cancelled: true };
 					}
 
-					this.chatContainer.clear(); 
+					this.chatContainer.clear();
 					this.renderInitialMessages();
 					if (result.editorText && !this.editor.getText().trim()) {
 						this.editor.setText(result.editorText);
@@ -1298,13 +1214,12 @@ export class InteractiveMode {
 					this.showStatus("Navigated to selected point");
 					return { cancelled: false };
 				},
-				switchSession: async (sessionPath) => {  
-
+				switchSession: async (sessionPath) => {
 					await this.handleResumeSession(sessionPath);
 					return { cancelled: false };
 				},
 				reload: async () => {
-					await this.handleReloadCommand(); 
+					await this.handleReloadCommand();
 				},
 			},
 			shutdownHandler: () => {
@@ -1319,20 +1234,19 @@ export class InteractiveMode {
 		});
 
 		setRegisteredThemes(this.session.resourceLoader.getThemes().themes);
-		this.setupAutocomplete(this.fdPath);  
+		this.setupAutocomplete(this.fdPath);
 
 		const extensionRunner = this.session.extensionRunner;
-		if (!extensionRunner) {   
+		if (!extensionRunner) {
 			this.showLoadedResources({ extensions: [], force: false });
 			return;
 		}
 
 		this.setupExtensionShortcuts(extensionRunner);
 		this.showLoadedResources({ force: false });
-
 	}
 
-	private applyRuntimeSettings(): void {  
+	private applyRuntimeSettings(): void {
 		this.footer.setSession(this.session);
 		this.footer.setAutoCompactEnabled(this.session.autoCompactionEnabled);
 		this.footerDataProvider.setCwd(this.sessionManager.getCwd());
@@ -1344,60 +1258,56 @@ export class InteractiveMode {
 		this.defaultEditor.setPaddingX(editorPaddingX);
 		this.defaultEditor.setAutocompleteMaxVisible(autocompleteMaxVisible);
 		if (this.editor !== this.defaultEditor) {
-
 			this.editor.setPaddingX?.(editorPaddingX);
-			this.editor.setAutocompleteMaxVisible?.(autocompleteMaxVisible);   
+			this.editor.setAutocompleteMaxVisible?.(autocompleteMaxVisible);
 		}
 	}
 
 	private async handleRuntimeSessionChange(): Promise<void> {
 		this.resetExtensionUI();
-
 		this.unsubscribe?.();
-
 		this.unsubscribe = undefined;
 		this.applyRuntimeSettings();
 		await this.bindCurrentSessionExtensions();
 		this.subscribeToAgent();
 		await this.updateAvailableProviderCount();
-		this.updateEditorBorderColor(); 
+		this.updateEditorBorderColor();
 		this.updateTerminalTitle();
 	}
 
 	private renderCurrentSessionState(): void {
 		this.chatContainer.clear();
 		this.pendingMessagesContainer.clear();
-		this.compactionQueuedMessages = [];   
+		this.compactionQueuedMessages = [];
 		this.streamingComponent = undefined;
 		this.streamingMessage = undefined;
 		this.pendingTools.clear();
 		this.renderInitialMessages();
 	}
 
-	/**  
+	/**
 	 * Get a registered tool definition by name (for custom rendering).
 	 */
 	private getRegisteredToolDefinition(toolName: string) {
 		return this.session.getToolDefinition(toolName);
 	}
 
-	/**  
+	/**
 	 * Set up keyboard shortcuts registered by extensions.
 	 */
 	private setupExtensionShortcuts(extensionRunner: ExtensionRunner): void {
-
 		const shortcuts = extensionRunner.getShortcuts(this.keybindings.getEffectiveConfig());
 		if (shortcuts.size === 0) return;
 
 		// Create a context for shortcut handlers
 		const createContext = (): ExtensionContext => ({
-			ui: this.createExtensionUIContext(),  
-			hasUI: true,   
+			ui: this.createExtensionUIContext(),
+			hasUI: true,
 			cwd: this.sessionManager.getCwd(),
 			sessionManager: this.sessionManager,
 			modelRegistry: this.session.modelRegistry,
 			model: this.session.model,
-			isIdle: () => !this.session.isStreaming, 
+			isIdle: () => !this.session.isStreaming,
 			signal: this.session.agent.signal,
 			abort: () => this.session.abort(),
 			hasPendingMessages: () => this.session.pendingMessageCount > 0,
@@ -1406,42 +1316,37 @@ export class InteractiveMode {
 			},
 			getContextUsage: () => this.session.getContextUsage(),
 			compact: (options) => {
-				void (async () => {   
-					try {  
+				void (async () => {
+					try {
 						const result = await this.session.compact(options?.customInstructions);
 						options?.onComplete?.(result);
-					} catch (error) {  
-
+					} catch (error) {
 						const err = error instanceof Error ? error : new Error(String(error));
 						options?.onError?.(err);
 					}
 				})();
 			},
-
 			getSystemPrompt: () => this.session.systemPrompt,
-		});   
+		});
 
 		// Set up the extension shortcut handler on the default editor
 		this.defaultEditor.onExtensionShortcut = (data: string) => {
-			for (const [shortcutStr, shortcut] of shortcuts) {  
+			for (const [shortcutStr, shortcut] of shortcuts) {
 				// Cast to KeyId - extension shortcuts use the same format
-
 				if (matchesKey(data, shortcutStr as KeyId)) {
 					// Run handler async, don't block input
-
 					Promise.resolve(shortcut.handler(createContext())).catch((err) => {
 						this.showError(`Shortcut handler error: ${err instanceof Error ? err.message : String(err)}`);
 					});
 					return true;
 				}
 			}
-			return false;   
-
+			return false;
 		};
 	}
 
 	/**
-	 * Set extension status text in the footer. 
+	 * Set extension status text in the footer.
 	 */
 	private setExtensionStatus(key: string, text: string | undefined): void {
 		this.footerDataProvider.setExtensionStatus(key, text);
@@ -1465,16 +1370,15 @@ export class InteractiveMode {
 	 * Set an extension widget (string array or custom component).
 	 */
 	private setExtensionWidget(
-
 		key: string,
 		content: string[] | ((tui: TUI, thm: Theme) => Component & { dispose?(): void }) | undefined,
 		options?: ExtensionWidgetOptions,
-	): void {  
+	): void {
 		const placement = options?.placement ?? "aboveEditor";
 		const removeExisting = (map: Map<string, Component & { dispose?(): void }>) => {
 			const existing = map.get(key);
 			if (existing?.dispose) existing.dispose();
-			map.delete(key);   
+			map.delete(key);
 		};
 
 		removeExisting(this.extensionWidgetsAbove);
@@ -1489,21 +1393,17 @@ export class InteractiveMode {
 
 		if (Array.isArray(content)) {
 			// Wrap string array in a Container with Text components
-
-			const container = new Container(); 
+			const container = new Container();
 			for (const line of content.slice(0, InteractiveMode.MAX_WIDGET_LINES)) {
 				container.addChild(new Text(line, 1, 0));
 			}
 			if (content.length > InteractiveMode.MAX_WIDGET_LINES) {
 				container.addChild(new Text(theme.fg("muted", "... (widget truncated)"), 1, 0));
-
 			}
 			component = container;
-
 		} else {
 			// Factory function - create component
 			component = content(this.ui, theme);
-
 		}
 
 		const targetMap = placement === "belowEditor" ? this.extensionWidgetsBelow : this.extensionWidgetsAbove;
@@ -1527,19 +1427,15 @@ export class InteractiveMode {
 		if (this.extensionSelector) {
 			this.hideExtensionSelector();
 		}
-		if (this.extensionInput) {   
-
+		if (this.extensionInput) {
 			this.hideExtensionInput();
-
 		}
 		if (this.extensionEditor) {
-			this.hideExtensionEditor();   
+			this.hideExtensionEditor();
 		}
-
 		this.ui.hideOverlay();
 		this.clearExtensionTerminalInputListeners();
 		this.setExtensionFooter(undefined);
-
 		this.setExtensionHeader(undefined);
 		this.clearExtensionWidgets();
 		this.footerDataProvider.clearExtensionStatuses();
@@ -1549,10 +1445,9 @@ export class InteractiveMode {
 		this.updateTerminalTitle();
 		if (this.loadingAnimation) {
 			this.loadingAnimation.setMessage(`${this.defaultWorkingMessage} (${keyText("app.interrupt")} to interrupt)`);
-		}  
-
+		}
 		this.setHiddenThinkingLabel();
-	}   
+	}
 
 	// Maximum total widget lines to prevent viewport overflow
 	private static readonly MAX_WIDGET_LINES = 10;
@@ -1560,11 +1455,9 @@ export class InteractiveMode {
 	/**
 	 * Render all extension widgets to the widget container.
 	 */
-
 	private renderWidgets(): void {
 		if (!this.widgetContainerAbove || !this.widgetContainerBelow) return;
 		this.renderWidgetContainer(this.widgetContainerAbove, this.extensionWidgetsAbove, true, true);
-
 		this.renderWidgetContainer(this.widgetContainerBelow, this.extensionWidgetsBelow, false, false);
 		this.ui.requestRender();
 	}
@@ -1579,7 +1472,7 @@ export class InteractiveMode {
 
 		if (widgets.size === 0) {
 			if (spacerWhenEmpty) {
-				container.addChild(new Spacer(1)); 
+				container.addChild(new Spacer(1));
 			}
 			return;
 		}
@@ -1589,28 +1482,25 @@ export class InteractiveMode {
 		}
 		for (const component of widgets.values()) {
 			container.addChild(component);
-
 		}
-	}  
+	}
 
 	/**
 	 * Set a custom footer component, or restore the built-in footer.
 	 */
 	private setExtensionFooter(
-		factory:   
+		factory:
 			| ((tui: TUI, thm: Theme, footerData: ReadonlyFooterDataProvider) => Component & { dispose?(): void })
 			| undefined,
-	): void {  
+	): void {
 		// Dispose existing custom footer
 		if (this.customFooter?.dispose) {
-
 			this.customFooter.dispose();
-
 		}
 
 		// Remove current footer from UI
 		if (this.customFooter) {
-			this.ui.removeChild(this.customFooter);  
+			this.ui.removeChild(this.customFooter);
 		} else {
 			this.ui.removeChild(this.footer);
 		}
@@ -1625,33 +1515,28 @@ export class InteractiveMode {
 			this.ui.addChild(this.footer);
 		}
 
-		this.ui.requestRender();   
+		this.ui.requestRender();
 	}
 
 	/**
-
 	 * Set a custom header component, or restore the built-in header.
 	 */
 	private setExtensionHeader(factory: ((tui: TUI, thm: Theme) => Component & { dispose?(): void }) | undefined): void {
 		// Header may not be initialized yet if called during early initialization
 		if (!this.builtInHeader) {
-
 			return;
-
 		}
 
 		// Dispose existing custom header
-
 		if (this.customHeader?.dispose) {
 			this.customHeader.dispose();
 		}
 
 		// Find the index of the current header in the header container
 		const currentHeader = this.customHeader || this.builtInHeader;
-
 		const index = this.headerContainer.children.indexOf(currentHeader);
 
-		if (factory) {  
+		if (factory) {
 			// Create and add custom header
 			this.customHeader = factory(this.ui, theme);
 			if (index !== -1) {
@@ -1662,9 +1547,8 @@ export class InteractiveMode {
 			}
 		} else {
 			// Restore built-in header
-
 			this.customHeader = undefined;
-			if (index !== -1) {   
+			if (index !== -1) {
 				this.headerContainer.children[index] = this.builtInHeader;
 			}
 		}
@@ -1673,12 +1557,10 @@ export class InteractiveMode {
 	}
 
 	private addExtensionTerminalInputListener(
-
 		handler: (data: string) => { consume?: boolean; data?: string } | undefined,
 	): () => void {
-
 		const unsubscribe = this.ui.addInputListener(handler);
-		this.extensionTerminalInputUnsubscribers.add(unsubscribe);   
+		this.extensionTerminalInputUnsubscribers.add(unsubscribe);
 		return () => {
 			unsubscribe();
 			this.extensionTerminalInputUnsubscribers.delete(unsubscribe);
@@ -1686,11 +1568,10 @@ export class InteractiveMode {
 	}
 
 	private clearExtensionTerminalInputListeners(): void {
-
 		for (const unsubscribe of this.extensionTerminalInputUnsubscribers) {
-			unsubscribe();   
-		}  
-		this.extensionTerminalInputUnsubscribers.clear(); 
+			unsubscribe();
+		}
+		this.extensionTerminalInputUnsubscribers.clear();
 	}
 
 	/**
@@ -1698,7 +1579,7 @@ export class InteractiveMode {
 	 */
 	private createExtensionUIContext(): ExtensionUIContext {
 		return {
-			select: (title, options, opts) => this.showExtensionSelector(title, options, opts),  
+			select: (title, options, opts) => this.showExtensionSelector(title, options, opts),
 			confirm: (title, message, opts) => this.showExtensionConfirm(title, message, opts),
 			input: (title, placeholder, opts) => this.showExtensionInput(title, placeholder, opts),
 			notify: (message, type) => this.showExtensionNotify(message, type),
@@ -1707,38 +1588,34 @@ export class InteractiveMode {
 			setWorkingMessage: (message) => {
 				if (this.loadingAnimation) {
 					if (message) {
-
 						this.loadingAnimation.setMessage(message);
 					} else {
 						this.loadingAnimation.setMessage(
-							`${this.defaultWorkingMessage} (${keyText("app.interrupt")} to interrupt)`,  
+							`${this.defaultWorkingMessage} (${keyText("app.interrupt")} to interrupt)`,
 						);
 					}
 				} else {
-					// Queue message for when loadingAnimation is created (handles agent_start race) 
+					// Queue message for when loadingAnimation is created (handles agent_start race)
 					this.pendingWorkingMessage = message;
 				}
-			},   
+			},
 			setHiddenThinkingLabel: (label) => this.setHiddenThinkingLabel(label),
 			setWidget: (key, content, options) => this.setExtensionWidget(key, content, options),
 			setFooter: (factory) => this.setExtensionFooter(factory),
 			setHeader: (factory) => this.setExtensionHeader(factory),
-
 			setTitle: (title) => this.ui.terminal.setTitle(title),
-
 			custom: (factory, options) => this.showExtensionCustom(factory, options),
 			pasteToEditor: (text) => this.editor.handleInput(`\x1b[200~${text}\x1b[201~`),
 			setEditorText: (text) => this.editor.setText(text),
 			getEditorText: () => this.editor.getExpandedText?.() ?? this.editor.getText(),
 			editor: (title, prefill) => this.showExtensionEditor(title, prefill),
 			setEditorComponent: (factory) => this.setCustomEditorComponent(factory),
-			get theme() {  
+			get theme() {
 				return theme;
-			},   
+			},
 			getAllThemes: () => getAvailableThemesWithPaths(),
 			getTheme: (name) => getThemeByName(name),
 			setTheme: (themeOrName) => {
-
 				if (themeOrName instanceof Theme) {
 					setThemeInstance(themeOrName);
 					this.ui.requestRender();
@@ -1748,8 +1625,8 @@ export class InteractiveMode {
 				if (result.success) {
 					if (this.settingsManager.getTheme() !== themeOrName) {
 						this.settingsManager.setTheme(themeOrName);
-					}  
-					this.ui.requestRender();   
+					}
+					this.ui.requestRender();
 				}
 				return result;
 			},
@@ -1759,7 +1636,7 @@ export class InteractiveMode {
 	}
 
 	/**
-	 * Show a selector for extensions.  
+	 * Show a selector for extensions.
 	 */
 	private showExtensionSelector(
 		title: string,
@@ -1772,20 +1649,18 @@ export class InteractiveMode {
 				return;
 			}
 
-			const onAbort = () => {  
+			const onAbort = () => {
 				this.hideExtensionSelector();
 				resolve(undefined);
 			};
-
 			opts?.signal?.addEventListener("abort", onAbort, { once: true });
 
 			this.extensionSelector = new ExtensionSelectorComponent(
 				title,
 				options,
-
 				(option) => {
 					opts?.signal?.removeEventListener("abort", onAbort);
-					this.hideExtensionSelector();   
+					this.hideExtensionSelector();
 					resolve(option);
 				},
 				() => {
@@ -1793,16 +1668,15 @@ export class InteractiveMode {
 					this.hideExtensionSelector();
 					resolve(undefined);
 				},
-
 				{ tui: this.ui, timeout: opts?.timeout },
-			);  
+			);
 
 			this.editorContainer.clear();
 			this.editorContainer.addChild(this.extensionSelector);
-			this.ui.setFocus(this.extensionSelector);   
+			this.ui.setFocus(this.extensionSelector);
 			this.ui.requestRender();
 		});
-	}   
+	}
 
 	/**
 	 * Hide the extension selector.
@@ -1810,15 +1684,15 @@ export class InteractiveMode {
 	private hideExtensionSelector(): void {
 		this.extensionSelector?.dispose();
 		this.editorContainer.clear();
-		this.editorContainer.addChild(this.editor);  
+		this.editorContainer.addChild(this.editor);
 		this.extensionSelector = undefined;
 		this.ui.setFocus(this.editor);
 		this.ui.requestRender();
 	}
 
 	/**
-	 * Show a confirmation dialog for extensions.  
-	 */ 
+	 * Show a confirmation dialog for extensions.
+	 */
 	private async showExtensionConfirm(
 		title: string,
 		message: string,
@@ -1826,10 +1700,10 @@ export class InteractiveMode {
 	): Promise<boolean> {
 		const result = await this.showExtensionSelector(`${title}\n${message}`, ["Yes", "No"], opts);
 		return result === "Yes";
-	}  
+	}
 
 	/**
-	 * Show a text input for extensions. 
+	 * Show a text input for extensions.
 	 */
 	private showExtensionInput(
 		title: string,
@@ -1838,7 +1712,7 @@ export class InteractiveMode {
 	): Promise<string | undefined> {
 		return new Promise((resolve) => {
 			if (opts?.signal?.aborted) {
-				resolve(undefined);  
+				resolve(undefined);
 				return;
 			}
 
@@ -1853,7 +1727,6 @@ export class InteractiveMode {
 				placeholder,
 				(value) => {
 					opts?.signal?.removeEventListener("abort", onAbort);
-
 					this.hideExtensionInput();
 					resolve(value);
 				},
@@ -1869,37 +1742,32 @@ export class InteractiveMode {
 			this.editorContainer.addChild(this.extensionInput);
 			this.ui.setFocus(this.extensionInput);
 			this.ui.requestRender();
-		});  
+		});
 	}
 
 	/**
 	 * Hide the extension input.
-
 	 */
 	private hideExtensionInput(): void {
-
 		this.extensionInput?.dispose();
 		this.editorContainer.clear();
 		this.editorContainer.addChild(this.editor);
 		this.extensionInput = undefined;
 		this.ui.setFocus(this.editor);
-		this.ui.requestRender(); 
+		this.ui.requestRender();
 	}
 
 	/**
 	 * Show a multi-line editor for extensions (with Ctrl+G support).
-
 	 */
 	private showExtensionEditor(title: string, prefill?: string): Promise<string | undefined> {
 		return new Promise((resolve) => {
 			this.extensionEditor = new ExtensionEditorComponent(
 				this.ui,
 				this.keybindings,
-
 				title,
 				prefill,
 				(value) => {
-
 					this.hideExtensionEditor();
 					resolve(value);
 				},
@@ -1911,20 +1779,17 @@ export class InteractiveMode {
 
 			this.editorContainer.clear();
 			this.editorContainer.addChild(this.extensionEditor);
-
-			this.ui.setFocus(this.extensionEditor); 
+			this.ui.setFocus(this.extensionEditor);
 			this.ui.requestRender();
 		});
-	}   
+	}
 
 	/**
 	 * Hide the extension editor.
-
 	 */
 	private hideExtensionEditor(): void {
 		this.editorContainer.clear();
 		this.editorContainer.addChild(this.editor);
-
 		this.extensionEditor = undefined;
 		this.ui.setFocus(this.editor);
 		this.ui.requestRender();
@@ -1932,14 +1797,12 @@ export class InteractiveMode {
 
 	/**
 	 * Set a custom editor component from an extension.
-	 * Pass undefined to restore the default editor.   
-
+	 * Pass undefined to restore the default editor.
 	 */
 	private setCustomEditorComponent(
 		factory: ((tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager) => EditorComponent) | undefined,
 	): void {
 		// Save text from current editor before switching
-
 		const currentText = this.editor.getText();
 
 		this.editorContainer.clear();
@@ -1953,25 +1816,23 @@ export class InteractiveMode {
 			newEditor.onChange = this.defaultEditor.onChange;
 
 			// Copy text from previous editor
-
 			newEditor.setText(currentText);
 
 			// Copy appearance settings if supported
 			if (newEditor.borderColor !== undefined) {
 				newEditor.borderColor = this.defaultEditor.borderColor;
-			}   
+			}
 			if (newEditor.setPaddingX !== undefined) {
-				newEditor.setPaddingX(this.defaultEditor.getPaddingX()); 
-
-			}  
+				newEditor.setPaddingX(this.defaultEditor.getPaddingX());
+			}
 
 			// Set autocomplete if supported
-			if (newEditor.setAutocompleteProvider && this.autocompleteProvider) {  
+			if (newEditor.setAutocompleteProvider && this.autocompleteProvider) {
 				newEditor.setAutocompleteProvider(this.autocompleteProvider);
 			}
 
 			// If extending CustomEditor, copy app-level handlers
-			// Use duck typing since instanceof fails across jiti module boundaries   
+			// Use duck typing since instanceof fails across jiti module boundaries
 			const customEditor = newEditor as unknown as Record<string, unknown>;
 			if ("actionHandlers" in customEditor && customEditor.actionHandlers instanceof Map) {
 				if (!customEditor.onEscape) {
@@ -1985,12 +1846,9 @@ export class InteractiveMode {
 				}
 				if (!customEditor.onExtensionShortcut) {
 					customEditor.onExtensionShortcut = (data: string) => this.defaultEditor.onExtensionShortcut?.(data);
-				}  
-
-				// Copy action handlers (clear, suspend, model switching, etc.)   
-
+				}
+				// Copy action handlers (clear, suspend, model switching, etc.)
 				for (const [action, handler] of this.defaultEditor.actionHandlers) {
-
 					(customEditor.actionHandlers as Map<string, () => void>).set(action, handler);
 				}
 			}
@@ -1999,9 +1857,8 @@ export class InteractiveMode {
 		} else {
 			// Restore default editor with text from custom editor
 			this.defaultEditor.setText(currentText);
-
 			this.editor = this.defaultEditor;
-		} 
+		}
 
 		this.editorContainer.addChild(this.editor as Component);
 		this.ui.setFocus(this.editor as Component);
@@ -2012,9 +1869,8 @@ export class InteractiveMode {
 	 * Show a notification for extensions.
 	 */
 	private showExtensionNotify(message: string, type?: "info" | "warning" | "error"): void {
-		if (type === "error") { 
+		if (type === "error") {
 			this.showError(message);
-
 		} else if (type === "warning") {
 			this.showWarning(message);
 		} else {
@@ -2023,21 +1879,18 @@ export class InteractiveMode {
 	}
 
 	/** Show a custom component with keyboard focus. Overlay mode renders on top of existing content. */
-
 	private async showExtensionCustom<T>(
 		factory: (
-
 			tui: TUI,
 			theme: Theme,
 			keybindings: KeybindingsManager,
-			done: (result: T) => void,  
+			done: (result: T) => void,
 		) => (Component & { dispose?(): void }) | Promise<Component & { dispose?(): void }>,
-		options?: { 
+		options?: {
 			overlay?: boolean;
 			overlayOptions?: OverlayOptions | (() => OverlayOptions);
 			onHandle?: (handle: OverlayHandle) => void;
 		},
-
 	): Promise<T> {
 		const savedText = this.editor.getText();
 		const isOverlay = options?.overlay ?? false;
@@ -2051,23 +1904,21 @@ export class InteractiveMode {
 		};
 
 		return new Promise((resolve, reject) => {
-
 			let component: Component & { dispose?(): void };
 			let closed = false;
 
 			const close = (result: T) => {
 				if (closed) return;
 				closed = true;
-				if (isOverlay) this.ui.hideOverlay();  
-				else restoreEditor(); 
+				if (isOverlay) this.ui.hideOverlay();
+				else restoreEditor();
 				// Note: both branches above already call requestRender
 				resolve(result);
 				try {
-					component?.dispose?.();  
+					component?.dispose?.();
 				} catch {
 					/* ignore dispose errors */
 				}
-
 			};
 
 			Promise.resolve(factory(this.ui, theme, this.keybindings, close))
@@ -2079,11 +1930,10 @@ export class InteractiveMode {
 						const resolveOptions = (): OverlayOptions | undefined => {
 							if (options?.overlayOptions) {
 								const opts =
-									typeof options.overlayOptions === "function" 
+									typeof options.overlayOptions === "function"
 										? options.overlayOptions()
 										: options.overlayOptions;
-								return opts; 
-
+								return opts;
 							}
 							// Fallback: use component's width property if available
 							const w = (component as { width?: number }).width;
@@ -2092,9 +1942,7 @@ export class InteractiveMode {
 						const handle = this.ui.showOverlay(component, resolveOptions());
 						// Expose handle to caller for visibility control
 						options?.onHandle?.(handle);
-
 					} else {
-
 						this.editorContainer.clear();
 						this.editorContainer.addChild(component);
 						this.ui.setFocus(component);
@@ -2103,7 +1951,6 @@ export class InteractiveMode {
 				})
 				.catch((err) => {
 					if (closed) return;
-
 					if (!isOverlay) restoreEditor();
 					reject(err);
 				});
@@ -2111,30 +1958,25 @@ export class InteractiveMode {
 	}
 
 	/**
-
 	 * Show an extension error in the UI.
 	 */
-
 	private showExtensionError(extensionPath: string, error: string, stack?: string): void {
 		const errorMsg = `Extension "${extensionPath}" error: ${error}`;
 		const errorText = new Text(theme.fg("error", errorMsg), 1, 0);
 		this.chatContainer.addChild(errorText);
-		if (stack) { 
-
+		if (stack) {
 			// Show stack trace in dim color, indented
 			const stackLines = stack
-
-				.split("\n")  
+				.split("\n")
 				.slice(1) // Skip first line (duplicates error message)
 				.map((line) => theme.fg("dim", `  ${line.trim()}`))
 				.join("\n");
 			if (stackLines) {
-				this.chatContainer.addChild(new Text(stackLines, 1, 0));  
+				this.chatContainer.addChild(new Text(stackLines, 1, 0));
 			}
 		}
 		this.ui.requestRender();
-
-	}  
+	}
 
 	// =========================================================================
 	// Key Handlers
@@ -2142,37 +1984,33 @@ export class InteractiveMode {
 
 	private setupKeyHandlers(): void {
 		// Set up handlers on defaultEditor - they use this.editor for text access
-		// so they work correctly regardless of which editor is active 
+		// so they work correctly regardless of which editor is active
 		this.defaultEditor.onEscape = () => {
 			if (this.loadingAnimation) {
-				this.restoreQueuedMessagesToEditor({ abort: true });   
-
+				this.restoreQueuedMessagesToEditor({ abort: true });
 			} else if (this.session.isBashRunning) {
 				this.session.abortBash();
 			} else if (this.isBashMode) {
 				this.editor.setText("");
-
 				this.isBashMode = false;
 				this.updateEditorBorderColor();
 			} else if (!this.editor.getText().trim()) {
 				// Double-escape with empty editor triggers /tree, /fork, or nothing based on setting
 				const action = this.settingsManager.getDoubleEscapeAction();
 				if (action !== "none") {
-					const now = Date.now(); 
+					const now = Date.now();
 					if (now - this.lastEscapeTime < 500) {
 						if (action === "tree") {
 							this.showTreeSelector();
 						} else {
 							this.showUserMessageSelector();
 						}
-
 						this.lastEscapeTime = 0;
 					} else {
 						this.lastEscapeTime = now;
 					}
 				}
 			}
-
 		};
 
 		// Register app action handlers
@@ -2184,25 +2022,23 @@ export class InteractiveMode {
 		this.defaultEditor.onAction("app.model.cycleBackward", () => this.cycleModel("backward"));
 
 		// Global debug handler on TUI (works regardless of focus)
-		this.ui.onDebug = () => this.handleDebugCommand();  
+		this.ui.onDebug = () => this.handleDebugCommand();
 		this.defaultEditor.onAction("app.model.select", () => this.showModelSelector());
 		this.defaultEditor.onAction("app.tools.expand", () => this.toggleToolOutputExpansion());
 		this.defaultEditor.onAction("app.thinking.toggle", () => this.toggleThinkingBlockVisibility());
 		this.defaultEditor.onAction("app.editor.external", () => this.openExternalEditor());
 		this.defaultEditor.onAction("app.message.followUp", () => this.handleFollowUp());
 		this.defaultEditor.onAction("app.message.dequeue", () => this.handleDequeue());
-		this.defaultEditor.onAction("app.session.new", () => this.handleClearCommand()); 
+		this.defaultEditor.onAction("app.session.new", () => this.handleClearCommand());
 		this.defaultEditor.onAction("app.session.tree", () => this.showTreeSelector());
 		this.defaultEditor.onAction("app.session.fork", () => this.showUserMessageSelector());
-		this.defaultEditor.onAction("app.session.resume", () => this.showSessionSelector());  
+		this.defaultEditor.onAction("app.session.resume", () => this.showSessionSelector());
 
 		this.defaultEditor.onChange = (text: string) => {
 			const wasBashMode = this.isBashMode;
-			this.isBashMode = text.trimStart().startsWith("!");   
-
+			this.isBashMode = text.trimStart().startsWith("!");
 			if (wasBashMode !== this.isBashMode) {
-
-				this.updateEditorBorderColor();  
+				this.updateEditorBorderColor();
 			}
 		};
 
@@ -2210,7 +2046,7 @@ export class InteractiveMode {
 		this.defaultEditor.onPasteImage = () => {
 			this.handleClipboardImagePaste();
 		};
-	} 
+	}
 
 	private async handleClipboardImagePaste(): Promise<void> {
 		try {
@@ -2221,9 +2057,8 @@ export class InteractiveMode {
 
 			// Write to temp file
 			const tmpDir = os.tmpdir();
-			const ext = extensionForImageMimeType(image.mimeType) ?? "png";   
-			const fileName = `pi-clipboard-${crypto.randomUUID()}.${ext}`;   
-
+			const ext = extensionForImageMimeType(image.mimeType) ?? "png";
+			const fileName = `pi-clipboard-${crypto.randomUUID()}.${ext}`;
 			const filePath = path.join(tmpDir, fileName);
 			fs.writeFileSync(filePath, Buffer.from(image.bytes));
 
@@ -2231,52 +2066,46 @@ export class InteractiveMode {
 			this.editor.insertTextAtCursor?.(filePath);
 			this.ui.requestRender();
 		} catch {
-
 			// Silently ignore clipboard errors (may not have permission, etc.)
-		}   
+		}
 	}
 
 	private setupEditorSubmitHandler(): void {
 		this.defaultEditor.onSubmit = async (text: string) => {
 			text = text.trim();
-			if (!text) return;  
+			if (!text) return;
 
 			// Handle commands
-			if (text === "/settings") { 
+			if (text === "/settings") {
 				this.showSettingsSelector();
 				this.editor.setText("");
 				return;
 			}
 			if (text === "/scoped-models") {
-
 				this.editor.setText("");
 				await this.showModelsSelector();
-
 				return;
 			}
 			if (text === "/model" || text.startsWith("/model ")) {
-				const searchTerm = text.startsWith("/model ") ? text.slice(7).trim() : undefined; 
+				const searchTerm = text.startsWith("/model ") ? text.slice(7).trim() : undefined;
 				this.editor.setText("");
 				await this.handleModelCommand(searchTerm);
 				return;
 			}
 			if (text.startsWith("/export")) {
-
 				await this.handleExportCommand(text);
 				this.editor.setText("");
 				return;
-
-			} 
+			}
 			if (text.startsWith("/import")) {
 				await this.handleImportCommand(text);
 				this.editor.setText("");
 				return;
 			}
 			if (text === "/share") {
-				await this.handleShareCommand();   
+				await this.handleShareCommand();
 				this.editor.setText("");
-				return;  
-
+				return;
 			}
 			if (text === "/copy") {
 				await this.handleCopyCommand();
@@ -2284,26 +2113,23 @@ export class InteractiveMode {
 				return;
 			}
 			if (text === "/name" || text.startsWith("/name ")) {
-
 				this.handleNameCommand(text);
 				this.editor.setText("");
 				return;
 			}
 			if (text === "/session") {
-
 				this.handleSessionCommand();
 				this.editor.setText("");
 				return;
 			}
-			if (text === "/changelog") { 
+			if (text === "/changelog") {
 				this.handleChangelogCommand();
 				this.editor.setText("");
 				return;
-			}  
+			}
 			if (text === "/hotkeys") {
 				this.handleHotkeysCommand();
 				this.editor.setText("");
-
 				return;
 			}
 			if (text === "/fork") {
@@ -2312,7 +2138,7 @@ export class InteractiveMode {
 				return;
 			}
 			if (text === "/tree") {
-				this.showTreeSelector(); 
+				this.showTreeSelector();
 				this.editor.setText("");
 				return;
 			}
@@ -2324,7 +2150,7 @@ export class InteractiveMode {
 			if (text === "/logout") {
 				this.showOAuthSelector("logout");
 				this.editor.setText("");
-				return; 
+				return;
 			}
 			if (text === "/new") {
 				this.editor.setText("");
@@ -2333,15 +2159,13 @@ export class InteractiveMode {
 			}
 			if (text === "/compact" || text.startsWith("/compact ")) {
 				const customInstructions = text.startsWith("/compact ") ? text.slice(9).trim() : undefined;
-
 				this.editor.setText("");
 				await this.handleCompactCommand(customInstructions);
-				return;   
+				return;
 			}
-			if (text === "/reload") {  
+			if (text === "/reload") {
 				this.editor.setText("");
 				await this.handleReloadCommand();
-
 				return;
 			}
 			if (text === "/debug") {
@@ -2356,12 +2180,11 @@ export class InteractiveMode {
 			}
 			if (text === "/resume") {
 				this.showSessionSelector();
-				this.editor.setText("");  
+				this.editor.setText("");
 				return;
 			}
 			if (text === "/quit") {
 				this.editor.setText("");
-
 				await this.shutdown();
 				return;
 			}
@@ -2370,9 +2193,8 @@ export class InteractiveMode {
 			if (text.startsWith("!")) {
 				const isExcluded = text.startsWith("!!");
 				const command = isExcluded ? text.slice(2).trim() : text.slice(1).trim();
-				if (command) {  
-
-					if (this.session.isBashRunning) {   
+				if (command) {
+					if (this.session.isBashRunning) {
 						this.showWarning("A bash command is already running. Press Esc to cancel it first.");
 						this.editor.setText(text);
 						return;
@@ -2383,7 +2205,6 @@ export class InteractiveMode {
 					this.updateEditorBorderColor();
 					return;
 				}
-
 			}
 
 			// Queue input during compaction (extension commands execute immediately)
@@ -2402,16 +2223,16 @@ export class InteractiveMode {
 			// This handles extension commands (execute immediately), prompt template expansion, and queueing
 			if (this.session.isStreaming) {
 				this.editor.addToHistory?.(text);
-				this.editor.setText("");   
+				this.editor.setText("");
 				await this.session.prompt(text, { streamingBehavior: "steer" });
-				this.updatePendingMessagesDisplay();   
+				this.updatePendingMessagesDisplay();
 				this.ui.requestRender();
 				return;
 			}
 
 			// Normal message submission
 			// First, move any pending bash components to chat
-			this.flushPendingBashComponents(); 
+			this.flushPendingBashComponents();
 
 			if (this.onInputCallback) {
 				this.onInputCallback(text);
@@ -2421,7 +2242,7 @@ export class InteractiveMode {
 	}
 
 	private subscribeToAgent(): void {
-		this.unsubscribe = this.session.subscribe(async (event) => { 
+		this.unsubscribe = this.session.subscribe(async (event) => {
 			await this.handleEvent(event);
 		});
 	}
@@ -2431,9 +2252,9 @@ export class InteractiveMode {
 			await this.init();
 		}
 
-		this.footer.invalidate();  
+		this.footer.invalidate();
 
-		switch (event.type) {   
+		switch (event.type) {
 			case "agent_start":
 				// Restore main escape handler if retry handler is still active
 				// (retry success event fires later, but we need main handler now)
@@ -2444,11 +2265,9 @@ export class InteractiveMode {
 				if (this.retryLoader) {
 					this.retryLoader.stop();
 					this.retryLoader = undefined;
-
 				}
 				if (this.loadingAnimation) {
 					this.loadingAnimation.stop();
-
 				}
 				this.statusContainer.clear();
 				this.loadingAnimation = new Loader(
@@ -2463,11 +2282,10 @@ export class InteractiveMode {
 					if (this.pendingWorkingMessage) {
 						this.loadingAnimation.setMessage(this.pendingWorkingMessage);
 					}
-
 					this.pendingWorkingMessage = undefined;
 				}
 				this.ui.requestRender();
-				break; 
+				break;
 
 			case "queue_update":
 				this.updatePendingMessagesDisplay();
@@ -2476,45 +2294,38 @@ export class InteractiveMode {
 
 			case "message_start":
 				if (event.message.role === "custom") {
-					this.addMessageToChat(event.message);  
-
+					this.addMessageToChat(event.message);
 					this.ui.requestRender();
 				} else if (event.message.role === "user") {
 					this.addMessageToChat(event.message);
-					this.updatePendingMessagesDisplay();   
+					this.updatePendingMessagesDisplay();
 					this.ui.requestRender();
 				} else if (event.message.role === "assistant") {
 					this.streamingComponent = new AssistantMessageComponent(
-
 						undefined,
 						this.hideThinkingBlock,
 						this.getMarkdownThemeWithSettings(),
-
 						this.hiddenThinkingLabel,
-					);   
+					);
 					this.streamingMessage = event.message;
 					this.chatContainer.addChild(this.streamingComponent);
-
 					this.streamingComponent.updateContent(this.streamingMessage);
 					this.ui.requestRender();
 				}
 				break;
 
 			case "message_update":
-				if (this.streamingComponent && event.message.role === "assistant") { 
-					this.streamingMessage = event.message;  
-
+				if (this.streamingComponent && event.message.role === "assistant") {
+					this.streamingMessage = event.message;
 					this.streamingComponent.updateContent(this.streamingMessage);
 
 					for (const content of this.streamingMessage.content) {
 						if (content.type === "toolCall") {
-
 							if (!this.pendingTools.has(content.id)) {
 								const component = new ToolExecutionComponent(
 									content.name,
-									content.id, 
-
-									content.arguments,   
+									content.id,
+									content.arguments,
 									{
 										showImages: this.settingsManager.getShowImages(),
 									},
@@ -2524,21 +2335,18 @@ export class InteractiveMode {
 								);
 								component.setExpanded(this.toolOutputExpanded);
 								this.chatContainer.addChild(component);
-
 								this.pendingTools.set(content.id, component);
-
-							} else {  
+							} else {
 								const component = this.pendingTools.get(content.id);
 								if (component) {
 									component.updateArgs(content.arguments);
 								}
 							}
-
 						}
 					}
 					this.ui.requestRender();
 				}
-				break;   
+				break;
 
 			case "message_end":
 				if (event.message.role === "user") break;
@@ -2548,20 +2356,17 @@ export class InteractiveMode {
 					if (this.streamingMessage.stopReason === "aborted") {
 						const retryAttempt = this.session.retryAttempt;
 						errorMessage =
-
 							retryAttempt > 0
 								? `Aborted after ${retryAttempt} retry attempt${retryAttempt > 1 ? "s" : ""}`
-								: "Operation aborted";  
-						this.streamingMessage.errorMessage = errorMessage;  
+								: "Operation aborted";
+						this.streamingMessage.errorMessage = errorMessage;
 					}
 					this.streamingComponent.updateContent(this.streamingMessage);
 
 					if (this.streamingMessage.stopReason === "aborted" || this.streamingMessage.stopReason === "error") {
 						if (!errorMessage) {
-
 							errorMessage = this.streamingMessage.errorMessage || "Error";
 						}
-
 						for (const [, component] of this.pendingTools.entries()) {
 							component.updateResult({
 								content: [{ type: "text", text: errorMessage }],
@@ -2580,7 +2385,6 @@ export class InteractiveMode {
 					this.footer.invalidate();
 				}
 				this.ui.requestRender();
-
 				break;
 
 			case "tool_execution_start": {
@@ -2597,16 +2401,14 @@ export class InteractiveMode {
 						this.ui,
 						this.sessionManager.getCwd(),
 					);
-					component.setExpanded(this.toolOutputExpanded);  
+					component.setExpanded(this.toolOutputExpanded);
 					this.chatContainer.addChild(component);
-
 					this.pendingTools.set(event.toolCallId, component);
-
 				}
 				component.markExecutionStarted();
 				this.ui.requestRender();
 				break;
-			} 
+			}
 
 			case "tool_execution_update": {
 				const component = this.pendingTools.get(event.toolCallId);
@@ -2617,8 +2419,8 @@ export class InteractiveMode {
 				break;
 			}
 
-			case "tool_execution_end": {  
-				const component = this.pendingTools.get(event.toolCallId); 
+			case "tool_execution_end": {
+				const component = this.pendingTools.get(event.toolCallId);
 				if (component) {
 					component.updateResult({ ...event.result, isError: event.isError });
 					this.pendingTools.delete(event.toolCallId);
@@ -2636,7 +2438,7 @@ export class InteractiveMode {
 				if (this.streamingComponent) {
 					this.chatContainer.removeChild(this.streamingComponent);
 					this.streamingComponent = undefined;
-					this.streamingMessage = undefined; 
+					this.streamingMessage = undefined;
 				}
 				this.pendingTools.clear();
 
@@ -2648,42 +2450,35 @@ export class InteractiveMode {
 			case "compaction_start": {
 				// Keep editor active; submissions are queued during compaction.
 				this.autoCompactionEscapeHandler = this.defaultEditor.onEscape;
-
-				this.defaultEditor.onEscape = () => {  
-
-					this.session.abortCompaction();   
+				this.defaultEditor.onEscape = () => {
+					this.session.abortCompaction();
 				};
 				this.statusContainer.clear();
 				const cancelHint = `(${keyText("app.interrupt")} to cancel)`;
 				const label =
-					event.reason === "manual"   
+					event.reason === "manual"
 						? `Compacting context... ${cancelHint}`
-
 						: `${event.reason === "overflow" ? "Context overflow detected, " : ""}Auto-compacting... ${cancelHint}`;
 				this.autoCompactionLoader = new Loader(
 					this.ui,
 					(spinner) => theme.fg("accent", spinner),
 					(text) => theme.fg("muted", text),
 					label,
-				);  
-				this.statusContainer.addChild(this.autoCompactionLoader); 
+				);
+				this.statusContainer.addChild(this.autoCompactionLoader);
 				this.ui.requestRender();
-
-				break;   
+				break;
 			}
 
 			case "compaction_end": {
 				if (this.autoCompactionEscapeHandler) {
 					this.defaultEditor.onEscape = this.autoCompactionEscapeHandler;
 					this.autoCompactionEscapeHandler = undefined;
-
 				}
 				if (this.autoCompactionLoader) {
-
 					this.autoCompactionLoader.stop();
 					this.autoCompactionLoader = undefined;
-
-					this.statusContainer.clear();  
+					this.statusContainer.clear();
 				}
 				if (event.aborted) {
 					if (event.reason === "manual") {
@@ -2691,7 +2486,6 @@ export class InteractiveMode {
 					} else {
 						this.showStatus("Auto-compaction cancelled");
 					}
-
 				} else if (event.result) {
 					this.chatContainer.clear();
 					this.rebuildChatFromMessages();
@@ -2709,7 +2503,6 @@ export class InteractiveMode {
 					} else {
 						this.chatContainer.addChild(new Spacer(1));
 						this.chatContainer.addChild(new Text(theme.fg("error", event.errorMessage), 1, 0));
-
 					}
 				}
 				void this.flushCompactionQueue({ willRetry: event.willRetry });
@@ -2724,14 +2517,12 @@ export class InteractiveMode {
 					this.session.abortRetry();
 				};
 				// Show retry indicator
-
 				this.statusContainer.clear();
 				const delaySeconds = Math.round(event.delayMs / 1000);
 				this.retryLoader = new Loader(
 					this.ui,
 					(spinner) => theme.fg("warning", spinner),
 					(text) => theme.fg("muted", text),
-
 					`Retrying (${event.attempt}/${event.maxAttempts}) in ${delaySeconds}s... (${keyText("app.interrupt")} to cancel)`,
 				);
 				this.statusContainer.addChild(this.retryLoader);
@@ -2743,10 +2534,9 @@ export class InteractiveMode {
 				// Restore escape handler
 				if (this.retryEscapeHandler) {
 					this.defaultEditor.onEscape = this.retryEscapeHandler;
-					this.retryEscapeHandler = undefined; 
+					this.retryEscapeHandler = undefined;
 				}
-				// Stop loader   
-
+				// Stop loader
 				if (this.retryLoader) {
 					this.retryLoader.stop();
 					this.retryLoader = undefined;
@@ -2758,29 +2548,28 @@ export class InteractiveMode {
 				}
 				this.ui.requestRender();
 				break;
-			} 
+			}
 		}
 	}
 
 	/** Extract text content from a user message */
-	private getUserMessageText(message: Message): string { 
+	private getUserMessageText(message: Message): string {
 		if (message.role !== "user") return "";
-		const textBlocks = 
+		const textBlocks =
 			typeof message.content === "string"
-				? [{ type: "text", text: message.content }] 
-				: message.content.filter((c: { type: string }) => c.type === "text"); 
+				? [{ type: "text", text: message.content }]
+				: message.content.filter((c: { type: string }) => c.type === "text");
 		return textBlocks.map((c) => (c as { text: string }).text).join("");
 	}
 
 	/**
-	 * Show a status message in the chat.  
+	 * Show a status message in the chat.
 	 *
 	 * If multiple status messages are emitted back-to-back (without anything else being added to the chat),
 	 * we update the previous status line instead of appending new ones to avoid log spam.
 	 */
 	private showStatus(message: string): void {
 		const children = this.chatContainer.children;
-
 		const last = children.length > 0 ? children[children.length - 1] : undefined;
 		const secondLast = children.length > 1 ? children[children.length - 2] : undefined;
 
@@ -2792,7 +2581,7 @@ export class InteractiveMode {
 
 		const spacer = new Spacer(1);
 		const text = new Text(theme.fg("dim", message), 1, 0);
-		this.chatContainer.addChild(spacer);  
+		this.chatContainer.addChild(spacer);
 		this.chatContainer.addChild(text);
 		this.lastStatusSpacer = spacer;
 		this.lastStatusText = text;
@@ -2803,9 +2592,7 @@ export class InteractiveMode {
 		switch (message.role) {
 			case "bashExecution": {
 				const component = new BashExecutionComponent(message.command, this.ui, message.excludeFromContext);
-
 				if (message.output) {
-
 					component.appendOutput(message.output);
 				}
 				component.setComplete(
@@ -2815,21 +2602,17 @@ export class InteractiveMode {
 					message.fullOutputPath,
 				);
 				this.chatContainer.addChild(component);
-
-				break; 
-
+				break;
 			}
 			case "custom": {
 				if (message.display) {
 					const renderer = this.session.extensionRunner?.getMessageRenderer(message.customType);
-
 					const component = new CustomMessageComponent(message, renderer, this.getMarkdownThemeWithSettings());
-
 					component.setExpanded(this.toolOutputExpanded);
 					this.chatContainer.addChild(component);
 				}
 				break;
-			} 
+			}
 			case "compactionSummary": {
 				this.chatContainer.addChild(new Spacer(1));
 				const component = new CompactionSummaryMessageComponent(message, this.getMarkdownThemeWithSettings());
@@ -2837,7 +2620,6 @@ export class InteractiveMode {
 				this.chatContainer.addChild(component);
 				break;
 			}
-
 			case "branchSummary": {
 				this.chatContainer.addChild(new Spacer(1));
 				const component = new BranchSummaryMessageComponent(message, this.getMarkdownThemeWithSettings());
@@ -2853,50 +2635,43 @@ export class InteractiveMode {
 						// Render skill block (collapsible)
 						this.chatContainer.addChild(new Spacer(1));
 						const component = new SkillInvocationMessageComponent(
-
 							skillBlock,
 							this.getMarkdownThemeWithSettings(),
 						);
-
-						component.setExpanded(this.toolOutputExpanded);   
+						component.setExpanded(this.toolOutputExpanded);
 						this.chatContainer.addChild(component);
 						// Render user message separately if present
-						if (skillBlock.userMessage) {  
+						if (skillBlock.userMessage) {
 							const userComponent = new UserMessageComponent(
 								skillBlock.userMessage,
 								this.getMarkdownThemeWithSettings(),
 							);
-							this.chatContainer.addChild(userComponent);   
+							this.chatContainer.addChild(userComponent);
 						}
-
-					} else { 
-						const userComponent = new UserMessageComponent(textContent, this.getMarkdownThemeWithSettings());   
-						this.chatContainer.addChild(userComponent); 
+					} else {
+						const userComponent = new UserMessageComponent(textContent, this.getMarkdownThemeWithSettings());
+						this.chatContainer.addChild(userComponent);
 					}
-					if (options?.populateHistory) {   
-
+					if (options?.populateHistory) {
 						this.editor.addToHistory?.(textContent);
 					}
 				}
 				break;
 			}
 			case "assistant": {
-
 				const assistantComponent = new AssistantMessageComponent(
 					message,
 					this.hideThinkingBlock,
 					this.getMarkdownThemeWithSettings(),
-					this.hiddenThinkingLabel,   
-
+					this.hiddenThinkingLabel,
 				);
-				this.chatContainer.addChild(assistantComponent);   
+				this.chatContainer.addChild(assistantComponent);
 				break;
 			}
 			case "toolResult": {
-
 				// Tool results are rendered inline with tool calls, handled separately
 				break;
-			} 
+			}
 			default: {
 				const _exhaustive: never = message;
 			}
@@ -2907,7 +2682,6 @@ export class InteractiveMode {
 	 * Render session context to chat. Used for initial load and rebuild after compaction.
 	 * @param sessionContext Session context to render
 	 * @param options.updateFooter Update footer state
-
 	 * @param options.populateHistory Add user messages to editor history
 	 */
 	private renderSessionContext(
@@ -2921,7 +2695,7 @@ export class InteractiveMode {
 			this.updateEditorBorderColor();
 		}
 
-		for (const message of sessionContext.messages) {  
+		for (const message of sessionContext.messages) {
 			// Assistant messages need special handling for tool calls
 			if (message.role === "assistant") {
 				this.addMessageToChat(message);
@@ -2933,10 +2707,9 @@ export class InteractiveMode {
 							content.id,
 							content.arguments,
 							{ showImages: this.settingsManager.getShowImages() },
-							this.getRegisteredToolDefinition(content.name), 
+							this.getRegisteredToolDefinition(content.name),
 							this.ui,
 							this.sessionManager.getCwd(),
-
 						);
 						component.setExpanded(this.toolOutputExpanded);
 						this.chatContainer.addChild(component);
@@ -2955,7 +2728,7 @@ export class InteractiveMode {
 							component.updateResult({ content: [{ type: "text", text: errorMessage }], isError: true });
 						} else {
 							this.pendingTools.set(content.id, component);
-						}   
+						}
 					}
 				}
 			} else if (message.role === "toolResult") {
@@ -2964,11 +2737,10 @@ export class InteractiveMode {
 				if (component) {
 					component.updateResult(message);
 					this.pendingTools.delete(message.toolCallId);
-
 				}
 			} else {
 				// All other messages use standard rendering
-				this.addMessageToChat(message, options); 
+				this.addMessageToChat(message, options);
 			}
 		}
 
@@ -2978,17 +2750,15 @@ export class InteractiveMode {
 
 	renderInitialMessages(): void {
 		// Get aligned messages and entries from session context
-		const context = this.sessionManager.buildSessionContext(); 
+		const context = this.sessionManager.buildSessionContext();
 		this.renderSessionContext(context, {
 			updateFooter: true,
 			populateHistory: true,
 		});
 
 		// Show compaction info if session was compacted
-
 		const allEntries = this.sessionManager.getEntries();
-		const compactionCount = allEntries.filter((e) => e.type === "compaction").length;  
-
+		const compactionCount = allEntries.filter((e) => e.type === "compaction").length;
 		if (compactionCount > 0) {
 			const times = compactionCount === 1 ? "1 time" : `${compactionCount} times`;
 			this.showStatus(`Session compacted ${times}`);
@@ -2997,18 +2767,17 @@ export class InteractiveMode {
 
 	async getUserInput(): Promise<string> {
 		return new Promise((resolve) => {
-			this.onInputCallback = (text: string) => {  
+			this.onInputCallback = (text: string) => {
 				this.onInputCallback = undefined;
 				resolve(text);
 			};
-		});  
+		});
 	}
 
 	private rebuildChatFromMessages(): void {
-
-		this.chatContainer.clear();  
+		this.chatContainer.clear();
 		const context = this.sessionManager.buildSessionContext();
-		this.renderSessionContext(context);  
+		this.renderSessionContext(context);
 	}
 
 	// =========================================================================
@@ -3018,7 +2787,6 @@ export class InteractiveMode {
 	private handleCtrlC(): void {
 		const now = Date.now();
 		if (now - this.lastSigintTime < 500) {
-
 			void this.shutdown();
 		} else {
 			this.clearEditor();
@@ -3035,18 +2803,18 @@ export class InteractiveMode {
 	 * Gracefully shutdown the agent.
 	 * Emits shutdown event to extensions, then exits.
 	 */
-	private isShuttingDown = false;   
+	private isShuttingDown = false;
 
 	private async shutdown(): Promise<void> {
 		if (this.isShuttingDown) return;
 		this.isShuttingDown = true;
-		await this.runtimeHost.dispose();  
+		await this.runtimeHost.dispose();
 
 		// Wait for any pending renders to complete
 		// requestRender() uses process.nextTick(), so we wait one tick
 		await new Promise((resolve) => process.nextTick(resolve));
 
-		// Drain any in-flight Kitty key release events before stopping. 
+		// Drain any in-flight Kitty key release events before stopping.
 		// This prevents escape sequences from leaking to the parent shell over slow SSH.
 		await this.ui.terminal.drainInput(1000);
 
@@ -3059,11 +2827,10 @@ export class InteractiveMode {
 	 */
 	private async checkShutdownRequested(): Promise<void> {
 		if (!this.shutdownRequested) return;
-		await this.shutdown();  
+		await this.shutdown();
 	}
 
 	private handleCtrlZ(): void {
-
 		// Keep the event loop alive while suspended. Without this, stopping the TUI
 		// can leave Node with no ref'ed handles, causing the process to exit on fg
 		// before the SIGCONT handler gets a chance to restore the terminal.
@@ -3078,25 +2845,20 @@ export class InteractiveMode {
 		process.once("SIGCONT", () => {
 			clearInterval(suspendKeepAlive);
 			process.removeListener("SIGINT", ignoreSigint);
-
 			this.ui.start();
-			this.ui.requestRender(true);   
+			this.ui.requestRender(true);
 		});
 
 		try {
-
 			// Stop the TUI (restore terminal to normal mode)
+			this.ui.stop();
 
-			this.ui.stop();   
-
-			// Send SIGTSTP to process group (pid=0 means all processes in group)   
-
+			// Send SIGTSTP to process group (pid=0 means all processes in group)
 			process.kill(0, "SIGTSTP");
-		} catch (error) { 
+		} catch (error) {
 			clearInterval(suspendKeepAlive);
-
 			process.removeListener("SIGINT", ignoreSigint);
-			throw error;   
+			throw error;
 		}
 	}
 
@@ -3105,7 +2867,7 @@ export class InteractiveMode {
 		if (!text) return;
 
 		// Queue input during compaction (extension commands execute immediately)
-		if (this.session.isCompacting) {   
+		if (this.session.isCompacting) {
 			if (this.isExtensionCommand(text)) {
 				this.editor.addToHistory?.(text);
 				this.editor.setText("");
@@ -3116,28 +2878,27 @@ export class InteractiveMode {
 			return;
 		}
 
-		// Alt+Enter queues a follow-up message (waits until agent finishes)  
+		// Alt+Enter queues a follow-up message (waits until agent finishes)
 		// This handles extension commands (execute immediately), prompt template expansion, and queueing
 		if (this.session.isStreaming) {
 			this.editor.addToHistory?.(text);
 			this.editor.setText("");
-			await this.session.prompt(text, { streamingBehavior: "followUp" });   
+			await this.session.prompt(text, { streamingBehavior: "followUp" });
 			this.updatePendingMessagesDisplay();
 			this.ui.requestRender();
 		}
 		// If not streaming, Alt+Enter acts like regular Enter (trigger onSubmit)
-		else if (this.editor.onSubmit) {   
+		else if (this.editor.onSubmit) {
 			this.editor.onSubmit(text);
 		}
-	} 
+	}
 
 	private handleDequeue(): void {
 		const restored = this.restoreQueuedMessagesToEditor();
 		if (restored === 0) {
 			this.showStatus("No queued messages to restore");
 		} else {
-			this.showStatus(`Restored ${restored} queued message${restored > 1 ? "s" : ""} to editor`); 
-
+			this.showStatus(`Restored ${restored} queued message${restored > 1 ? "s" : ""} to editor`);
 		}
 	}
 
@@ -3146,7 +2907,6 @@ export class InteractiveMode {
 			this.editor.borderColor = theme.getBashModeBorderColor();
 		} else {
 			const level = this.session.thinkingLevel || "off";
-
 			this.editor.borderColor = theme.getThinkingBorderColor(level);
 		}
 		this.ui.requestRender();
@@ -3157,7 +2917,7 @@ export class InteractiveMode {
 		if (newLevel === undefined) {
 			this.showStatus("Current model does not support thinking");
 		} else {
-			this.footer.invalidate();  
+			this.footer.invalidate();
 			this.updateEditorBorderColor();
 			this.showStatus(`Thinking level: ${newLevel}`);
 		}
@@ -3166,16 +2926,14 @@ export class InteractiveMode {
 	private async cycleModel(direction: "forward" | "backward"): Promise<void> {
 		try {
 			const result = await this.session.cycleModel(direction);
-
 			if (result === undefined) {
 				const msg = this.session.scopedModels.length > 0 ? "Only one model in scope" : "Only one model available";
-
 				this.showStatus(msg);
 			} else {
 				this.footer.invalidate();
 				this.updateEditorBorderColor();
 				const thinkingStr =
-					result.model.reasoning && result.thinkingLevel !== "off" ? ` (thinking: ${result.thinkingLevel})` : "";   
+					result.model.reasoning && result.thinkingLevel !== "off" ? ` (thinking: ${result.thinkingLevel})` : "";
 				this.showStatus(`Switched to ${result.model.name || result.model.id}${thinkingStr}`);
 			}
 		} catch (error) {
@@ -3194,45 +2952,39 @@ export class InteractiveMode {
 				child.setExpanded(expanded);
 			}
 		}
-		this.ui.requestRender();  
-
+		this.ui.requestRender();
 	}
 
-	private toggleThinkingBlockVisibility(): void {  
+	private toggleThinkingBlockVisibility(): void {
 		this.hideThinkingBlock = !this.hideThinkingBlock;
-		this.settingsManager.setHideThinkingBlock(this.hideThinkingBlock);  
+		this.settingsManager.setHideThinkingBlock(this.hideThinkingBlock);
 
 		// Rebuild chat from session messages
 		this.chatContainer.clear();
 		this.rebuildChatFromMessages();
 
 		// If streaming, re-add the streaming component with updated visibility and re-render
-
 		if (this.streamingComponent && this.streamingMessage) {
-
 			this.streamingComponent.setHideThinkingBlock(this.hideThinkingBlock);
 			this.streamingComponent.updateContent(this.streamingMessage);
 			this.chatContainer.addChild(this.streamingComponent);
-		}   
+		}
 
 		this.showStatus(`Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`);
 	}
 
 	private openExternalEditor(): void {
-
 		// Determine editor (respect $VISUAL, then $EDITOR)
 		const editorCmd = process.env.VISUAL || process.env.EDITOR;
 		if (!editorCmd) {
 			this.showWarning("No editor configured. Set $VISUAL or $EDITOR environment variable.");
 			return;
-
 		}
 
 		const currentText = this.editor.getExpandedText?.() ?? this.editor.getText();
-
 		const tmpFile = path.join(os.tmpdir(), `pi-editor-${Date.now()}.pi.md`);
 
-		try {  
+		try {
 			// Write current content to temp file
 			fs.writeFileSync(tmpFile, currentText, "utf-8");
 
@@ -3255,11 +3007,10 @@ export class InteractiveMode {
 			}
 			// On non-zero exit, keep original text (no action needed)
 		} finally {
-			// Clean up temp file 
+			// Clean up temp file
 			try {
 				fs.unlinkSync(tmpFile);
 			} catch {
-
 				// Ignore cleanup errors
 			}
 
@@ -3272,7 +3023,7 @@ export class InteractiveMode {
 
 	// =========================================================================
 	// UI helpers
-	// ========================================================================= 
+	// =========================================================================
 
 	clearEditor(): void {
 		this.editor.setText("");
@@ -3283,7 +3034,6 @@ export class InteractiveMode {
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new Text(theme.fg("error", `Error: ${errorMessage}`), 1, 0));
 		this.ui.requestRender();
-
 	}
 
 	showWarning(warningMessage: string): void {
@@ -3294,13 +3044,12 @@ export class InteractiveMode {
 
 	showNewVersionNotification(newVersion: string): void {
 		const action = theme.fg("accent", getUpdateInstruction("@mariozechner/pi-coding-agent"));
-		const updateInstruction = theme.fg("muted", `New version ${newVersion} is available. `) + action;   
+		const updateInstruction = theme.fg("muted", `New version ${newVersion} is available. `) + action;
 		const changelogUrl = theme.fg(
-			"accent",  
-
+			"accent",
 			"https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/CHANGELOG.md",
 		);
-		const changelogLine = theme.fg("muted", "Changelog: ") + changelogUrl; 
+		const changelogLine = theme.fg("muted", "Changelog: ") + changelogUrl;
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder((text) => theme.fg("warning", text)));
@@ -3310,23 +3059,21 @@ export class InteractiveMode {
 				1,
 				0,
 			),
-
 		);
 		this.chatContainer.addChild(new DynamicBorder((text) => theme.fg("warning", text)));
 		this.ui.requestRender();
-
 	}
 
 	showPackageUpdateNotification(packages: string[]): void {
 		const action = theme.fg("accent", `${APP_NAME} update`);
 		const updateInstruction = theme.fg("muted", "Package updates are available. Run ") + action;
-		const packageLines = packages.map((pkg) => `- ${pkg}`).join("\n");   
+		const packageLines = packages.map((pkg) => `- ${pkg}`).join("\n");
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder((text) => theme.fg("warning", text)));
 		this.chatContainer.addChild(
 			new Text(
-				`${theme.bold(theme.fg("warning", "Package Updates Available"))}\n${updateInstruction}\n${theme.fg("muted", "Packages:")}\n${packageLines}`,  
+				`${theme.bold(theme.fg("warning", "Package Updates Available"))}\n${updateInstruction}\n${theme.fg("muted", "Packages:")}\n${packageLines}`,
 				1,
 				0,
 			),
@@ -3336,28 +3083,25 @@ export class InteractiveMode {
 	}
 
 	/**
-
 	 * Get all queued messages (read-only).
 	 * Combines session queue and compaction queue.
 	 */
 	private getAllQueuedMessages(): { steering: string[]; followUp: string[] } {
-		return {  
+		return {
 			steering: [
 				...this.session.getSteeringMessages(),
 				...this.compactionQueuedMessages.filter((msg) => msg.mode === "steer").map((msg) => msg.text),
-
 			],
 			followUp: [
-				...this.session.getFollowUpMessages(),  
+				...this.session.getFollowUpMessages(),
 				...this.compactionQueuedMessages.filter((msg) => msg.mode === "followUp").map((msg) => msg.text),
 			],
 		};
 	}
 
 	/**
-	 * Clear all queued messages and return their contents. 
-	 * Clears both session queue and compaction queue.   
-
+	 * Clear all queued messages and return their contents.
+	 * Clears both session queue and compaction queue.
 	 */
 	private clearAllQueues(): { steering: string[]; followUp: string[] } {
 		const { steering, followUp } = this.session.clearQueue();
@@ -3365,7 +3109,6 @@ export class InteractiveMode {
 			.filter((msg) => msg.mode === "steer")
 			.map((msg) => msg.text);
 		const compactionFollowUp = this.compactionQueuedMessages
-
 			.filter((msg) => msg.mode === "followUp")
 			.map((msg) => msg.text);
 		this.compactionQueuedMessages = [];
@@ -3373,28 +3116,26 @@ export class InteractiveMode {
 			steering: [...steering, ...compactionSteering],
 			followUp: [...followUp, ...compactionFollowUp],
 		};
-	}   
+	}
 
 	private updatePendingMessagesDisplay(): void {
-
 		this.pendingMessagesContainer.clear();
 		const { steering: steeringMessages, followUp: followUpMessages } = this.getAllQueuedMessages();
-		if (steeringMessages.length > 0 || followUpMessages.length > 0) {   
+		if (steeringMessages.length > 0 || followUpMessages.length > 0) {
 			this.pendingMessagesContainer.addChild(new Spacer(1));
 			for (const message of steeringMessages) {
 				const text = theme.fg("dim", `Steering: ${message}`);
-				this.pendingMessagesContainer.addChild(new TruncatedText(text, 1, 0)); 
+				this.pendingMessagesContainer.addChild(new TruncatedText(text, 1, 0));
 			}
-
 			for (const message of followUpMessages) {
 				const text = theme.fg("dim", `Follow-up: ${message}`);
 				this.pendingMessagesContainer.addChild(new TruncatedText(text, 1, 0));
-			} 
+			}
 			const dequeueHint = this.getAppKeyDisplay("app.message.dequeue");
 			const hintText = theme.fg("dim", `↳ ${dequeueHint} to edit all queued messages`);
 			this.pendingMessagesContainer.addChild(new TruncatedText(hintText, 1, 0));
 		}
-	}  
+	}
 
 	private restoreQueuedMessagesToEditor(options?: { abort?: boolean; currentText?: string }): number {
 		const { steering, followUp } = this.clearAllQueues();
@@ -3402,18 +3143,17 @@ export class InteractiveMode {
 		if (allQueued.length === 0) {
 			this.updatePendingMessagesDisplay();
 			if (options?.abort) {
-				this.agent.abort();  
+				this.agent.abort();
 			}
 			return 0;
 		}
 		const queuedText = allQueued.join("\n\n");
 		const currentText = options?.currentText ?? this.editor.getText();
-
 		const combinedText = [queuedText, currentText].filter((t) => t.trim()).join("\n\n");
 		this.editor.setText(combinedText);
 		this.updatePendingMessagesDisplay();
 		if (options?.abort) {
-			this.agent.abort();  
+			this.agent.abort();
 		}
 		return allQueued.length;
 	}
@@ -3421,10 +3161,8 @@ export class InteractiveMode {
 	private queueCompactionMessage(text: string, mode: "steer" | "followUp"): void {
 		this.compactionQueuedMessages.push({ text, mode });
 		this.editor.addToHistory?.(text);
-
 		this.editor.setText("");
 		this.updatePendingMessagesDisplay();
-
 		this.showStatus("Queued message for after compaction");
 	}
 
@@ -3449,29 +3187,27 @@ export class InteractiveMode {
 		this.updatePendingMessagesDisplay();
 
 		const restoreQueue = (error: unknown) => {
-			this.session.clearQueue();  
-			this.compactionQueuedMessages = queuedMessages; 
+			this.session.clearQueue();
+			this.compactionQueuedMessages = queuedMessages;
 			this.updatePendingMessagesDisplay();
 			this.showError(
 				`Failed to send queued message${queuedMessages.length > 1 ? "s" : ""}: ${
 					error instanceof Error ? error.message : String(error)
 				}`,
-
 			);
 		};
 
 		try {
-			if (options?.willRetry) {  
+			if (options?.willRetry) {
 				// When retry is pending, queue messages for the retry turn
 				for (const message of queuedMessages) {
-
 					if (this.isExtensionCommand(message.text)) {
 						await this.session.prompt(message.text);
 					} else if (message.mode === "followUp") {
 						await this.session.followUp(message.text);
-					} else {   
+					} else {
 						await this.session.steer(message.text);
-					}   
+					}
 				}
 				this.updatePendingMessagesDisplay();
 				return;
@@ -3480,8 +3216,8 @@ export class InteractiveMode {
 			// Find first non-extension-command message to use as prompt
 			const firstPromptIndex = queuedMessages.findIndex((message) => !this.isExtensionCommand(message.text));
 			if (firstPromptIndex === -1) {
-				// All extension commands - execute them all 
-				for (const message of queuedMessages) {   
+				// All extension commands - execute them all
+				for (const message of queuedMessages) {
 					await this.session.prompt(message.text);
 				}
 				return;
@@ -3489,7 +3225,7 @@ export class InteractiveMode {
 
 			// Execute any extension commands before the first prompt
 			const preCommands = queuedMessages.slice(0, firstPromptIndex);
-			const firstPrompt = queuedMessages[firstPromptIndex]; 
+			const firstPrompt = queuedMessages[firstPromptIndex];
 			const rest = queuedMessages.slice(firstPromptIndex + 1);
 
 			for (const message of preCommands) {
@@ -3497,8 +3233,7 @@ export class InteractiveMode {
 			}
 
 			// Send first prompt (starts streaming)
-			const promptPromise = this.session.prompt(firstPrompt.text).catch((error) => { 
-
+			const promptPromise = this.session.prompt(firstPrompt.text).catch((error) => {
 				restoreQueue(error);
 			});
 
@@ -3516,15 +3251,13 @@ export class InteractiveMode {
 			void promptPromise;
 		} catch (error) {
 			restoreQueue(error);
-
-		}   
+		}
 	}
 
 	/** Move pending bash components from pending area to chat */
-	private flushPendingBashComponents(): void { 
+	private flushPendingBashComponents(): void {
 		for (const component of this.pendingBashComponents) {
-			this.pendingMessagesContainer.removeChild(component);   
-
+			this.pendingMessagesContainer.removeChild(component);
 			this.chatContainer.addChild(component);
 		}
 		this.pendingBashComponents = [];
@@ -3535,13 +3268,11 @@ export class InteractiveMode {
 	// =========================================================================
 
 	/**
-
 	 * Shows a selector component in place of the editor.
 	 * @param create Factory that receives a `done` callback and returns the component and focus target
 	 */
 	private showSelector(create: (done: () => void) => { component: Component; focus: Component }): void {
 		const done = () => {
-
 			this.editorContainer.clear();
 			this.editorContainer.addChild(this.editor);
 			this.ui.setFocus(this.editor);
@@ -3550,12 +3281,10 @@ export class InteractiveMode {
 		this.editorContainer.clear();
 		this.editorContainer.addChild(component);
 		this.ui.setFocus(focus);
-
-		this.ui.requestRender();   
+		this.ui.requestRender();
 	}
 
 	private showSettingsSelector(): void {
-
 		this.showSelector((done) => {
 			const selector = new SettingsSelectorComponent(
 				{
@@ -3565,10 +3294,9 @@ export class InteractiveMode {
 					blockImages: this.settingsManager.getBlockImages(),
 					enableSkillCommands: this.settingsManager.getEnableSkillCommands(),
 					steeringMode: this.session.steeringMode,
-					followUpMode: this.session.followUpMode,  
+					followUpMode: this.session.followUpMode,
 					transport: this.settingsManager.getTransport(),
 					thinkingLevel: this.session.thinkingLevel,
-
 					availableThinkingLevels: this.session.getAvailableThinkingLevels(),
 					currentTheme: this.settingsManager.getTheme() || "dark",
 					availableThemes: getAvailableThemes(),
@@ -3585,7 +3313,6 @@ export class InteractiveMode {
 				{
 					onAutoCompactChange: (enabled) => {
 						this.session.setAutoCompactionEnabled(enabled);
-
 						this.footer.setAutoCompactEnabled(enabled);
 					},
 					onShowImagesChange: (enabled) => {
@@ -3594,15 +3321,13 @@ export class InteractiveMode {
 							if (child instanceof ToolExecutionComponent) {
 								child.setShowImages(enabled);
 							}
-						} 
+						}
 					},
-
 					onAutoResizeImagesChange: (enabled) => {
 						this.settingsManager.setImageAutoResize(enabled);
 					},
 					onBlockImagesChange: (blocked) => {
 						this.settingsManager.setBlockImages(blocked);
-
 					},
 					onEnableSkillCommandsChange: (enabled) => {
 						this.settingsManager.setEnableSkillCommands(enabled);
@@ -3611,21 +3336,19 @@ export class InteractiveMode {
 					onSteeringModeChange: (mode) => {
 						this.session.setSteeringMode(mode);
 					},
-
 					onFollowUpModeChange: (mode) => {
 						this.session.setFollowUpMode(mode);
 					},
 					onTransportChange: (transport) => {
 						this.settingsManager.setTransport(transport);
 						this.session.agent.transport = transport;
-
-					}, 
+					},
 					onThinkingLevelChange: (level) => {
 						this.session.setThinkingLevel(level);
 						this.footer.invalidate();
 						this.updateEditorBorderColor();
 					},
-					onThemeChange: (themeName) => {   
+					onThemeChange: (themeName) => {
 						const result = setTheme(themeName, true);
 						this.settingsManager.setTheme(themeName);
 						this.ui.invalidate();
@@ -3637,8 +3360,8 @@ export class InteractiveMode {
 						const result = setTheme(themeName, true);
 						if (result.success) {
 							this.ui.invalidate();
-							this.ui.requestRender(); 
-						} 
+							this.ui.requestRender();
+						}
 					},
 					onHideThinkingBlockChange: (hidden) => {
 						this.hideThinkingBlock = hidden;
@@ -3647,33 +3370,31 @@ export class InteractiveMode {
 							if (child instanceof AssistantMessageComponent) {
 								child.setHideThinkingBlock(hidden);
 							}
-						}   
-
+						}
 						this.chatContainer.clear();
 						this.rebuildChatFromMessages();
 					},
 					onCollapseChangelogChange: (collapsed) => {
-						this.settingsManager.setCollapseChangelog(collapsed);  
+						this.settingsManager.setCollapseChangelog(collapsed);
 					},
 					onQuietStartupChange: (enabled) => {
-						this.settingsManager.setQuietStartup(enabled);   
+						this.settingsManager.setQuietStartup(enabled);
 					},
 					onDoubleEscapeActionChange: (action) => {
 						this.settingsManager.setDoubleEscapeAction(action);
-					}, 
+					},
 					onTreeFilterModeChange: (mode) => {
-
 						this.settingsManager.setTreeFilterMode(mode);
 					},
 					onShowHardwareCursorChange: (enabled) => {
 						this.settingsManager.setShowHardwareCursor(enabled);
-						this.ui.setShowHardwareCursor(enabled);   
+						this.ui.setShowHardwareCursor(enabled);
 					},
 					onEditorPaddingXChange: (padding) => {
 						this.settingsManager.setEditorPaddingX(padding);
 						this.defaultEditor.setPaddingX(padding);
-						if (this.editor !== this.defaultEditor && this.editor.setPaddingX !== undefined) {  
-							this.editor.setPaddingX(padding);  
+						if (this.editor !== this.defaultEditor && this.editor.setPaddingX !== undefined) {
+							this.editor.setPaddingX(padding);
 						}
 					},
 					onAutocompleteMaxVisibleChange: (maxVisible) => {
@@ -3682,26 +3403,23 @@ export class InteractiveMode {
 						if (this.editor !== this.defaultEditor && this.editor.setAutocompleteMaxVisible !== undefined) {
 							this.editor.setAutocompleteMaxVisible(maxVisible);
 						}
-
 					},
 					onClearOnShrinkChange: (enabled) => {
 						this.settingsManager.setClearOnShrink(enabled);
-						this.ui.setClearOnShrink(enabled);   
+						this.ui.setClearOnShrink(enabled);
 					},
-					onCancel: () => {   
+					onCancel: () => {
 						done();
-						this.ui.requestRender(); 
+						this.ui.requestRender();
 					},
-				}, 
+				},
 			);
 			return { component: selector, focus: selector.getSettingsList() };
-		}); 
-
+		});
 	}
 
 	private async handleModelCommand(searchTerm?: string): Promise<void> {
 		if (!searchTerm) {
-
 			this.showModelSelector();
 			return;
 		}
@@ -3710,9 +3428,8 @@ export class InteractiveMode {
 		if (model) {
 			try {
 				await this.session.setModel(model);
-
 				this.footer.invalidate();
-				this.updateEditorBorderColor();   
+				this.updateEditorBorderColor();
 				this.showStatus(`Model: ${model.id}`);
 				this.checkDaxnutsEasterEgg(model);
 			} catch (error) {
@@ -3722,18 +3439,16 @@ export class InteractiveMode {
 		}
 
 		this.showModelSelector(searchTerm);
-
 	}
 
 	private async findExactModelMatch(searchTerm: string): Promise<Model<any> | undefined> {
-
 		const models = await this.getModelCandidates();
 		return findExactModelReferenceMatch(searchTerm, models);
-	}   
+	}
 
 	private async getModelCandidates(): Promise<Model<any>[]> {
 		if (this.session.scopedModels.length > 0) {
-			return this.session.scopedModels.map((scoped) => scoped.model); 
+			return this.session.scopedModels.map((scoped) => scoped.model);
 		}
 
 		this.session.modelRegistry.refresh();
@@ -3741,9 +3456,7 @@ export class InteractiveMode {
 			return await this.session.modelRegistry.getAvailable();
 		} catch {
 			return [];
-
 		}
-
 	}
 
 	/** Update the footer's available provider count from current model candidates */
@@ -3756,52 +3469,40 @@ export class InteractiveMode {
 	private showModelSelector(initialSearchInput?: string): void {
 		this.showSelector((done) => {
 			const selector = new ModelSelectorComponent(
-
 				this.ui,
-
 				this.session.model,
 				this.settingsManager,
-
 				this.session.modelRegistry,
-
 				this.session.scopedModels,
 				async (model) => {
 					try {
-						await this.session.setModel(model); 
-
+						await this.session.setModel(model);
 						this.footer.invalidate();
 						this.updateEditorBorderColor();
-						done();  
+						done();
 						this.showStatus(`Model: ${model.id}`);
 						this.checkDaxnutsEasterEgg(model);
 					} catch (error) {
-						done(); 
+						done();
 						this.showError(error instanceof Error ? error.message : String(error));
 					}
-
 				},
 				() => {
-
 					done();
 					this.ui.requestRender();
 				},
-
 				initialSearchInput,
-
 			);
-
 			return { component: selector, focus: selector };
 		});
 	}
 
 	private async showModelsSelector(): Promise<void> {
 		// Get all available models
-
 		this.session.modelRegistry.refresh();
 		const allModels = this.session.modelRegistry.getAvailable();
 
 		if (allModels.length === 0) {
-
 			this.showStatus("No models available");
 			return;
 		}
@@ -3810,18 +3511,18 @@ export class InteractiveMode {
 		const sessionScopedModels = this.session.scopedModels;
 		const hasSessionScope = sessionScopedModels.length > 0;
 
-		// Build enabled model IDs from session state or settings  
+		// Build enabled model IDs from session state or settings
 		const enabledModelIds = new Set<string>();
 		let hasFilter = false;
 
 		if (hasSessionScope) {
-			// Use current session's scoped models 
+			// Use current session's scoped models
 			for (const sm of sessionScopedModels) {
 				enabledModelIds.add(`${sm.model.provider}/${sm.model.id}`);
 			}
 			hasFilter = true;
 		} else {
-			// Fall back to settings 
+			// Fall back to settings
 			const patterns = this.settingsManager.getEnabledModels();
 			if (patterns !== undefined && patterns.length > 0) {
 				hasFilter = true;
@@ -3838,60 +3539,52 @@ export class InteractiveMode {
 
 		// Helper to update session's scoped models (session-only, no persist)
 		const updateSessionModels = async (enabledIds: Set<string>) => {
-
 			if (enabledIds.size > 0 && enabledIds.size < allModels.length) {
 				const newScopedModels = await resolveModelScope(Array.from(enabledIds), this.session.modelRegistry);
 				this.session.setScopedModels(
-					newScopedModels.map((sm) => ({  
-
+					newScopedModels.map((sm) => ({
 						model: sm.model,
-						thinkingLevel: sm.thinkingLevel, 
+						thinkingLevel: sm.thinkingLevel,
 					})),
-
 				);
 			} else {
 				// All enabled or none enabled = no filter
 				this.session.setScopedModels([]);
 			}
 			await this.updateAvailableProviderCount();
-
 			this.ui.requestRender();
-		}; 
+		};
 
 		this.showSelector((done) => {
 			const selector = new ScopedModelsSelectorComponent(
 				{
-
 					allModels,
 					enabledModelIds: currentEnabledIds,
 					hasEnabledModelsFilter: currentHasFilter,
 				},
 				{
 					onModelToggle: async (modelId, enabled) => {
-						if (enabled) {  
+						if (enabled) {
 							currentEnabledIds.add(modelId);
 						} else {
-							currentEnabledIds.delete(modelId); 
+							currentEnabledIds.delete(modelId);
 						}
 						currentHasFilter = true;
 						await updateSessionModels(currentEnabledIds);
 					},
-					onEnableAll: async (allModelIds) => { 
+					onEnableAll: async (allModelIds) => {
 						currentEnabledIds.clear();
 						for (const id of allModelIds) {
 							currentEnabledIds.add(id);
 						}
-
 						currentHasFilter = false;
-
 						await updateSessionModels(currentEnabledIds);
 					},
 					onClearAll: async () => {
 						currentEnabledIds.clear();
-
 						currentHasFilter = true;
 						await updateSessionModels(currentEnabledIds);
-					}, 
+					},
 					onToggleProvider: async (_provider, modelIds, enabled) => {
 						for (const id of modelIds) {
 							if (enabled) {
@@ -3900,7 +3593,6 @@ export class InteractiveMode {
 								currentEnabledIds.delete(id);
 							}
 						}
-
 						currentHasFilter = true;
 						await updateSessionModels(currentEnabledIds);
 					},
@@ -3910,13 +3602,12 @@ export class InteractiveMode {
 							enabledIds.length === allModels.length
 								? undefined // All enabled = clear filter
 								: enabledIds;
-
 						this.settingsManager.setEnabledModels(newPatterns);
 						this.showStatus("Model selection saved to settings");
 					},
 					onCancel: () => {
 						done();
-						this.ui.requestRender();  
+						this.ui.requestRender();
 					},
 				},
 			);
@@ -3924,8 +3615,7 @@ export class InteractiveMode {
 		});
 	}
 
-	private showUserMessageSelector(): void {   
-
+	private showUserMessageSelector(): void {
 		const userMessages = this.session.getUserMessagesForForking();
 
 		if (userMessages.length === 0) {
@@ -3933,13 +3623,13 @@ export class InteractiveMode {
 			return;
 		}
 
-		this.showSelector((done) => {  
-			const selector = new UserMessageSelectorComponent(   
-				userMessages.map((m) => ({ id: m.entryId, text: m.text })),   
+		this.showSelector((done) => {
+			const selector = new UserMessageSelectorComponent(
+				userMessages.map((m) => ({ id: m.entryId, text: m.text })),
 				async (entryId) => {
 					const result = await this.runtimeHost.fork(entryId);
 					if (result.cancelled) {
-						done(); 
+						done();
 						this.ui.requestRender();
 						return;
 					}
@@ -3947,18 +3637,16 @@ export class InteractiveMode {
 					this.renderCurrentSessionState();
 					this.editor.setText(result.selectedText ?? "");
 					done();
-					this.showStatus("Branched to new session"); 
-
+					this.showStatus("Branched to new session");
 				},
 				() => {
 					done();
 					this.ui.requestRender();
 				},
-
 			);
 			return { component: selector, focus: selector.getMessageList() };
-		}); 
-	}  
+		});
+	}
 
 	private showTreeSelector(initialSelectedId?: string): void {
 		const tree = this.sessionManager.getTree();
@@ -3966,9 +3654,7 @@ export class InteractiveMode {
 		const initialFilterMode = this.settingsManager.getTreeFilterMode();
 
 		if (tree.length === 0) {
-
 			this.showStatus("No entries in session");
-
 			return;
 		}
 
@@ -3978,11 +3664,10 @@ export class InteractiveMode {
 				realLeafId,
 				this.ui.terminal.rows,
 				async (entryId) => {
-					// Selecting the current leaf is a no-op (already there)  
+					// Selecting the current leaf is a no-op (already there)
 					if (entryId === realLeafId) {
-
 						done();
-						this.showStatus("Already at this point"); 
+						this.showStatus("Already at this point");
 						return;
 					}
 
@@ -3991,13 +3676,12 @@ export class InteractiveMode {
 
 					// Loop until user makes a complete choice or cancels to tree
 					let wantsSummary = false;
-
 					let customInstructions: string | undefined;
 
 					// Check if we should skip the prompt (user preference to always default to no summary)
 					if (!this.settingsManager.getBranchSummarySkipPrompt()) {
 						while (true) {
-							const summaryChoice = await this.showExtensionSelector("Summarize branch?", [  
+							const summaryChoice = await this.showExtensionSelector("Summarize branch?", [
 								"No summary",
 								"Summarize",
 								"Summarize with custom prompt",
@@ -4014,7 +3698,6 @@ export class InteractiveMode {
 							if (summaryChoice === "Summarize with custom prompt") {
 								customInstructions = await this.showExtensionEditor("Custom summarization instructions");
 								if (customInstructions === undefined) {
-
 									// User cancelled - loop back to summary selector
 									continue;
 								}
@@ -4029,21 +3712,18 @@ export class InteractiveMode {
 					let summaryLoader: Loader | undefined;
 					const originalOnEscape = this.defaultEditor.onEscape;
 
-					if (wantsSummary) {  
+					if (wantsSummary) {
 						this.defaultEditor.onEscape = () => {
 							this.session.abortBranchSummary();
 						};
-
-						this.chatContainer.addChild(new Spacer(1));   
+						this.chatContainer.addChild(new Spacer(1));
 						summaryLoader = new Loader(
-							this.ui, 
+							this.ui,
 							(spinner) => theme.fg("accent", spinner),
 							(text) => theme.fg("muted", text),
 							`Summarizing branch... (${keyText("app.interrupt")} to cancel)`,
 						);
-
 						this.statusContainer.addChild(summaryLoader);
-
 						this.ui.requestRender();
 					}
 
@@ -4060,31 +3740,27 @@ export class InteractiveMode {
 							return;
 						}
 						if (result.cancelled) {
-
 							this.showStatus("Navigation cancelled");
 							return;
 						}
 
 						// Update UI
-
 						this.chatContainer.clear();
 						this.renderInitialMessages();
-						if (result.editorText && !this.editor.getText().trim()) {   
+						if (result.editorText && !this.editor.getText().trim()) {
 							this.editor.setText(result.editorText);
 						}
 						this.showStatus("Navigated to selected point");
-					} catch (error) {  
+					} catch (error) {
 						this.showError(error instanceof Error ? error.message : String(error));
 					} finally {
-						if (summaryLoader) { 
+						if (summaryLoader) {
 							summaryLoader.stop();
-
 							this.statusContainer.clear();
 						}
 						this.defaultEditor.onEscape = originalOnEscape;
 					}
-
-				},   
+				},
 				() => {
 					done();
 					this.ui.requestRender();
@@ -4100,21 +3776,20 @@ export class InteractiveMode {
 		});
 	}
 
-	private showSessionSelector(): void {   
-		this.showSelector((done) => {   
+	private showSessionSelector(): void {
+		this.showSelector((done) => {
 			const selector = new SessionSelectorComponent(
 				(onProgress) =>
 					SessionManager.list(this.sessionManager.getCwd(), this.sessionManager.getSessionDir(), onProgress),
 				SessionManager.listAll,
 				async (sessionPath) => {
 					done();
-					await this.handleResumeSession(sessionPath);  
-				},   
-
+					await this.handleResumeSession(sessionPath);
+				},
 				() => {
 					done();
 					this.ui.requestRender();
-				},   
+				},
 				() => {
 					void this.shutdown();
 				},
@@ -4125,17 +3800,15 @@ export class InteractiveMode {
 						if (!next) return;
 						const mgr = SessionManager.open(sessionFilePath);
 						mgr.appendSessionInfo(next);
-
 					},
 					showRenameHint: true,
 					keybindings: this.keybindings,
 				},
 
 				this.sessionManager.getSessionFile(),
-
 			);
 			return { component: selector, focus: selector };
-		}); 
+		});
 	}
 
 	private async handleResumeSession(sessionPath: string): Promise<void> {
@@ -4146,43 +3819,36 @@ export class InteractiveMode {
 		this.statusContainer.clear();
 		const result = await this.runtimeHost.switchSession(sessionPath);
 		if (result.cancelled) {
-			return;  
-
+			return;
 		}
 		await this.handleRuntimeSessionChange();
 		this.renderCurrentSessionState();
-		this.showStatus("Resumed session");  
+		this.showStatus("Resumed session");
 	}
 
 	private async showOAuthSelector(mode: "login" | "logout"): Promise<void> {
-		if (mode === "logout") { 
+		if (mode === "logout") {
 			const providers = this.session.modelRegistry.authStorage.list();
 			const loggedInProviders = providers.filter(
 				(p) => this.session.modelRegistry.authStorage.get(p)?.type === "oauth",
 			);
-
 			if (loggedInProviders.length === 0) {
 				this.showStatus("No OAuth providers logged in. Use /login first.");
-
 				return;
 			}
-
 		}
 
 		this.showSelector((done) => {
-
 			const selector = new OAuthSelectorComponent(
 				mode,
 				this.session.modelRegistry.authStorage,
 				async (providerId: string) => {
-
 					done();
 
-					if (mode === "login") {   
+					if (mode === "login") {
 						await this.showLoginDialog(providerId);
 					} else {
 						// Logout flow
-
 						const providerInfo = this.session.modelRegistry.authStorage
 							.getOAuthProviders()
 							.find((p) => p.id === providerId);
@@ -4192,8 +3858,7 @@ export class InteractiveMode {
 							this.session.modelRegistry.authStorage.logout(providerId);
 							this.session.modelRegistry.refresh();
 							await this.updateAvailableProviderCount();
-							this.showStatus(`Logged out of ${providerName}`); 
-
+							this.showStatus(`Logged out of ${providerName}`);
 						} catch (error: unknown) {
 							this.showError(`Logout failed: ${error instanceof Error ? error.message : String(error)}`);
 						}
@@ -4201,15 +3866,14 @@ export class InteractiveMode {
 				},
 				() => {
 					done();
-					this.ui.requestRender(); 
-				},  
+					this.ui.requestRender();
+				},
 			);
 			return { component: selector, focus: selector };
-
 		});
 	}
 
-	private async showLoginDialog(providerId: string): Promise<void> {  
+	private async showLoginDialog(providerId: string): Promise<void> {
 		const providerInfo = this.session.modelRegistry.authStorage.getOAuthProviders().find((p) => p.id === providerId);
 		const providerName = providerInfo?.name || providerId;
 
@@ -4218,14 +3882,12 @@ export class InteractiveMode {
 
 		// Create login dialog component
 		const dialog = new LoginDialogComponent(this.ui, providerId, (_success, _message) => {
-
-			// Completion handled below   
-		});   
+			// Completion handled below
+		});
 
 		// Show dialog in editor container
 		this.editorContainer.clear();
 		this.editorContainer.addChild(dialog);
-
 		this.ui.setFocus(dialog);
 		this.ui.requestRender();
 
@@ -4234,16 +3896,13 @@ export class InteractiveMode {
 		let manualCodeReject: ((err: Error) => void) | undefined;
 		const manualCodePromise = new Promise<string>((resolve, reject) => {
 			manualCodeResolve = resolve;
-
 			manualCodeReject = reject;
 		});
 
 		// Restore editor helper
-
 		const restoreEditor = () => {
 			this.editorContainer.clear();
-
-			this.editorContainer.addChild(this.editor); 
+			this.editorContainer.addChild(this.editor);
 			this.ui.setFocus(this.editor);
 			this.ui.requestRender();
 		};
@@ -4253,18 +3912,16 @@ export class InteractiveMode {
 				onAuth: (info: { url: string; instructions?: string }) => {
 					dialog.showAuth(info.url, info.instructions);
 
-					if (usesCallbackServer) {  
+					if (usesCallbackServer) {
 						// Show input for manual paste, racing with callback
 						dialog
 							.showManualInput("Paste redirect URL below, or complete login in browser:")
 							.then((value) => {
-								if (value && manualCodeResolve) {  
+								if (value && manualCodeResolve) {
 									manualCodeResolve(value);
 									manualCodeResolve = undefined;
-
 								}
 							})
-
 							.catch(() => {
 								if (manualCodeReject) {
 									manualCodeReject(new Error("Login cancelled"));
@@ -4279,7 +3936,7 @@ export class InteractiveMode {
 				},
 
 				onPrompt: async (prompt: { message: string; placeholder?: string }) => {
-					return dialog.showPrompt(prompt.message, prompt.placeholder); 
+					return dialog.showPrompt(prompt.message, prompt.placeholder);
 				},
 
 				onProgress: (message: string) => {
@@ -4323,13 +3980,12 @@ export class InteractiveMode {
 
 		const loader = new BorderedLoader(
 			this.ui,
-			theme, 
-			"Reloading keybindings, extensions, skills, prompts, themes...", 
+			theme,
+			"Reloading keybindings, extensions, skills, prompts, themes...",
 			{
 				cancellable: false,
 			},
 		);
-
 		const previousEditor = this.editor;
 		this.editorContainer.clear();
 		this.editorContainer.addChild(loader);
@@ -4359,16 +4015,15 @@ export class InteractiveMode {
 			this.defaultEditor.setPaddingX(editorPaddingX);
 			this.defaultEditor.setAutocompleteMaxVisible(autocompleteMaxVisible);
 			if (this.editor !== this.defaultEditor) {
-
 				this.editor.setPaddingX?.(editorPaddingX);
 				this.editor.setAutocompleteMaxVisible?.(autocompleteMaxVisible);
 			}
-			this.ui.setShowHardwareCursor(this.settingsManager.getShowHardwareCursor());  
+			this.ui.setShowHardwareCursor(this.settingsManager.getShowHardwareCursor());
 			this.ui.setClearOnShrink(this.settingsManager.getClearOnShrink());
 			this.setupAutocomplete(this.fdPath);
 			const runner = this.session.extensionRunner;
 			if (runner) {
-				this.setupExtensionShortcuts(runner);  
+				this.setupExtensionShortcuts(runner);
 			}
 			this.rebuildChatFromMessages();
 			dismissLoader(this.editor as Component);
@@ -4376,8 +4031,7 @@ export class InteractiveMode {
 				force: false,
 				showDiagnosticsWhenQuiet: true,
 			});
-
-			const modelsJsonError = this.session.modelRegistry.getError();   
+			const modelsJsonError = this.session.modelRegistry.getError();
 			if (modelsJsonError) {
 				this.showError(`models.json error: ${modelsJsonError}`);
 			}
@@ -4385,7 +4039,6 @@ export class InteractiveMode {
 		} catch (error) {
 			dismissLoader(previousEditor as Component);
 			this.showError(`Reload failed: ${error instanceof Error ? error.message : String(error)}`);
-
 		}
 	}
 
@@ -4404,14 +4057,12 @@ export class InteractiveMode {
 		} catch (error: unknown) {
 			this.showError(`Failed to export session: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}
-
-	}  
+	}
 
 	private async handleImportCommand(text: string): Promise<void> {
 		const parts = text.split(/\s+/);
 		if (parts.length < 2 || !parts[1]) {
 			this.showError("Usage: /import <path.jsonl>");
-
 			return;
 		}
 		const inputPath = parts[1];
@@ -4426,49 +4077,41 @@ export class InteractiveMode {
 			if (this.loadingAnimation) {
 				this.loadingAnimation.stop();
 				this.loadingAnimation = undefined;
-			}  
-
+			}
 			this.statusContainer.clear();
 			const result = await this.runtimeHost.importFromJsonl(inputPath);
 			if (result.cancelled) {
 				this.showStatus("Import cancelled");
 				return;
-			}   
-
+			}
 			await this.handleRuntimeSessionChange();
-
 			this.renderCurrentSessionState();
-			this.showStatus(`Session imported from: ${inputPath}`);  
+			this.showStatus(`Session imported from: ${inputPath}`);
 		} catch (error: unknown) {
 			this.showError(`Failed to import session: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}
 	}
 
 	private async handleShareCommand(): Promise<void> {
-		// Check if gh is available and logged in 
+		// Check if gh is available and logged in
 		try {
-			const authResult = spawnSync("gh", ["auth", "status"], { encoding: "utf-8" });  
-
-			if (authResult.status !== 0) {   
+			const authResult = spawnSync("gh", ["auth", "status"], { encoding: "utf-8" });
+			if (authResult.status !== 0) {
 				this.showError("GitHub CLI is not logged in. Run 'gh auth login' first.");
-				return;  
-			}   
-
+				return;
+			}
 		} catch {
 			this.showError("GitHub CLI (gh) is not installed. Install it from https://cli.github.com/");
-			return; 
-		} 
+			return;
+		}
 
-		// Export to a temp file   
+		// Export to a temp file
 		const tmpFile = path.join(os.tmpdir(), "session.html");
-
 		try {
-			await this.session.exportToHtml(tmpFile); 
-
+			await this.session.exportToHtml(tmpFile);
 		} catch (error: unknown) {
 			this.showError(`Failed to export session: ${error instanceof Error ? error.message : "Unknown error"}`);
 			return;
-
 		}
 
 		// Show cancellable loader, replacing the editor
@@ -4476,18 +4119,16 @@ export class InteractiveMode {
 		this.editorContainer.clear();
 		this.editorContainer.addChild(loader);
 		this.ui.setFocus(loader);
-		this.ui.requestRender();  
+		this.ui.requestRender();
 
 		const restoreEditor = () => {
-
 			loader.dispose();
 			this.editorContainer.clear();
 			this.editorContainer.addChild(this.editor);
 			this.ui.setFocus(this.editor);
 			try {
 				fs.unlinkSync(tmpFile);
-			} catch {  
-
+			} catch {
 				// Ignore cleanup errors
 			}
 		};
@@ -4503,16 +4144,14 @@ export class InteractiveMode {
 
 		try {
 			const result = await new Promise<{ stdout: string; stderr: string; code: number | null }>((resolve) => {
-
 				proc = spawn("gh", ["gist", "create", "--public=false", tmpFile]);
 				let stdout = "";
-
 				let stderr = "";
-				proc.stdout?.on("data", (data) => { 
+				proc.stdout?.on("data", (data) => {
 					stdout += data.toString();
 				});
 				proc.stderr?.on("data", (data) => {
-					stderr += data.toString();  
+					stderr += data.toString();
 				});
 				proc.on("close", (code) => resolve({ stdout, stderr, code }));
 			});
@@ -4529,8 +4168,7 @@ export class InteractiveMode {
 
 			// Extract gist ID from the URL returned by gh
 			// gh returns something like: https://gist.github.com/username/GIST_ID
-
-			const gistUrl = result.stdout?.trim();  
+			const gistUrl = result.stdout?.trim();
 			const gistId = gistUrl?.split("/").pop();
 			if (!gistId) {
 				this.showError("Failed to parse gist ID from gh output");
@@ -4541,17 +4179,14 @@ export class InteractiveMode {
 			const previewUrl = getShareViewerUrl(gistId);
 			this.showStatus(`Share URL: ${previewUrl}\nGist: ${gistUrl}`);
 		} catch (error: unknown) {
-
 			if (!loader.signal.aborted) {
 				restoreEditor();
 				this.showError(`Failed to create gist: ${error instanceof Error ? error.message : "Unknown error"}`);
-
-			}   
-
+			}
 		}
-	} 
+	}
 
-	private async handleCopyCommand(): Promise<void> {   
+	private async handleCopyCommand(): Promise<void> {
 		const text = this.session.getLastAssistantText();
 		if (!text) {
 			this.showError("No agent messages to copy yet.");
@@ -4573,12 +4208,10 @@ export class InteractiveMode {
 			if (currentName) {
 				this.chatContainer.addChild(new Spacer(1));
 				this.chatContainer.addChild(new Text(theme.fg("dim", `Session name: ${currentName}`), 1, 0));
-			} else { 
+			} else {
 				this.showWarning("Usage: /name <name>");
-
 			}
 			this.ui.requestRender();
-
 			return;
 		}
 
@@ -4595,26 +4228,22 @@ export class InteractiveMode {
 
 		let info = `${theme.bold("Session Info")}\n\n`;
 		if (sessionName) {
-
 			info += `${theme.fg("dim", "Name:")} ${sessionName}\n`;
-
 		}
 		info += `${theme.fg("dim", "File:")} ${stats.sessionFile ?? "In-memory"}\n`;
 		info += `${theme.fg("dim", "ID:")} ${stats.sessionId}\n\n`;
-		info += `${theme.bold("Messages")}\n`;  
+		info += `${theme.bold("Messages")}\n`;
 		info += `${theme.fg("dim", "User:")} ${stats.userMessages}\n`;
 		info += `${theme.fg("dim", "Assistant:")} ${stats.assistantMessages}\n`;
 		info += `${theme.fg("dim", "Tool Calls:")} ${stats.toolCalls}\n`;
 		info += `${theme.fg("dim", "Tool Results:")} ${stats.toolResults}\n`;
 		info += `${theme.fg("dim", "Total:")} ${stats.totalMessages}\n\n`;
-		info += `${theme.bold("Tokens")}\n`;   
-
+		info += `${theme.bold("Tokens")}\n`;
 		info += `${theme.fg("dim", "Input:")} ${stats.tokens.input.toLocaleString()}\n`;
-		info += `${theme.fg("dim", "Output:")} ${stats.tokens.output.toLocaleString()}\n`;  
+		info += `${theme.fg("dim", "Output:")} ${stats.tokens.output.toLocaleString()}\n`;
 		if (stats.tokens.cacheRead > 0) {
 			info += `${theme.fg("dim", "Cache Read:")} ${stats.tokens.cacheRead.toLocaleString()}\n`;
-		}  
-
+		}
 		if (stats.tokens.cacheWrite > 0) {
 			info += `${theme.fg("dim", "Cache Write:")} ${stats.tokens.cacheWrite.toLocaleString()}\n`;
 		}
@@ -4622,19 +4251,17 @@ export class InteractiveMode {
 
 		if (stats.cost > 0) {
 			info += `\n${theme.bold("Cost")}\n`;
-
 			info += `${theme.fg("dim", "Total:")} ${stats.cost.toFixed(4)}`;
 		}
 
 		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new Text(info, 1, 0));   
-
+		this.chatContainer.addChild(new Text(info, 1, 0));
 		this.ui.requestRender();
 	}
 
-	private handleChangelogCommand(): void {  
-		const changelogPath = getChangelogPath();   
-		const allEntries = parseChangelog(changelogPath);  
+	private handleChangelogCommand(): void {
+		const changelogPath = getChangelogPath();
+		const allEntries = parseChangelog(changelogPath);
 
 		const changelogMarkdown =
 			allEntries.length > 0
@@ -4645,8 +4272,7 @@ export class InteractiveMode {
 				: "No changelog entries found.";
 
 		this.chatContainer.addChild(new Spacer(1));
-		this.chatContainer.addChild(new DynamicBorder()); 
-
+		this.chatContainer.addChild(new DynamicBorder());
 		this.chatContainer.addChild(new Text(theme.bold(theme.fg("accent", "What's New")), 1, 0));
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new Markdown(changelogMarkdown, 1, 1, this.getMarkdownThemeWithSettings()));
@@ -4658,40 +4284,35 @@ export class InteractiveMode {
 	 * Capitalize keybinding for display (e.g., "ctrl+c" -> "Ctrl+C").
 	 */
 	private capitalizeKey(key: string): string {
-
 		return key
 			.split("/")
 			.map((k) =>
 				k
 					.split("+")
-
 					.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
 					.join("+"),
 			)
-			.join("/"); 
+			.join("/");
 	}
 
-	/**   
-
+	/**
 	 * Get capitalized display string for an app keybinding action.
 	 */
 	private getAppKeyDisplay(action: AppKeybinding): string {
 		return this.capitalizeKey(keyText(action));
 	}
 
-	/**   
+	/**
 	 * Get capitalized display string for an editor keybinding action.
-	 */   
-	private getEditorKeyDisplay(action: Keybinding): string {   
-		return this.capitalizeKey(keyText(action));  
+	 */
+	private getEditorKeyDisplay(action: Keybinding): string {
+		return this.capitalizeKey(keyText(action));
 	}
 
 	private handleHotkeysCommand(): void {
 		// Navigation keybindings
 		const cursorUp = this.getEditorKeyDisplay("tui.editor.cursorUp");
-
 		const cursorDown = this.getEditorKeyDisplay("tui.editor.cursorDown");
-
 		const cursorLeft = this.getEditorKeyDisplay("tui.editor.cursorLeft");
 		const cursorRight = this.getEditorKeyDisplay("tui.editor.cursorRight");
 		const cursorWordLeft = this.getEditorKeyDisplay("tui.editor.cursorWordLeft");
@@ -4699,21 +4320,20 @@ export class InteractiveMode {
 		const cursorLineStart = this.getEditorKeyDisplay("tui.editor.cursorLineStart");
 		const cursorLineEnd = this.getEditorKeyDisplay("tui.editor.cursorLineEnd");
 		const jumpForward = this.getEditorKeyDisplay("tui.editor.jumpForward");
-		const jumpBackward = this.getEditorKeyDisplay("tui.editor.jumpBackward");  
+		const jumpBackward = this.getEditorKeyDisplay("tui.editor.jumpBackward");
 		const pageUp = this.getEditorKeyDisplay("tui.editor.pageUp");
 		const pageDown = this.getEditorKeyDisplay("tui.editor.pageDown");
 
 		// Editing keybindings
 		const submit = this.getEditorKeyDisplay("tui.input.submit");
 		const newLine = this.getEditorKeyDisplay("tui.input.newLine");
-		const deleteWordBackward = this.getEditorKeyDisplay("tui.editor.deleteWordBackward");   
-		const deleteWordForward = this.getEditorKeyDisplay("tui.editor.deleteWordForward"); 
+		const deleteWordBackward = this.getEditorKeyDisplay("tui.editor.deleteWordBackward");
+		const deleteWordForward = this.getEditorKeyDisplay("tui.editor.deleteWordForward");
 		const deleteToLineStart = this.getEditorKeyDisplay("tui.editor.deleteToLineStart");
 		const deleteToLineEnd = this.getEditorKeyDisplay("tui.editor.deleteToLineEnd");
 		const yank = this.getEditorKeyDisplay("tui.editor.yank");
 		const yankPop = this.getEditorKeyDisplay("tui.editor.yankPop");
 		const undo = this.getEditorKeyDisplay("tui.editor.undo");
-
 		const tab = this.getEditorKeyDisplay("tui.input.tab");
 
 		// App keybindings
@@ -4730,7 +4350,7 @@ export class InteractiveMode {
 		const cycleModelBackward = this.getAppKeyDisplay("app.model.cycleBackward");
 		const followUp = this.getAppKeyDisplay("app.message.followUp");
 		const dequeue = this.getAppKeyDisplay("app.message.dequeue");
-		const pasteImage = this.getAppKeyDisplay("app.clipboard.pasteImage"); 
+		const pasteImage = this.getAppKeyDisplay("app.clipboard.pasteImage");
 
 		let hotkeys = `
 **Navigation**
@@ -4745,7 +4365,7 @@ export class InteractiveMode {
 | \`${pageUp}\` / \`${pageDown}\` | Scroll by page |
 
 **Editing**
-| Key | Action |   
+| Key | Action |
 |-----|--------|
 | \`${submit}\` | Send message |
 | \`${newLine}\` | New line${process.platform === "win32" ? " (Ctrl+Enter on Windows Terminal)" : ""} |
@@ -4759,23 +4379,22 @@ export class InteractiveMode {
 
 **Other**
 | Key | Action |
-|-----|--------|   
+|-----|--------|
 | \`${tab}\` | Path completion / accept autocomplete |
 | \`${interrupt}\` | Cancel autocomplete / abort streaming |
 | \`${clear}\` | Clear editor (first) / exit (second) |
-
 | \`${exit}\` | Exit (when editor is empty) |
 | \`${suspend}\` | Suspend to background |
 | \`${cycleThinkingLevel}\` | Cycle thinking level |
 | \`${cycleModelForward}\` / \`${cycleModelBackward}\` | Cycle models |
-| \`${selectModel}\` | Open model selector | 
+| \`${selectModel}\` | Open model selector |
 | \`${expandTools}\` | Toggle tool output expansion |
 | \`${toggleThinking}\` | Toggle thinking block visibility |
 | \`${externalEditor}\` | Edit message in external editor |
 | \`${followUp}\` | Queue follow-up message |
 | \`${dequeue}\` | Restore queued messages |
 | \`${pasteImage}\` | Paste image from clipboard |
-| \`/\` | Slash commands |   
+| \`/\` | Slash commands |
 | \`!\` | Run bash command |
 | \`!!\` | Run bash command (excluded from context) |
 `;
@@ -4783,7 +4402,7 @@ export class InteractiveMode {
 		// Add extension-registered shortcuts
 		const extensionRunner = this.session.extensionRunner;
 		if (extensionRunner) {
-			const shortcuts = extensionRunner.getShortcuts(this.keybindings.getEffectiveConfig());   
+			const shortcuts = extensionRunner.getShortcuts(this.keybindings.getEffectiveConfig());
 			if (shortcuts.size > 0) {
 				hotkeys += `
 **Extensions**
@@ -4792,13 +4411,13 @@ export class InteractiveMode {
 `;
 				for (const [key, shortcut] of shortcuts) {
 					const description = shortcut.description ?? shortcut.extensionPath;
-					const keyDisplay = key.replace(/\b\w/g, (c) => c.toUpperCase()); 
+					const keyDisplay = key.replace(/\b\w/g, (c) => c.toUpperCase());
 					hotkeys += `| \`${keyDisplay}\` | ${description} |\n`;
 				}
 			}
 		}
 
-		this.chatContainer.addChild(new Spacer(1)); 
+		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder());
 		this.chatContainer.addChild(new Text(theme.bold(theme.fg("accent", "Keyboard Shortcuts")), 1, 0));
 		this.chatContainer.addChild(new Spacer(1));
@@ -4809,20 +4428,18 @@ export class InteractiveMode {
 
 	private async handleClearCommand(): Promise<void> {
 		if (this.loadingAnimation) {
-			this.loadingAnimation.stop();  
+			this.loadingAnimation.stop();
 			this.loadingAnimation = undefined;
 		}
 		this.statusContainer.clear();
 		const result = await this.runtimeHost.newSession();
 		if (result.cancelled) {
-
 			return;
-		}   
+		}
 		await this.handleRuntimeSessionChange();
 		this.renderCurrentSessionState();
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new Text(`${theme.fg("accent", "✓ New session started")}`, 1, 1));
-
 		this.ui.requestRender();
 	}
 
@@ -4832,10 +4449,8 @@ export class InteractiveMode {
 		const allLines = this.ui.render(width);
 
 		const debugLogPath = getDebugLogPath();
-
-		const debugData = [  
+		const debugData = [
 			`Debug output at ${new Date().toISOString()}`,
-
 			`Terminal: ${width}x${height}`,
 			`Total lines: ${allLines.length}`,
 			"",
@@ -4843,7 +4458,6 @@ export class InteractiveMode {
 			...allLines.map((line, idx) => {
 				const vw = visibleWidth(line);
 				const escaped = JSON.stringify(line);
-
 				return `[${idx}] (w=${vw}) ${escaped}`;
 			}),
 			"",
@@ -4853,13 +4467,11 @@ export class InteractiveMode {
 		].join("\n");
 
 		fs.mkdirSync(path.dirname(debugLogPath), { recursive: true });
-
 		fs.writeFileSync(debugLogPath, debugData);
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(
 			new Text(`${theme.fg("accent", "✓ Debug log written")}\n${theme.fg("muted", debugLogPath)}`, 1, 1),
-
 		);
 		this.ui.requestRender();
 	}
@@ -4878,7 +4490,6 @@ export class InteractiveMode {
 
 	private checkDaxnutsEasterEgg(model: { provider: string; id: string }): void {
 		if (model.provider === "opencode" && model.id.toLowerCase().includes("kimi-k2.5")) {
-
 			this.handleDaxnuts();
 		}
 	}
@@ -4888,9 +4499,7 @@ export class InteractiveMode {
 
 		// Emit user_bash event to let extensions intercept
 		const eventResult = extensionRunner
-
-			? await extensionRunner.emitUserBash({   
-
+			? await extensionRunner.emitUserBash({
 					type: "user_bash",
 					command,
 					excludeFromContext,
@@ -4898,7 +4507,7 @@ export class InteractiveMode {
 				})
 			: undefined;
 
-		// If extension returned a full result, use it directly 
+		// If extension returned a full result, use it directly
 		if (eventResult?.result) {
 			const result = eventResult.result;
 
@@ -4924,7 +4533,6 @@ export class InteractiveMode {
 
 			// Record the result in session
 			this.session.recordBashResult(command, result, { excludeFromContext });
-
 			this.bashComponent = undefined;
 			this.ui.requestRender();
 			return;
@@ -4932,16 +4540,14 @@ export class InteractiveMode {
 
 		// Normal execution path (possibly with custom operations)
 		const isDeferred = this.session.isStreaming;
-		this.bashComponent = new BashExecutionComponent(command, this.ui, excludeFromContext); 
+		this.bashComponent = new BashExecutionComponent(command, this.ui, excludeFromContext);
 
 		if (isDeferred) {
 			// Show in pending area when agent is streaming
 			this.pendingMessagesContainer.addChild(this.bashComponent);
 			this.pendingBashComponents.push(this.bashComponent);
 		} else {
-
 			// Show in chat immediately when agent is idle
-
 			this.chatContainer.addChild(this.bashComponent);
 		}
 		this.ui.requestRender();
@@ -4954,7 +4560,6 @@ export class InteractiveMode {
 						this.bashComponent.appendOutput(chunk);
 						this.ui.requestRender();
 					}
-
 				},
 				{ excludeFromContext, operations: eventResult?.operations },
 			);
@@ -4970,13 +4575,12 @@ export class InteractiveMode {
 		} catch (error) {
 			if (this.bashComponent) {
 				this.bashComponent.setComplete(undefined, false);
-
 			}
 			this.showError(`Bash command failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}
 
 		this.bashComponent = undefined;
-		this.ui.requestRender();   
+		this.ui.requestRender();
 	}
 
 	private async handleCompactCommand(customInstructions?: string): Promise<void> {
@@ -4985,13 +4589,11 @@ export class InteractiveMode {
 
 		if (messageCount < 2) {
 			this.showWarning("Nothing to compact (no messages yet)");
-
 			return;
 		}
 
 		if (this.loadingAnimation) {
 			this.loadingAnimation.stop();
-
 			this.loadingAnimation = undefined;
 		}
 		this.statusContainer.clear();
@@ -4999,29 +4601,24 @@ export class InteractiveMode {
 		try {
 			await this.session.compact(customInstructions);
 		} catch {
-
 			// Ignore, will be emitted as an event
-
 		}
 	}
 
 	stop(): void {
 		if (this.loadingAnimation) {
 			this.loadingAnimation.stop();
-			this.loadingAnimation = undefined;  
+			this.loadingAnimation = undefined;
 		}
-
 		this.clearExtensionTerminalInputListeners();
 		this.footer.dispose();
 		this.footerDataProvider.dispose();
-		if (this.unsubscribe) {  
+		if (this.unsubscribe) {
 			this.unsubscribe();
-
-		} 
+		}
 		if (this.isInitialized) {
 			this.ui.stop();
 			this.isInitialized = false;
 		}
-
 	}
-} 
+}

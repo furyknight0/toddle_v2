@@ -6,8 +6,7 @@ import { getOAuthProvider, getOAuthProviders } from "./utils/oauth/index.js";
 import type { OAuthCredentials, OAuthProviderId } from "./utils/oauth/types.js";
 
 const AUTH_FILE = "auth.json";
-
-const PROVIDERS = getOAuthProviders();  
+const PROVIDERS = getOAuthProviders();
 
 function prompt(rl: ReturnType<typeof createInterface>, question: string): Promise<string> {
 	return new Promise((resolve) => rl.question(question, resolve));
@@ -16,7 +15,7 @@ function prompt(rl: ReturnType<typeof createInterface>, question: string): Promi
 function loadAuth(): Record<string, { type: "oauth" } & OAuthCredentials> {
 	if (!existsSync(AUTH_FILE)) return {};
 	try {
-		return JSON.parse(readFileSync(AUTH_FILE, "utf-8"));   
+		return JSON.parse(readFileSync(AUTH_FILE, "utf-8"));
 	} catch {
 		return {};
 	}
@@ -24,15 +23,13 @@ function loadAuth(): Record<string, { type: "oauth" } & OAuthCredentials> {
 
 function saveAuth(auth: Record<string, { type: "oauth" } & OAuthCredentials>): void {
 	writeFileSync(AUTH_FILE, JSON.stringify(auth, null, 2), "utf-8");
-}   
+}
 
-async function login(providerId: OAuthProviderId): Promise<void> { 
+async function login(providerId: OAuthProviderId): Promise<void> {
 	const provider = getOAuthProvider(providerId);
 	if (!provider) {
 		console.error(`Unknown provider: ${providerId}`);
-
-		process.exit(1);  
-
+		process.exit(1);
 	}
 
 	const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -59,11 +56,10 @@ async function login(providerId: OAuthProviderId): Promise<void> {
 	} finally {
 		rl.close();
 	}
-}  
+}
 
-async function main(): Promise<void> {  
+async function main(): Promise<void> {
 	const args = process.argv.slice(2);
-
 	const command = args[0];
 
 	if (!command || command === "help" || command === "--help" || command === "-h") {
@@ -71,18 +67,17 @@ async function main(): Promise<void> {
 		console.log(`Usage: npx @mariozechner/pi-ai <command> [provider]
 
 Commands:
-  login [provider]  Login to an OAuth provider 
+  login [provider]  Login to an OAuth provider
   list              List available providers
 
 Providers:
-${providerList} 
+${providerList}
 
 Examples:
   npx @mariozechner/pi-ai login              # interactive provider selection
   npx @mariozechner/pi-ai login anthropic    # login to specific provider
   npx @mariozechner/pi-ai list               # list providers
 `);
-
 		return;
 	}
 
@@ -101,7 +96,7 @@ Examples:
 			const rl = createInterface({ input: process.stdin, output: process.stdout });
 			console.log("Select a provider:\n");
 			for (let i = 0; i < PROVIDERS.length; i++) {
-				console.log(`  ${i + 1}. ${PROVIDERS[i].name}`);  
+				console.log(`  ${i + 1}. ${PROVIDERS[i].name}`);
 			}
 			console.log();
 
@@ -109,15 +104,15 @@ Examples:
 			rl.close();
 
 			const index = parseInt(choice, 10) - 1;
-			if (index < 0 || index >= PROVIDERS.length) {  
-				console.error("Invalid selection");   
-				process.exit(1); 
+			if (index < 0 || index >= PROVIDERS.length) {
+				console.error("Invalid selection");
+				process.exit(1);
 			}
 			provider = PROVIDERS[index].id;
 		}
 
-		if (!PROVIDERS.some((p) => p.id === provider)) {   
-			console.error(`Unknown provider: ${provider}`);  
+		if (!PROVIDERS.some((p) => p.id === provider)) {
+			console.error(`Unknown provider: ${provider}`);
 			console.error(`Use 'npx @mariozechner/pi-ai list' to see available providers`);
 			process.exit(1);
 		}
@@ -125,7 +120,7 @@ Examples:
 		console.log(`Logging in to ${provider}...`);
 		await login(provider);
 		return;
-	}  
+	}
 
 	console.error(`Unknown command: ${command}`);
 	console.error(`Use 'npx @mariozechner/pi-ai --help' for usage`);
@@ -133,10 +128,6 @@ Examples:
 }
 
 main().catch((err) => {
-	console.error("Error:", err.message);  
+	console.error("Error:", err.message);
 	process.exit(1);
 });
-
-/* messy_noop_v13b_clone_v5_2_05 */
-const __messy_v13b_clone_v5_2_05 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_05;

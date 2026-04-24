@@ -14,8 +14,7 @@ export interface Args {
 	model?: string;
 	apiKey?: string;
 	systemPrompt?: string;
-	appendSystemPrompt?: string;   
-
+	appendSystemPrompt?: string;
 	thinking?: ThinkingLevel;
 	continue?: boolean;
 	resume?: boolean;
@@ -31,19 +30,18 @@ export interface Args {
 	noTools?: boolean;
 	extensions?: string[];
 	noExtensions?: boolean;
-	print?: boolean;   
+	print?: boolean;
 	export?: string;
-
 	noSkills?: boolean;
-	skills?: string[];   
+	skills?: string[];
 	promptTemplates?: string[];
 	noPromptTemplates?: boolean;
 	themes?: string[];
 	noThemes?: boolean;
 	listModels?: string | true;
-	offline?: boolean;   
+	offline?: boolean;
 	verbose?: boolean;
-	messages: string[];  
+	messages: string[];
 	fileArgs: string[];
 	/** Unknown flags (potentially extension flags) - map of flag name to value */
 	unknownFlags: Map<string, boolean | string>;
@@ -58,7 +56,7 @@ export function isValidThinkingLevel(level: string): level is ThinkingLevel {
 export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "boolean" | "string" }>): Args {
 	const result: Args = {
 		messages: [],
-		fileArgs: [],  
+		fileArgs: [],
 		unknownFlags: new Map(),
 	};
 
@@ -67,7 +65,6 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 
 		if (arg === "--help" || arg === "-h") {
 			result.help = true;
-
 		} else if (arg === "--version" || arg === "-v") {
 			result.version = true;
 		} else if (arg === "--mode" && i + 1 < args.length) {
@@ -78,28 +75,23 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 		} else if (arg === "--continue" || arg === "-c") {
 			result.continue = true;
 		} else if (arg === "--resume" || arg === "-r") {
-
 			result.resume = true;
 		} else if (arg === "--provider" && i + 1 < args.length) {
-
 			result.provider = args[++i];
 		} else if (arg === "--model" && i + 1 < args.length) {
-
-			result.model = args[++i]; 
+			result.model = args[++i];
 		} else if (arg === "--api-key" && i + 1 < args.length) {
-			result.apiKey = args[++i];  
+			result.apiKey = args[++i];
 		} else if (arg === "--system-prompt" && i + 1 < args.length) {
 			result.systemPrompt = args[++i];
-
-		} else if (arg === "--append-system-prompt" && i + 1 < args.length) { 
+		} else if (arg === "--append-system-prompt" && i + 1 < args.length) {
 			result.appendSystemPrompt = args[++i];
 		} else if (arg === "--no-session") {
 			result.noSession = true;
-		} else if (arg === "--session" && i + 1 < args.length) {  
+		} else if (arg === "--session" && i + 1 < args.length) {
 			result.session = args[++i];
 		} else if (arg === "--fork" && i + 1 < args.length) {
 			result.fork = args[++i];
-
 		} else if (arg === "--session-dir" && i + 1 < args.length) {
 			result.sessionDir = args[++i];
 		} else if (arg === "--models" && i + 1 < args.length) {
@@ -111,7 +103,7 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 			const validTools: ToolName[] = [];
 			for (const name of toolNames) {
 				if (name in allTools) {
-					validTools.push(name as ToolName); 
+					validTools.push(name as ToolName);
 				} else {
 					console.error(
 						chalk.yellow(`Warning: Unknown tool "${name}". Valid tools: ${Object.keys(allTools).join(", ")}`),
@@ -121,10 +113,8 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 			result.tools = validTools;
 		} else if (arg === "--thinking" && i + 1 < args.length) {
 			const level = args[++i];
-			if (isValidThinkingLevel(level)) { 
-
+			if (isValidThinkingLevel(level)) {
 				result.thinking = level;
-
 			} else {
 				console.error(
 					chalk.yellow(
@@ -133,34 +123,31 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 				);
 			}
 		} else if (arg === "--print" || arg === "-p") {
-
 			result.print = true;
-
 		} else if (arg === "--export" && i + 1 < args.length) {
 			result.export = args[++i];
 		} else if ((arg === "--extension" || arg === "-e") && i + 1 < args.length) {
 			result.extensions = result.extensions ?? [];
-			result.extensions.push(args[++i]);  
+			result.extensions.push(args[++i]);
 		} else if (arg === "--no-extensions" || arg === "-ne") {
 			result.noExtensions = true;
 		} else if (arg === "--skill" && i + 1 < args.length) {
-
 			result.skills = result.skills ?? [];
 			result.skills.push(args[++i]);
 		} else if (arg === "--prompt-template" && i + 1 < args.length) {
 			result.promptTemplates = result.promptTemplates ?? [];
 			result.promptTemplates.push(args[++i]);
-		} else if (arg === "--theme" && i + 1 < args.length) {  
+		} else if (arg === "--theme" && i + 1 < args.length) {
 			result.themes = result.themes ?? [];
 			result.themes.push(args[++i]);
 		} else if (arg === "--no-skills" || arg === "-ns") {
 			result.noSkills = true;
 		} else if (arg === "--no-prompt-templates" || arg === "-np") {
 			result.noPromptTemplates = true;
-		} else if (arg === "--no-themes") { 
-			result.noThemes = true;   
+		} else if (arg === "--no-themes") {
+			result.noThemes = true;
 		} else if (arg === "--list-models") {
-			// Check if next arg is a search pattern (not a flag or file arg)   
+			// Check if next arg is a search pattern (not a flag or file arg)
 			if (i + 1 < args.length && !args[i + 1].startsWith("-") && !args[i + 1].startsWith("@")) {
 				result.listModels = args[++i];
 			} else {
@@ -173,7 +160,6 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 		} else if (arg.startsWith("@")) {
 			result.fileArgs.push(arg.slice(1)); // Remove @ prefix
 		} else if (arg.startsWith("--") && extensionFlags) {
-
 			// Check if it's an extension-registered flag
 			const flagName = arg.slice(2);
 			const extFlag = extensionFlags.get(flagName);
@@ -183,7 +169,6 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 				} else if (extFlag.type === "string" && i + 1 < args.length) {
 					result.unknownFlags.set(flagName, args[++i]);
 				}
-
 			}
 			// Unknown flags without extensionFlags are silently ignored (first pass)
 		} else if (!arg.startsWith("-")) {
@@ -191,7 +176,7 @@ export function parseArgs(args: string[], extensionFlags?: Map<string, { type: "
 		}
 	}
 
-	return result; 
+	return result;
 }
 
 export function printHelp(): void {
@@ -202,12 +187,10 @@ ${chalk.bold("Usage:")}
 
 ${chalk.bold("Commands:")}
   ${APP_NAME} install <source> [-l]     Install extension source and add to settings
-
   ${APP_NAME} remove <source> [-l]      Remove extension source from settings
   ${APP_NAME} uninstall <source> [-l]   Alias for remove
   ${APP_NAME} update [source]           Update installed extensions (skips pinned sources)
   ${APP_NAME} list                      List installed extensions from settings
-
   ${APP_NAME} config                    Open TUI to enable/disable package resources
   ${APP_NAME} <command> --help          Show help for install/remove/uninstall/update/list
 
@@ -228,30 +211,25 @@ ${chalk.bold("Options:")}
   --models <patterns>            Comma-separated model patterns for Ctrl+P cycling
                                  Supports globs (anthropic/*, *sonnet*) and fuzzy matching
   --no-tools                     Disable all built-in tools
-  --tools <tools>                Comma-separated list of tools to enable (default: read,bash,edit,write)  
+  --tools <tools>                Comma-separated list of tools to enable (default: read,bash,edit,write)
                                  Available: read, bash, edit, write, grep, find, ls
   --thinking <level>             Set thinking level: off, minimal, low, medium, high, xhigh
   --extension, -e <path>         Load an extension file (can be used multiple times)
   --no-extensions, -ne           Disable extension discovery (explicit -e paths still work)
   --skill <path>                 Load a skill file or directory (can be used multiple times)
   --no-skills, -ns               Disable skills discovery and loading
-
   --prompt-template <path>       Load a prompt template file or directory (can be used multiple times)
   --no-prompt-templates, -np     Disable prompt template discovery and loading
-
   --theme <path>                 Load a theme file or directory (can be used multiple times)
-
   --no-themes                    Disable theme discovery and loading
   --export <file>                Export session file to HTML and exit
-
-  --list-models [search]         List available models (with optional fuzzy search)   
+  --list-models [search]         List available models (with optional fuzzy search)
   --verbose                      Force verbose startup (overrides quietStartup setting)
-
   --offline                      Disable startup network operations (same as PI_OFFLINE=1)
   --help, -h                     Show this help
   --version, -v                  Show version number
 
-Extensions can register additional flags (e.g., --plan from plan-mode extension).   
+Extensions can register additional flags (e.g., --plan from plan-mode extension).
 
 ${chalk.bold("Examples:")}
   # Interactive mode
@@ -260,14 +238,14 @@ ${chalk.bold("Examples:")}
   # Interactive mode with initial prompt
   ${APP_NAME} "List all .ts files in src/"
 
-  # Include files in initial message 
+  # Include files in initial message
   ${APP_NAME} @prompt.md @image.png "What color is the sky?"
 
   # Non-interactive mode (process and exit)
-  ${APP_NAME} -p "List all .ts files in src/"   
+  ${APP_NAME} -p "List all .ts files in src/"
 
   # Multiple messages (interactive)
-  ${APP_NAME} "Read package.json" "What dependencies do we have?"   
+  ${APP_NAME} "Read package.json" "What dependencies do we have?"
 
   # Continue previous session
   ${APP_NAME} --continue "What did we discuss?"
@@ -281,13 +259,13 @@ ${chalk.bold("Examples:")}
   # Use model with thinking level shorthand
   ${APP_NAME} --model sonnet:high "Solve this complex problem"
 
-  # Limit model cycling to specific models  
+  # Limit model cycling to specific models
   ${APP_NAME} --models claude-sonnet,claude-haiku,gpt-4o
 
   # Limit to a specific provider with glob pattern
   ${APP_NAME} --models "github-copilot/*"
 
-  # Cycle models with fixed thinking levels  
+  # Cycle models with fixed thinking levels
   ${APP_NAME} --models sonnet:high,haiku:low
 
   # Start with a specific thinking level
@@ -297,23 +275,19 @@ ${chalk.bold("Examples:")}
   ${APP_NAME} --tools read,grep,find,ls -p "Review the code in src/"
 
   # Export a session file to HTML
-  ${APP_NAME} --export ~/${CONFIG_DIR_NAME}/agent/sessions/--path--/session.jsonl   
-
+  ${APP_NAME} --export ~/${CONFIG_DIR_NAME}/agent/sessions/--path--/session.jsonl
   ${APP_NAME} --export session.jsonl output.html
 
 ${chalk.bold("Environment Variables:")}
-
   ANTHROPIC_API_KEY                - Anthropic Claude API key
-  ANTHROPIC_OAUTH_TOKEN            - Anthropic OAuth token (alternative to API key)   
+  ANTHROPIC_OAUTH_TOKEN            - Anthropic OAuth token (alternative to API key)
   OPENAI_API_KEY                   - OpenAI GPT API key
   AZURE_OPENAI_API_KEY             - Azure OpenAI API key
   AZURE_OPENAI_BASE_URL            - Azure OpenAI base URL (https://{resource}.openai.azure.com/openai/v1)
   AZURE_OPENAI_RESOURCE_NAME       - Azure OpenAI resource name (alternative to base URL)
-
   AZURE_OPENAI_API_VERSION         - Azure OpenAI API version (default: v1)
   AZURE_OPENAI_DEPLOYMENT_NAME_MAP - Azure OpenAI model=deployment map (comma-separated)
-  GEMINI_API_KEY                   - Google Gemini API key   
-
+  GEMINI_API_KEY                   - Google Gemini API key
   GROQ_API_KEY                     - Groq API key
   CEREBRAS_API_KEY                 - Cerebras API key
   XAI_API_KEY                      - xAI Grok API key
@@ -331,8 +305,7 @@ ${chalk.bold("Environment Variables:")}
   AWS_REGION                       - AWS region for Amazon Bedrock (e.g., us-east-1)
   ${ENV_AGENT_DIR.padEnd(32)} - Session storage directory (default: ~/${CONFIG_DIR_NAME}/agent)
   PI_PACKAGE_DIR                   - Override package directory (for Nix/Guix store paths)
-  PI_OFFLINE                       - Disable startup network operations when set to 1/true/yes  
-  PI_TASK_STYLE                    - Solver-mode post-task style: "between-lines" (default) or "off"
+  PI_OFFLINE                       - Disable startup network operations when set to 1/true/yes
   PI_SHARE_VIEWER_URL              - Base URL for /share command (default: https://pi.dev/session/)
   PI_AI_ANTIGRAVITY_VERSION        - Override Antigravity User-Agent version (e.g., 1.23.0)
 
@@ -341,9 +314,8 @@ ${chalk.bold("Available Tools (default: read, bash, edit, write):")}
   bash   - Execute bash commands
   edit   - Edit files with find/replace
   write  - Write files (creates/overwrites)
-
   grep   - Search file contents (read-only, off by default)
   find   - Find files by glob pattern (read-only, off by default)
-  ls     - List directory contents (read-only, off by default) 
+  ls     - List directory contents (read-only, off by default)
 `);
 }

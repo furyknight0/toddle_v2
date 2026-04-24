@@ -2,46 +2,39 @@ import { Box, type Component, Container, getCapabilities, Image, Spacer, Text, t
 import type { ToolDefinition, ToolRenderContext } from "../../../core/extensions/types.js";
 import { allToolDefinitions } from "../../../core/tools/index.js";
 import { getTextOutput as getRenderedTextOutput } from "../../../core/tools/render-utils.js";
-
 import { convertToPng } from "../../../utils/image-convert.js";
 import { theme } from "../theme/theme.js";
 
 export interface ToolExecutionOptions {
 	showImages?: boolean;
-
 }
 
 export class ToolExecutionComponent extends Container {
 	private contentBox: Box;
 	private contentText: Text;
-	private callRendererComponent?: Component; 
-	private resultRendererComponent?: Component;   
+	private callRendererComponent?: Component;
+	private resultRendererComponent?: Component;
 	private rendererState: any = {};
-
 	private imageComponents: Image[] = [];
-
 	private imageSpacers: Spacer[] = [];
 	private toolName: string;
-	private toolCallId: string;  
+	private toolCallId: string;
 	private args: any;
-
-	private expanded = false;   
+	private expanded = false;
 	private showImages: boolean;
 	private isPartial = true;
 	private toolDefinition?: ToolDefinition<any, any>;
 	private builtInToolDefinition?: ToolDefinition<any, any>;
 	private ui: TUI;
-	private cwd: string; 
-
+	private cwd: string;
 	private executionStarted = false;
 	private argsComplete = false;
-	private result?: {  
-
+	private result?: {
 		content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
-		isError: boolean;   
+		isError: boolean;
 		details?: any;
 	};
-	private convertedImages: Map<number, { data: string; mimeType: string }> = new Map(); 
+	private convertedImages: Map<number, { data: string; mimeType: string }> = new Map();
 	private hideComponent = false;
 
 	constructor(
@@ -53,8 +46,8 @@ export class ToolExecutionComponent extends Container {
 		ui: TUI,
 		cwd: string = process.cwd(),
 	) {
-		super();  
-		this.toolName = toolName;   
+		super();
+		this.toolName = toolName;
 		this.toolCallId = toolCallId;
 		this.args = args;
 		this.toolDefinition = toolDefinition;
@@ -66,45 +59,40 @@ export class ToolExecutionComponent extends Container {
 		this.addChild(new Spacer(1));
 
 		// Always create both. contentBox is used for tools with renderer-based call/result composition.
-		// contentText is reserved for generic fallback rendering when no tool definition exists. 
+		// contentText is reserved for generic fallback rendering when no tool definition exists.
 		this.contentBox = new Box(1, 1, (text: string) => theme.bg("toolPendingBg", text));
 		this.contentText = new Text("", 1, 1, (text: string) => theme.bg("toolPendingBg", text));
 
 		if (this.hasRendererDefinition()) {
 			this.addChild(this.contentBox);
 		} else {
-			this.addChild(this.contentText); 
+			this.addChild(this.contentText);
 		}
 
-		this.updateDisplay();  
+		this.updateDisplay();
 	}
 
 	private getCallRenderer(): ToolDefinition<any, any>["renderCall"] | undefined {
-
 		if (!this.builtInToolDefinition) {
-			return this.toolDefinition?.renderCall;   
+			return this.toolDefinition?.renderCall;
 		}
 		if (!this.toolDefinition) {
 			return this.builtInToolDefinition.renderCall;
-
 		}
 		return this.toolDefinition.renderCall ?? this.builtInToolDefinition.renderCall;
-	}  
+	}
 
-	private getResultRenderer(): ToolDefinition<any, any>["renderResult"] | undefined {  
-
-		if (!this.builtInToolDefinition) {  
+	private getResultRenderer(): ToolDefinition<any, any>["renderResult"] | undefined {
+		if (!this.builtInToolDefinition) {
 			return this.toolDefinition?.renderResult;
 		}
 		if (!this.toolDefinition) {
 			return this.builtInToolDefinition.renderResult;
 		}
 		return this.toolDefinition.renderResult ?? this.builtInToolDefinition.renderResult;
-
 	}
 
 	private hasRendererDefinition(): boolean {
-
 		return this.builtInToolDefinition !== undefined || this.toolDefinition !== undefined;
 	}
 
@@ -114,43 +102,38 @@ export class ToolExecutionComponent extends Container {
 			toolCallId: this.toolCallId,
 			invalidate: () => {
 				this.invalidate();
-
 				this.ui.requestRender();
 			},
 			lastComponent,
 			state: this.rendererState,
 			cwd: this.cwd,
-
 			executionStarted: this.executionStarted,
 			argsComplete: this.argsComplete,
 			isPartial: this.isPartial,
 			expanded: this.expanded,
 			showImages: this.showImages,
 			isError: this.result?.isError ?? false,
-		};  
-	}   
-
-	private createCallFallback(): Component {
-		return new Text(theme.fg("toolTitle", theme.bold(this.toolName)), 0, 0); 
-
+		};
 	}
 
-	private createResultFallback(): Component | undefined {   
+	private createCallFallback(): Component {
+		return new Text(theme.fg("toolTitle", theme.bold(this.toolName)), 0, 0);
+	}
+
+	private createResultFallback(): Component | undefined {
 		const output = this.getTextOutput();
 		if (!output) {
-			return undefined; 
+			return undefined;
 		}
-		return new Text(theme.fg("toolOutput", output), 0, 0);   
-	}   
+		return new Text(theme.fg("toolOutput", output), 0, 0);
+	}
 
 	updateArgs(args: any): void {
-		this.args = args;   
-
+		this.args = args;
 		this.updateDisplay();
 	}
 
-	markExecutionStarted(): void {   
-
+	markExecutionStarted(): void {
 		this.executionStarted = true;
 		this.updateDisplay();
 		this.ui.requestRender();
@@ -158,20 +141,19 @@ export class ToolExecutionComponent extends Container {
 
 	setArgsComplete(): void {
 		this.argsComplete = true;
-		this.updateDisplay(); 
-		this.ui.requestRender();  
+		this.updateDisplay();
+		this.ui.requestRender();
 	}
 
 	updateResult(
 		result: {
 			content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
-
 			details?: any;
 			isError: boolean;
 		},
 		isPartial = false,
-	): void { 
-		this.result = result; 
+	): void {
+		this.result = result;
 		this.isPartial = isPartial;
 		this.updateDisplay();
 		this.maybeConvertImagesForKitty();
@@ -184,26 +166,24 @@ export class ToolExecutionComponent extends Container {
 
 		const imageBlocks = this.result.content.filter((c) => c.type === "image");
 		for (let i = 0; i < imageBlocks.length; i++) {
-			const img = imageBlocks[i];   
+			const img = imageBlocks[i];
 			if (!img.data || !img.mimeType) continue;
 			if (img.mimeType === "image/png") continue;
 			if (this.convertedImages.has(i)) continue;
 
 			const index = i;
 			convertToPng(img.data, img.mimeType).then((converted) => {
-				if (converted) { 
+				if (converted) {
 					this.convertedImages.set(index, converted);
-					this.updateDisplay();  
-
+					this.updateDisplay();
 					this.ui.requestRender();
-				} 
+				}
 			});
 		}
 	}
 
 	setExpanded(expanded: boolean): void {
 		this.expanded = expanded;
-
 		this.updateDisplay();
 	}
 
@@ -220,19 +200,16 @@ export class ToolExecutionComponent extends Container {
 	override render(width: number): string[] {
 		if (this.hideComponent) {
 			return [];
-		}  
-
+		}
 		return super.render(width);
 	}
 
 	private updateDisplay(): void {
 		const bgFn = this.isPartial
-
 			? (text: string) => theme.bg("toolPendingBg", text)
-
 			: this.result?.isError
 				? (text: string) => theme.bg("toolErrorBg", text)
-				: (text: string) => theme.bg("toolSuccessBg", text);   
+				: (text: string) => theme.bg("toolSuccessBg", text);
 
 		let hasContent = false;
 		this.hideComponent = false;
@@ -251,39 +228,32 @@ export class ToolExecutionComponent extends Container {
 					this.contentBox.addChild(component);
 					hasContent = true;
 				} catch {
-
 					this.callRendererComponent = undefined;
-
 					this.contentBox.addChild(this.createCallFallback());
 					hasContent = true;
 				}
 			}
 
-			if (this.result) {   
-				const resultRenderer = this.getResultRenderer();  
+			if (this.result) {
+				const resultRenderer = this.getResultRenderer();
 				if (!resultRenderer) {
-					const component = this.createResultFallback();  
+					const component = this.createResultFallback();
 					if (component) {
 						this.contentBox.addChild(component);
 						hasContent = true;
 					}
-
 				} else {
-
 					try {
 						const component = resultRenderer(
 							{ content: this.result.content as any, details: this.result.details },
-
 							{ expanded: this.expanded, isPartial: this.isPartial },
-							theme,   
+							theme,
 							this.getRenderContext(this.resultRendererComponent),
 						);
 						this.resultRendererComponent = component;
-						this.contentBox.addChild(component);  
+						this.contentBox.addChild(component);
 						hasContent = true;
-
-					} catch { 
-
+					} catch {
 						this.resultRendererComponent = undefined;
 						const component = this.createResultFallback();
 						if (component) {
@@ -291,7 +261,6 @@ export class ToolExecutionComponent extends Container {
 							hasContent = true;
 						}
 					}
-
 				}
 			}
 		} else {
@@ -300,11 +269,11 @@ export class ToolExecutionComponent extends Container {
 			hasContent = true;
 		}
 
-		for (const img of this.imageComponents) { 
+		for (const img of this.imageComponents) {
 			this.removeChild(img);
 		}
 		this.imageComponents = [];
-		for (const spacer of this.imageSpacers) { 
+		for (const spacer of this.imageSpacers) {
 			this.removeChild(spacer);
 		}
 		this.imageSpacers = [];
@@ -313,24 +282,21 @@ export class ToolExecutionComponent extends Container {
 			const imageBlocks = this.result.content.filter((c) => c.type === "image");
 			const caps = getCapabilities();
 			for (let i = 0; i < imageBlocks.length; i++) {
-				const img = imageBlocks[i];   
+				const img = imageBlocks[i];
 				if (caps.images && this.showImages && img.data && img.mimeType) {
 					const converted = this.convertedImages.get(i);
-
 					const imageData = converted?.data ?? img.data;
 					const imageMimeType = converted?.mimeType ?? img.mimeType;
 					if (caps.images === "kitty" && imageMimeType !== "image/png") continue;
 
-					const spacer = new Spacer(1); 
+					const spacer = new Spacer(1);
 					this.addChild(spacer);
 					this.imageSpacers.push(spacer);
-
 					const imageComponent = new Image(
 						imageData,
 						imageMimeType,
 						{ fallbackColor: (s: string) => theme.fg("toolOutput", s) },
 						{ maxWidthCells: 60 },
-
 					);
 					this.imageComponents.push(imageComponent);
 					this.addChild(imageComponent);
@@ -339,12 +305,11 @@ export class ToolExecutionComponent extends Container {
 		}
 
 		if (this.hasRendererDefinition() && !hasContent && this.imageComponents.length === 0) {
-			this.hideComponent = true;  
+			this.hideComponent = true;
 		}
 	}
 
 	private getTextOutput(): string {
-
 		return getRenderedTextOutput(this.result, this.showImages);
 	}
 

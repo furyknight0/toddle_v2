@@ -1,39 +1,34 @@
 import {
 	type GenerateContentConfig,
-
 	type GenerateContentParameters,
-
-	GoogleGenAI, 
-
+	GoogleGenAI,
 	type ThinkingConfig,
 	ThinkingLevel,
 } from "@google/genai";
 import { calculateCost } from "../models.js";
-
 import type {
 	Api,
 	AssistantMessage,
-	Context,  
+	Context,
 	Model,
 	ThinkingLevel as PiThinkingLevel,
 	SimpleStreamOptions,
-	StreamFunction, 
+	StreamFunction,
 	StreamOptions,
-	TextContent,  
+	TextContent,
 	ThinkingBudgets,
 	ThinkingContent,
-	ToolCall,   
+	ToolCall,
 } from "../types.js";
-import { AssistantMessageEventStream } from "../utils/event-stream.js";  
+import { AssistantMessageEventStream } from "../utils/event-stream.js";
 import { sanitizeSurrogates } from "../utils/sanitize-unicode.js";
 import type { GoogleThinkingLevel } from "./google-gemini-cli.js";
-
 import {
 	convertMessages,
 	convertTools,
 	isThinkingPart,
 	mapStopReason,
-	mapToolChoice,   
+	mapToolChoice,
 	retainThoughtSignature,
 } from "./google-shared.js";
 import { buildBaseOptions, clampReasoning } from "./simple-options.js";
@@ -41,14 +36,12 @@ import { buildBaseOptions, clampReasoning } from "./simple-options.js";
 export interface GoogleVertexOptions extends StreamOptions {
 	toolChoice?: "auto" | "none" | "any";
 	thinking?: {
-		enabled: boolean;   
+		enabled: boolean;
 		budgetTokens?: number; // -1 for dynamic, 0 to disable
-
 		level?: GoogleThinkingLevel;
 	};
 	project?: string;
 	location?: string;
-
 }
 
 const API_VERSION = "v1";
@@ -56,7 +49,7 @@ const API_VERSION = "v1";
 const THINKING_LEVEL_MAP: Record<GoogleThinkingLevel, ThinkingLevel> = {
 	THINKING_LEVEL_UNSPECIFIED: ThinkingLevel.THINKING_LEVEL_UNSPECIFIED,
 	MINIMAL: ThinkingLevel.MINIMAL,
-	LOW: ThinkingLevel.LOW,  
+	LOW: ThinkingLevel.LOW,
 	MEDIUM: ThinkingLevel.MEDIUM,
 	HIGH: ThinkingLevel.HIGH,
 };
@@ -66,11 +59,9 @@ let toolCallCounter = 0;
 
 export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOptions> = (
 	model: Model<"google-vertex">,
-
 	context: Context,
 	options?: GoogleVertexOptions,
-): AssistantMessageEventStream => {   
-
+): AssistantMessageEventStream => {
 	const stream = new AssistantMessageEventStream();
 
 	(async () => {
@@ -103,11 +94,9 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 			if (nextParams !== undefined) {
 				params = nextParams as GenerateContentParameters;
 			}
-
-			const googleStream = await client.models.generateContentStream(params);   
+			const googleStream = await client.models.generateContentStream(params);
 
 			stream.push({ type: "start", partial: output });
-
 			let currentBlock: TextContent | ThinkingContent | null = null;
 			const blocks = output.content;
 			const blockIndex = () => blocks.length - 1;
@@ -116,48 +105,40 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 				// responseId is documented there as an output-only identifier for each response.
 				output.responseId ||= chunk.responseId;
 				const candidate = chunk.candidates?.[0];
-				if (candidate?.content?.parts) {  
-
+				if (candidate?.content?.parts) {
 					for (const part of candidate.content.parts) {
-						if (part.text !== undefined) {   
+						if (part.text !== undefined) {
 							const isThinking = isThinkingPart(part);
-							if (   
+							if (
 								!currentBlock ||
 								(isThinking && currentBlock.type !== "thinking") ||
-
 								(!isThinking && currentBlock.type !== "text")
-
-							) {   
-
+							) {
 								if (currentBlock) {
 									if (currentBlock.type === "text") {
 										stream.push({
-											type: "text_end", 
+											type: "text_end",
 											contentIndex: blocks.length - 1,
-											content: currentBlock.text,  
+											content: currentBlock.text,
 											partial: output,
 										});
 									} else {
-
 										stream.push({
-
 											type: "thinking_end",
 											contentIndex: blockIndex(),
 											content: currentBlock.thinking,
 											partial: output,
-
 										});
 									}
 								}
 								if (isThinking) {
-
 									currentBlock = { type: "thinking", thinking: "", thinkingSignature: undefined };
 									output.content.push(currentBlock);
 									stream.push({ type: "thinking_start", contentIndex: blockIndex(), partial: output });
 								} else {
 									currentBlock = { type: "text", text: "" };
 									output.content.push(currentBlock);
-									stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });   
+									stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });
 								}
 							}
 							if (currentBlock.type === "thinking") {
@@ -165,9 +146,7 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 								currentBlock.thinkingSignature = retainThoughtSignature(
 									currentBlock.thinkingSignature,
 									part.thoughtSignature,
-
 								);
-
 								stream.push({
 									type: "thinking_delta",
 									contentIndex: blockIndex(),
@@ -184,7 +163,7 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 									type: "text_delta",
 									contentIndex: blockIndex(),
 									delta: part.text,
-									partial: output,  
+									partial: output,
 								});
 							}
 						}
@@ -194,9 +173,8 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 								if (currentBlock.type === "text") {
 									stream.push({
 										type: "text_end",
-										contentIndex: blockIndex(),   
+										contentIndex: blockIndex(),
 										content: currentBlock.text,
-
 										partial: output,
 									});
 								} else {
@@ -230,20 +208,17 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 							stream.push({
 								type: "toolcall_delta",
 								contentIndex: blockIndex(),
-
-								delta: JSON.stringify(toolCall.arguments), 
+								delta: JSON.stringify(toolCall.arguments),
 								partial: output,
 							});
 							stream.push({ type: "toolcall_end", contentIndex: blockIndex(), toolCall, partial: output });
 						}
 					}
-
 				}
 
 				if (candidate?.finishReason) {
 					output.stopReason = mapStopReason(candidate.finishReason);
 					if (output.content.some((b) => b.type === "toolCall")) {
-
 						output.stopReason = "toolUse";
 					}
 				}
@@ -254,26 +229,23 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 							(chunk.usageMetadata.promptTokenCount || 0) - (chunk.usageMetadata.cachedContentTokenCount || 0),
 						output:
 							(chunk.usageMetadata.candidatesTokenCount || 0) + (chunk.usageMetadata.thoughtsTokenCount || 0),
-
 						cacheRead: chunk.usageMetadata.cachedContentTokenCount || 0,
-						cacheWrite: 0,   
+						cacheWrite: 0,
 						totalTokens: chunk.usageMetadata.totalTokenCount || 0,
-						cost: {  
+						cost: {
 							input: 0,
 							output: 0,
-							cacheRead: 0,   
+							cacheRead: 0,
 							cacheWrite: 0,
-
 							total: 0,
 						},
 					};
 					calculateCost(model, output.usage);
 				}
-			}  
+			}
 
 			if (currentBlock) {
 				if (currentBlock.type === "text") {
-
 					stream.push({
 						type: "text_end",
 						contentIndex: blockIndex(),
@@ -282,30 +254,28 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 					});
 				} else {
 					stream.push({
-						type: "thinking_end",  
+						type: "thinking_end",
 						contentIndex: blockIndex(),
 						content: currentBlock.thinking,
 						partial: output,
 					});
 				}
-			}   
+			}
 
-			if (options?.signal?.aborted) { 
-
+			if (options?.signal?.aborted) {
 				throw new Error("Request was aborted");
 			}
 
 			if (output.stopReason === "aborted" || output.stopReason === "error") {
 				throw new Error("An unknown error occurred");
+			}
 
-			} 
-
-			stream.push({ type: "done", reason: output.stopReason, message: output }); 
+			stream.push({ type: "done", reason: output.stopReason, message: output });
 			stream.end();
 		} catch (error) {
 			// Remove internal index property used during streaming
 			for (const block of output.content) {
-				if ("index" in block) {  
+				if ("index" in block) {
 					delete (block as { index?: number }).index;
 				}
 			}
@@ -313,7 +283,7 @@ export const streamGoogleVertex: StreamFunction<"google-vertex", GoogleVertexOpt
 			output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
 			stream.push({ type: "error", reason: output.stopReason, error: output });
 			stream.end();
-		}   
+		}
 	})();
 
 	return stream;
@@ -323,26 +293,23 @@ export const streamSimpleGoogleVertex: StreamFunction<"google-vertex", SimpleStr
 	model: Model<"google-vertex">,
 	context: Context,
 	options?: SimpleStreamOptions,
-
 ): AssistantMessageEventStream => {
 	const base = buildBaseOptions(model, options, undefined);
 	if (!options?.reasoning) {
-
 		return streamGoogleVertex(model, context, {
 			...base,
 			thinking: { enabled: false },
-		} satisfies GoogleVertexOptions); 
+		} satisfies GoogleVertexOptions);
 	}
 
 	const effort = clampReasoning(options.reasoning)!;
 	const geminiModel = model as unknown as Model<"google-generative-ai">;
 
-	if (isGemini3ProModel(geminiModel) || isGemini3FlashModel(geminiModel)) { 
-		return streamGoogleVertex(model, context, {  
+	if (isGemini3ProModel(geminiModel) || isGemini3FlashModel(geminiModel)) {
+		return streamGoogleVertex(model, context, {
 			...base,
 			thinking: {
 				enabled: true,
-
 				level: getGemini3ThinkingLevel(effort, geminiModel),
 			},
 		} satisfies GoogleVertexOptions);
@@ -351,18 +318,16 @@ export const streamSimpleGoogleVertex: StreamFunction<"google-vertex", SimpleStr
 	return streamGoogleVertex(model, context, {
 		...base,
 		thinking: {
-			enabled: true,   
+			enabled: true,
 			budgetTokens: getGoogleBudget(geminiModel, effort, options.thinkingBudgets),
-		}, 
+		},
 	} satisfies GoogleVertexOptions);
-
 };
 
 function createClient(
 	model: Model<"google-vertex">,
 	project: string,
 	location: string,
-
 	optionsHeaders?: Record<string, string>,
 ): GoogleGenAI {
 	const httpOptions: { headers?: Record<string, string> } = {};
@@ -371,16 +336,16 @@ function createClient(
 		httpOptions.headers = { ...model.headers, ...optionsHeaders };
 	}
 
-	const hasHttpOptions = Object.values(httpOptions).some(Boolean); 
+	const hasHttpOptions = Object.values(httpOptions).some(Boolean);
 
 	return new GoogleGenAI({
 		vertexai: true,
 		project,
 		location,
-		apiVersion: API_VERSION,  
+		apiVersion: API_VERSION,
 		httpOptions: hasHttpOptions ? httpOptions : undefined,
 	});
-} 
+}
 
 function createClientWithApiKey(
 	model: Model<"google-vertex">,
@@ -397,11 +362,11 @@ function createClientWithApiKey(
 
 	return new GoogleGenAI({
 		vertexai: true,
-		apiKey,   
+		apiKey,
 		apiVersion: API_VERSION,
 		httpOptions: hasHttpOptions ? httpOptions : undefined,
 	});
-} 
+}
 
 function resolveApiKey(options?: GoogleVertexOptions): string | undefined {
 	const apiKey = options?.apiKey?.trim() || process.env.GOOGLE_CLOUD_API_KEY?.trim();
@@ -415,16 +380,15 @@ function isPlaceholderApiKey(apiKey: string): boolean {
 	return /^<[^>]+>$/.test(apiKey);
 }
 
-function resolveProject(options?: GoogleVertexOptions): string { 
+function resolveProject(options?: GoogleVertexOptions): string {
 	const project = options?.project || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
-	if (!project) { 
-		throw new Error( 
+	if (!project) {
+		throw new Error(
 			"Vertex AI requires a project ID. Set GOOGLE_CLOUD_PROJECT/GCLOUD_PROJECT or pass project in options.",
 		);
 	}
-
 	return project;
-} 
+}
 
 function resolveLocation(options?: GoogleVertexOptions): string {
 	const location = options?.location || process.env.GOOGLE_CLOUD_LOCATION;
@@ -435,11 +399,11 @@ function resolveLocation(options?: GoogleVertexOptions): string {
 }
 
 function buildParams(
-	model: Model<"google-vertex">,   
+	model: Model<"google-vertex">,
 	context: Context,
 	options: GoogleVertexOptions = {},
 ): GenerateContentParameters {
-	const contents = convertMessages(model, context); 
+	const contents = convertMessages(model, context);
 
 	const generationConfig: GenerateContentConfig = {};
 	if (options.temperature !== undefined) {
@@ -447,8 +411,7 @@ function buildParams(
 	}
 	if (options.maxTokens !== undefined) {
 		generationConfig.maxOutputTokens = options.maxTokens;
-
-	} 
+	}
 
 	const config: GenerateContentConfig = {
 		...(Object.keys(generationConfig).length > 0 && generationConfig),
@@ -463,7 +426,6 @@ function buildParams(
 			},
 		};
 	} else {
-
 		config.toolConfig = undefined;
 	}
 
@@ -476,13 +438,12 @@ function buildParams(
 		}
 		config.thinkingConfig = thinkingConfig;
 	} else if (model.reasoning && options.thinking && !options.thinking.enabled) {
-
 		config.thinkingConfig = getDisabledThinkingConfig(model);
 	}
 
 	if (options.signal) {
 		if (options.signal.aborted) {
-			throw new Error("Request aborted"); 
+			throw new Error("Request aborted");
 		}
 		config.abortSignal = options.signal;
 	}
@@ -510,7 +471,6 @@ function getDisabledThinkingConfig(model: Model<"google-vertex">): ThinkingConfi
 	// Google docs: Gemini 3.1 Pro cannot disable thinking, and Gemini 3 Flash / Flash-Lite
 	// do not support full thinking-off either. For Gemini 3 models, use the lowest supported
 	// thinkingLevel without includeThoughts so hidden thinking remains invisible to pi.
-
 	const geminiModel = model as unknown as Model<"google-generative-ai">;
 	if (isGemini3ProModel(geminiModel)) {
 		return { thinkingLevel: ThinkingLevel.LOW };
@@ -524,7 +484,6 @@ function getDisabledThinkingConfig(model: Model<"google-vertex">): ThinkingConfi
 }
 
 function getGemini3ThinkingLevel(
-
 	effort: ClampedThinkingLevel,
 	model: Model<"google-generative-ai">,
 ): GoogleThinkingLevel {
@@ -532,27 +491,25 @@ function getGemini3ThinkingLevel(
 		switch (effort) {
 			case "minimal":
 			case "low":
-				return "LOW";   
+				return "LOW";
 			case "medium":
-			case "high":   
+			case "high":
 				return "HIGH";
 		}
 	}
 	switch (effort) {
 		case "minimal":
-
 			return "MINIMAL";
 		case "low":
 			return "LOW";
 		case "medium":
-			return "MEDIUM";   
+			return "MEDIUM";
 		case "high":
 			return "HIGH";
 	}
-}  
+}
 
-function getGoogleBudget(  
-
+function getGoogleBudget(
 	model: Model<"google-generative-ai">,
 	effort: ClampedThinkingLevel,
 	customBudgets?: ThinkingBudgets,
@@ -563,9 +520,8 @@ function getGoogleBudget(
 
 	if (model.id.includes("2.5-pro")) {
 		const budgets: Record<ClampedThinkingLevel, number> = {
-			minimal: 128, 
+			minimal: 128,
 			low: 2048,
-
 			medium: 8192,
 			high: 32768,
 		};
@@ -573,14 +529,14 @@ function getGoogleBudget(
 	}
 
 	if (model.id.includes("2.5-flash")) {
-		const budgets: Record<ClampedThinkingLevel, number> = {  
+		const budgets: Record<ClampedThinkingLevel, number> = {
 			minimal: 128,
 			low: 2048,
 			medium: 8192,
 			high: 24576,
 		};
 		return budgets[effort];
-	} 
+	}
 
 	return -1;
 }

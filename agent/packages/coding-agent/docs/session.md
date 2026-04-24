@@ -4,7 +4,7 @@ Sessions are stored as JSONL (JSON Lines) files. Each line is a JSON object with
 
 ## File Location
 
-```   
+```
 ~/.pi/agent/sessions/--<path>--/<timestamp>_<uuid>.jsonl
 ```
 
@@ -26,11 +26,11 @@ Sessions have a version field in the header:
 
 Existing sessions are automatically migrated to the current version (v3) when loaded.
 
-## Source Files  
+## Source Files
 
 Source on GitHub ([pi-mono](https://github.com/badlogic/pi-mono)):
 - [`packages/coding-agent/src/core/session-manager.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/src/core/session-manager.ts) - Session entry types and SessionManager
-- [`packages/coding-agent/src/core/messages.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/src/core/messages.ts) - Extended message types (BashExecutionMessage, CustomMessage, etc.)   
+- [`packages/coding-agent/src/core/messages.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/src/core/messages.ts) - Extended message types (BashExecutionMessage, CustomMessage, etc.)
 - [`packages/ai/src/types.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/ai/src/types.ts) - Base message types (UserMessage, AssistantMessage, ToolResultMessage)
 - [`packages/agent/src/types.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/agent/src/types.ts) - AgentMessage union type
 
@@ -61,10 +61,9 @@ interface ThinkingContent {
   thinking: string;
 }
 
-interface ToolCall {  
+interface ToolCall {
   type: "toolCall";
   id: string;
-
   name: string;
   arguments: Record<string, any>;
 }
@@ -74,7 +73,7 @@ interface ToolCall {
 
 ```typescript
 interface UserMessage {
-  role: "user";  
+  role: "user";
   content: string | (TextContent | ImageContent)[];
   timestamp: number;  // Unix ms
 }
@@ -87,76 +86,64 @@ interface AssistantMessage {
   model: string;
   usage: Usage;
   stopReason: "stop" | "length" | "toolUse" | "error" | "aborted";
-
   errorMessage?: string;
   timestamp: number;
 }
 
 interface ToolResultMessage {
-
   role: "toolResult";
   toolCallId: string;
   toolName: string;
-
   content: (TextContent | ImageContent)[];
   details?: any;      // Tool-specific metadata
   isError: boolean;
-
   timestamp: number;
 }
 
 interface Usage {
-  input: number; 
+  input: number;
   output: number;
   cacheRead: number;
-
   cacheWrite: number;
   totalTokens: number;
   cost: {
-
     input: number;
     output: number;
     cacheRead: number;
     cacheWrite: number;
-
     total: number;
   };
 }
 ```
 
-### Extended Message Types (from pi-coding-agent)  
+### Extended Message Types (from pi-coding-agent)
 
 ```typescript
 interface BashExecutionMessage {
   role: "bashExecution";
   command: string;
-
   output: string;
   exitCode: number | undefined;
-  cancelled: boolean;   
+  cancelled: boolean;
   truncated: boolean;
-  fullOutputPath?: string;   
+  fullOutputPath?: string;
   excludeFromContext?: boolean;  // true for !! prefix commands
-  timestamp: number;   
-
+  timestamp: number;
 }
 
 interface CustomMessage {
   role: "custom";
   customType: string;            // Extension identifier
-
   content: string | (TextContent | ImageContent)[];
   display: boolean;              // Show in TUI
   details?: any;                 // Extension-specific metadata
-
   timestamp: number;
 }
 
 interface BranchSummaryMessage {
-  role: "branchSummary";   
-  summary: string; 
-  fromId: string;                // Entry we branched from  
-
+  role: "branchSummary";
+  summary: string;
+  fromId: string;                // Entry we branched from
   timestamp: number;
 }
 
@@ -170,12 +157,12 @@ interface CompactionSummaryMessage {
 
 ### AgentMessage Union
 
-```typescript   
+```typescript
 type AgentMessage =
-  | UserMessage 
+  | UserMessage
   | AssistantMessage
   | ToolResultMessage
-  | BashExecutionMessage 
+  | BashExecutionMessage
   | CustomMessage
   | BranchSummaryMessage
   | CompactionSummaryMessage;
@@ -201,11 +188,10 @@ interface SessionEntryBase {
 First line of the file. Metadata only, not part of the tree (no `id`/`parentId`).
 
 ```json
-
 {"type":"session","version":3,"id":"uuid","timestamp":"2024-12-03T14:00:00.000Z","cwd":"/path/to/project"}
 ```
 
-For sessions with a parent (created via `/fork` or `newSession({ parentSession })`):   
+For sessions with a parent (created via `/fork` or `newSession({ parentSession })`):
 
 ```json
 {"type":"session","version":3,"id":"uuid","timestamp":"2024-12-03T14:00:00.000Z","cwd":"/path/to/project","parentSession":"/path/to/original/session.jsonl"}
@@ -219,7 +205,6 @@ A message in the conversation. The `message` field contains an `AgentMessage`.
 {"type":"message","id":"a1b2c3d4","parentId":"prev1234","timestamp":"2024-12-03T14:00:01.000Z","message":{"role":"user","content":"Hello"}}
 {"type":"message","id":"b2c3d4e5","parentId":"a1b2c3d4","timestamp":"2024-12-03T14:00:02.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Hi!"}],"provider":"anthropic","model":"claude-sonnet-4-5","usage":{...},"stopReason":"stop"}}
 {"type":"message","id":"c3d4e5f6","parentId":"b2c3d4e5","timestamp":"2024-12-03T14:00:03.000Z","message":{"role":"toolResult","toolCallId":"call_123","toolName":"bash","content":[{"type":"text","text":"output"}],"isError":false}}
-
 ```
 
 ### ModelChangeEntry
@@ -227,7 +212,6 @@ A message in the conversation. The `message` field contains an `AgentMessage`.
 Emitted when the user switches models mid-session.
 
 ```json
-
 {"type":"model_change","id":"d4e5f6g7","parentId":"c3d4e5f6","timestamp":"2024-12-03T14:05:00.000Z","provider":"openai","modelId":"gpt-4o"}
 ```
 
@@ -237,7 +221,7 @@ Emitted when the user changes the thinking/reasoning level.
 
 ```json
 {"type":"thinking_level_change","id":"e5f6g7h8","parentId":"d4e5f6g7","timestamp":"2024-12-03T14:06:00.000Z","thinkingLevel":"high"}
-```   
+```
 
 ### CompactionEntry
 
@@ -257,11 +241,9 @@ Created when switching branches via `/tree` with an LLM generated summary of the
 
 ```json
 {"type":"branch_summary","id":"g7h8i9j0","parentId":"a1b2c3d4","timestamp":"2024-12-03T14:15:00.000Z","fromId":"f6g7h8i9","summary":"Branch explored approach A..."}
-
 ```
 
-Optional fields: 
-
+Optional fields:
 - `details`: File tracking data (`{ readFiles: string[], modifiedFiles: string[] }`) for default, or custom data for extensions
 - `fromHook`: `true` if generated by an extension, `false`/`undefined` if pi-generated (legacy field name)
 
@@ -294,11 +276,11 @@ User-defined bookmark/marker on an entry.
 
 ```json
 {"type":"label","id":"j0k1l2m3","parentId":"i9j0k1l2","timestamp":"2024-12-03T14:30:00.000Z","targetId":"a1b2c3d4","label":"checkpoint-1"}
-``` 
+```
 
 Set `label` to `undefined` to clear a label.
 
-### SessionInfoEntry 
+### SessionInfoEntry
 
 Session metadata (e.g., user-defined display name). Set via `/name` command or `pi.setSessionName()` in extensions.
 
@@ -312,16 +294,13 @@ The session name is displayed in the session selector (`/resume`) instead of the
 
 Entries form a tree:
 - First entry has `parentId: null`
-
 - Each subsequent entry points to its parent via `parentId`
 - Branching creates new children from an earlier entry
-
 - The "leaf" is the current position in the tree
 
 ```
 [user msg] ─── [assistant] ─── [user msg] ─── [assistant] ─┬─ [user msg] ← current leaf
                                                             │
-
                                                             └─ [branch_summary] ─── [user msg] ← alternate branch
 ```
 
@@ -329,14 +308,12 @@ Entries form a tree:
 
 `buildSessionContext()` walks from the current leaf to the root, producing the message list for the LLM:
 
-1. Collects all entries on the path 
-
+1. Collects all entries on the path
 2. Extracts current model and thinking level settings
 3. If a `CompactionEntry` is on the path:
    - Emits the summary first
    - Then messages from `firstKeptEntryId` to compaction
    - Then messages after compaction
-
 4. Converts `BranchSummaryEntry` and `CustomMessageEntry` to appropriate message formats
 
 ## Parsing Example
@@ -346,22 +323,19 @@ import { readFileSync } from "fs";
 
 const lines = readFileSync("session.jsonl", "utf8").trim().split("\n");
 
-for (const line of lines) {   
-
+for (const line of lines) {
   const entry = JSON.parse(line);
 
   switch (entry.type) {
     case "session":
       console.log(`Session v${entry.version ?? 1}: ${entry.id}`);
-
       break;
     case "message":
       console.log(`[${entry.id}] ${entry.message.role}: ${JSON.stringify(entry.message.content)}`);
       break;
     case "compaction":
       console.log(`[${entry.id}] Compaction: ${entry.tokensBefore} tokens summarized`);
-
-      break;   
+      break;
     case "branch_summary":
       console.log(`[${entry.id}] Branch from ${entry.fromId}`);
       break;
@@ -369,7 +343,6 @@ for (const line of lines) {
       console.log(`[${entry.id}] Custom (${entry.customType}): ${JSON.stringify(entry.data)}`);
       break;
     case "custom_message":
-
       console.log(`[${entry.id}] Extension message (${entry.customType}): ${entry.content}`);
       break;
     case "label":
@@ -381,8 +354,7 @@ for (const line of lines) {
     case "thinking_level_change":
       console.log(`[${entry.id}] Thinking: ${entry.thinkingLevel}`);
       break;
-
-  }   
+  }
 }
 ```
 
@@ -394,7 +366,6 @@ Key methods for working with sessions programmatically.
 - `SessionManager.create(cwd, sessionDir?)` - New session
 - `SessionManager.open(path, sessionDir?)` - Open existing session file
 - `SessionManager.continueRecent(cwd, sessionDir?)` - Continue most recent or create new
-
 - `SessionManager.inMemory(cwd?)` - No file persistence
 - `SessionManager.forkFrom(sourcePath, targetCwd, sessionDir?)` - Fork session from another project
 
@@ -405,22 +376,19 @@ Key methods for working with sessions programmatically.
 ### Instance Methods - Session Management
 - `newSession(options?)` - Start a new session (options: `{ parentSession?: string }`)
 - `setSessionFile(path)` - Switch to a different session file
-- `createBranchedSession(leafId)` - Extract branch to new session file   
+- `createBranchedSession(leafId)` - Extract branch to new session file
 
 ### Instance Methods - Appending (all return entry ID)
 - `appendMessage(message)` - Add message
 - `appendThinkingLevelChange(level)` - Record thinking change
 - `appendModelChange(provider, modelId)` - Record model change
 - `appendCompaction(summary, firstKeptEntryId, tokensBefore, details?, fromHook?)` - Add compaction
-
 - `appendCustomEntry(customType, data?)` - Extension state (not in context)
-
 - `appendSessionInfo(name)` - Set session display name
 - `appendCustomMessageEntry(customType, content, display, details?)` - Extension message (in context)
-- `appendLabelChange(targetId, label)` - Set/clear label 
+- `appendLabelChange(targetId, label)` - Set/clear label
 
 ### Instance Methods - Tree Navigation
-
 - `getLeafId()` - Current position
 - `getLeafEntry()` - Get current leaf entry
 - `getEntry(id)` - Get entry by ID
@@ -442,4 +410,3 @@ Key methods for working with sessions programmatically.
 - `getSessionId()` - Session UUID
 - `getSessionFile()` - Session file path (undefined for in-memory)
 - `isPersisted()` - Whether session is saved to disk
-

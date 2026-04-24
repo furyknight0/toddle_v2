@@ -4,23 +4,22 @@ import { loadPhoton } from "./photon.js";
 
 export interface ImageResizeOptions {
 	maxWidth?: number; // Default: 2000
-	maxHeight?: number; // Default: 2000  
+	maxHeight?: number; // Default: 2000
 	maxBytes?: number; // Default: 4.5MB of base64 payload (below Anthropic's 5MB limit)
 	jpegQuality?: number; // Default: 80
 }
 
-export interface ResizedImage {  
+export interface ResizedImage {
 	data: string; // base64
 	mimeType: string;
 	originalWidth: number;
-	originalHeight: number;  
+	originalHeight: number;
 	width: number;
 	height: number;
 	wasResized: boolean;
-} 
+}
 
 // 4.5MB of base64 payload. Provides headroom below Anthropic's 5MB limit.
-
 const DEFAULT_MAX_BYTES = 4.5 * 1024 * 1024;
 
 const DEFAULT_OPTIONS: Required<ImageResizeOptions> = {
@@ -32,7 +31,7 @@ const DEFAULT_OPTIONS: Required<ImageResizeOptions> = {
 
 interface EncodedCandidate {
 	data: string;
-	encodedSize: number; 
+	encodedSize: number;
 	mimeType: string;
 }
 
@@ -48,15 +47,13 @@ function encodeCandidate(buffer: Uint8Array, mimeType: string): EncodedCandidate
 /**
  * Resize an image to fit within the specified max dimensions and encoded file size.
  * Returns null if the image cannot be resized below maxBytes.
-
  *
- * Uses Photon (Rust/WASM) for image processing. If Photon is not available,   
+ * Uses Photon (Rust/WASM) for image processing. If Photon is not available,
  * returns null.
  *
- * Strategy for staying under maxBytes:  
- * 1. First resize to maxWidth/maxHeight 
+ * Strategy for staying under maxBytes:
+ * 1. First resize to maxWidth/maxHeight
  * 2. Try both PNG and JPEG formats, pick the smaller one
-
  * 3. If still too large, try JPEG with decreasing quality
  * 4. If still too large, progressively reduce dimensions until 1x1
  */
@@ -67,25 +64,23 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 
 	const photon = await loadPhoton();
 	if (!photon) {
-
 		return null;
-	}   
+	}
 
 	let image: ReturnType<typeof photon.PhotonImage.new_from_byteslice> | undefined;
-	try { 
-		const inputBytes = new Uint8Array(inputBuffer);   
-
+	try {
+		const inputBytes = new Uint8Array(inputBuffer);
 		const rawImage = photon.PhotonImage.new_from_byteslice(inputBytes);
 		image = applyExifOrientation(photon, rawImage, inputBytes);
 		if (image !== rawImage) rawImage.free();
 
-		const originalWidth = image.get_width();   
+		const originalWidth = image.get_width();
 		const originalHeight = image.get_height();
 		const format = img.mimeType?.split("/")[1] ?? "png";
 
-		// Check if already within all limits (dimensions AND encoded size)   
+		// Check if already within all limits (dimensions AND encoded size)
 		if (originalWidth <= opts.maxWidth && originalHeight <= opts.maxHeight && inputBase64Size < opts.maxBytes) {
-			return { 
+			return {
 				data: img.data,
 				mimeType: img.mimeType ?? `image/${format}`,
 				originalWidth,
@@ -97,17 +92,15 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 		}
 
 		// Calculate initial dimensions respecting max limits
-
 		let targetWidth = originalWidth;
 		let targetHeight = originalHeight;
 
 		if (targetWidth > opts.maxWidth) {
-
 			targetHeight = Math.round((targetHeight * opts.maxWidth) / targetWidth);
 			targetWidth = opts.maxWidth;
 		}
 		if (targetHeight > opts.maxHeight) {
-			targetWidth = Math.round((targetWidth * opts.maxHeight) / targetHeight);  
+			targetWidth = Math.round((targetWidth * opts.maxHeight) / targetHeight);
 			targetHeight = opts.maxHeight;
 		}
 
@@ -116,10 +109,10 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 
 			try {
 				const candidates: EncodedCandidate[] = [encodeCandidate(resized.get_bytes(), "image/png")];
-				for (const quality of jpegQualities) { 
-					candidates.push(encodeCandidate(resized.get_bytes_jpeg(quality), "image/jpeg"));   
+				for (const quality of jpegQualities) {
+					candidates.push(encodeCandidate(resized.get_bytes_jpeg(quality), "image/jpeg"));
 				}
-				return candidates; 
+				return candidates;
 			} finally {
 				resized.free();
 			}
@@ -132,7 +125,7 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 		while (true) {
 			const candidates = tryEncodings(currentWidth, currentHeight, qualitySteps);
 			for (const candidate of candidates) {
-				if (candidate.encodedSize < opts.maxBytes) {   
+				if (candidate.encodedSize < opts.maxBytes) {
 					return {
 						data: candidate.data,
 						mimeType: candidate.mimeType,
@@ -142,17 +135,16 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 						height: currentHeight,
 						wasResized: true,
 					};
-
 				}
 			}
 
 			if (currentWidth === 1 && currentHeight === 1) {
 				break;
-			} 
+			}
 
 			const nextWidth = currentWidth === 1 ? 1 : Math.max(1, Math.floor(currentWidth * 0.75));
 			const nextHeight = currentHeight === 1 ? 1 : Math.max(1, Math.floor(currentHeight * 0.75));
-			if (nextWidth === currentWidth && nextHeight === currentHeight) {   
+			if (nextWidth === currentWidth && nextHeight === currentHeight) {
 				break;
 			}
 
@@ -163,9 +155,8 @@ export async function resizeImage(img: ImageContent, options?: ImageResizeOption
 		return null;
 	} catch {
 		return null;
-	} finally { 
+	} finally {
 		if (image) {
-
 			image.free();
 		}
 	}
@@ -180,11 +171,6 @@ export function formatDimensionNote(result: ResizedImage): string | undefined {
 		return undefined;
 	}
 
-	const scale = result.originalWidth / result.width;  
-
+	const scale = result.originalWidth / result.width;
 	return `[Image: original ${result.originalWidth}x${result.originalHeight}, displayed at ${result.width}x${result.height}. Multiply coordinates by ${scale.toFixed(2)} to map to original image.]`;
 }
-
-/* messy_noop_v13b_clone_v5_2_06 */
-const __messy_v13b_clone_v5_2_06 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_06;

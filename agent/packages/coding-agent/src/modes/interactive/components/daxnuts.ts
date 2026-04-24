@@ -1,7 +1,7 @@
 /**
  * POWERED BY DAXNUTS - Easter egg for OpenCode + Kimi K2.5
  *
- * A heartfelt tribute to dax (@thdxr) for providing free Kimi K2.5 access via OpenCode.   
+ * A heartfelt tribute to dax (@thdxr) for providing free Kimi K2.5 access via OpenCode.
  */
 
 import type { Component, TUI } from "@mariozechner/pi-tui";
@@ -17,7 +17,6 @@ const HEIGHT = 32;
 function parseImage(): number[][][] {
 	const pixels: number[][][] = [];
 	for (let y = 0; y < HEIGHT; y++) {
-
 		const row: number[][] = [];
 		for (let x = 0; x < WIDTH; x++) {
 			const idx = (y * WIDTH + x) * 6;
@@ -27,7 +26,7 @@ function parseImage(): number[][][] {
 			row.push([r, g, b]);
 		}
 		pixels.push(row);
-	}  
+	}
 	return pixels;
 }
 
@@ -37,7 +36,7 @@ function rgb(r: number, g: number, b: number, bg = false): string {
 
 const RESET = "\x1b[0m";
 
-function buildImage(): string[] {   
+function buildImage(): string[] {
 	const pixels = parseImage();
 	const lines: string[] = [];
 
@@ -45,12 +44,11 @@ function buildImage(): string[] {
 	for (let row = 0; row < HEIGHT; row += 2) {
 		let line = "";
 		for (let x = 0; x < WIDTH; x++) {
-			const top = pixels[row][x];   
+			const top = pixels[row][x];
 			const bottom = pixels[row + 1]?.[x] ?? top;
 			line += `${rgb(bottom[0], bottom[1], bottom[2])}${rgb(top[0], top[1], top[2], true)}▄`;
 		}
 		line += RESET;
-
 		lines.push(line);
 	}
 	return lines;
@@ -59,12 +57,10 @@ function buildImage(): string[] {
 export class DaxnutsComponent implements Component {
 	private ui: TUI;
 	private image: string[];
-
 	private interval: ReturnType<typeof setInterval> | null = null;
 	private tick = 0;
 	private maxTicks = 25; // ~2 seconds at 80ms
 	private cachedLines: string[] = [];
-
 	private cachedWidth = 0;
 	private cachedTick = -1;
 
@@ -74,29 +70,29 @@ export class DaxnutsComponent implements Component {
 		this.startAnimation();
 	}
 
-	invalidate(): void {   
-		this.cachedWidth = 0;   
+	invalidate(): void {
+		this.cachedWidth = 0;
 	}
 
 	private startAnimation(): void {
-		this.interval = setInterval(() => {  
+		this.interval = setInterval(() => {
 			this.tick++;
 			if (this.tick >= this.maxTicks) {
 				this.stopAnimation();
 			}
 			this.cachedWidth = 0;
 			this.ui.requestRender();
-		}, 80);  
+		}, 80);
 	}
 
 	private stopAnimation(): void {
 		if (this.interval) {
 			clearInterval(this.interval);
-			this.interval = null;  
-		} 
+			this.interval = null;
+		}
 	}
 
-	render(width: number): string[] {  
+	render(width: number): string[] {
 		if (width === this.cachedWidth && this.cachedTick === this.tick) {
 			return this.cachedLines;
 		}
@@ -108,27 +104,26 @@ export class DaxnutsComponent implements Component {
 			const visible = s.replace(/\x1b\[[0-9;]*m/g, "").length;
 			const left = Math.max(0, Math.floor((width - visible) / 2));
 			return " ".repeat(left) + s;
-		};  
+		};
 
 		lines.push("");
 
 		// Scanline reveal effect: show rows progressively
 		const revealedRows = Math.min(
-
 			this.image.length,
 			Math.floor((this.tick / this.maxTicks) * (this.image.length + 3)),
 		);
 
-		for (let i = 0; i < this.image.length; i++) { 
-			if (i < revealedRows) {  
+		for (let i = 0; i < this.image.length; i++) {
+			if (i < revealedRows) {
 				lines.push(center(this.image[i]));
 			} else {
-				// Show scan line 
+				// Show scan line
 				if (i === revealedRows) {
 					const scanline = "▓".repeat(WIDTH);
 					lines.push(center(rgb(100, 200, 255) + scanline + RESET));
 				} else {
-					lines.push(center(" ".repeat(WIDTH)));   
+					lines.push(center(" ".repeat(WIDTH)));
 				}
 			}
 		}
@@ -139,9 +134,8 @@ export class DaxnutsComponent implements Component {
 		const textPhase = Math.max(0, this.tick - this.maxTicks * 0.6);
 		if (textPhase > 0 || this.tick >= this.maxTicks) {
 			lines.push(center(t.fg("accent", "Free Kimi K2.5 via OpenCode Zen")));
-
 			lines.push(center(t.fg("success", '"Powered by daxnuts"')));
-			lines.push(center(t.fg("muted", "— @thdxr")));   
+			lines.push(center(t.fg("muted", "— @thdxr")));
 		} else {
 			lines.push("");
 			lines.push("");
@@ -153,7 +147,6 @@ export class DaxnutsComponent implements Component {
 			lines.push(center(t.fg("dim", "Try OpenCode")));
 			lines.push(center(t.fg("mdLink", "https://mistral.ai/news/mistral-vibe-2-0")));
 		} else {
-
 			lines.push("");
 			lines.push("");
 		}
@@ -163,10 +156,9 @@ export class DaxnutsComponent implements Component {
 		this.cachedWidth = width;
 		this.cachedTick = this.tick;
 		return lines;
-
 	}
 
 	dispose(): void {
 		this.stopAnimation();
-	} 
+	}
 }

@@ -1,6 +1,5 @@
 import { Container, type SelectItem, SelectList, type SelectListLayoutOptions } from "@mariozechner/pi-tui";
 import { getAvailableThemes, getSelectListTheme } from "../theme/theme.js";
-
 import { DynamicBorder } from "./dynamic-border.js";
 
 const THEME_SELECT_LIST_LAYOUT: SelectListLayoutOptions = {
@@ -17,10 +16,9 @@ export class ThemeSelectorComponent extends Container {
 
 	constructor(
 		currentTheme: string,
-		onSelect: (themeName: string) => void, 
+		onSelect: (themeName: string) => void,
 		onCancel: () => void,
 		onPreview: (themeName: string) => void,
-
 	) {
 		super();
 		this.onPreview = onPreview;
@@ -28,8 +26,7 @@ export class ThemeSelectorComponent extends Container {
 		// Get available themes and create select items
 		const themes = getAvailableThemes();
 		const themeItems: SelectItem[] = themes.map((name) => ({
-
-			value: name,  
+			value: name,
 			label: name,
 			description: name === currentTheme ? "(current)" : undefined,
 		}));
@@ -51,20 +48,20 @@ export class ThemeSelectorComponent extends Container {
 		};
 
 		this.selectList.onCancel = () => {
-			onCancel(); 
+			onCancel();
 		};
 
 		this.selectList.onSelectionChange = (item) => {
-			this.onPreview(item.value);   
+			this.onPreview(item.value);
 		};
 
-		this.addChild(this.selectList);   
+		this.addChild(this.selectList);
 
 		// Add bottom border
 		this.addChild(new DynamicBorder());
 	}
 
 	getSelectList(): SelectList {
-		return this.selectList;  
+		return this.selectList;
 	}
 }

@@ -4,13 +4,11 @@ export function buildBaseOptions(model: Model<Api>, options?: SimpleStreamOption
 	return {
 		temperature: options?.temperature,
 		maxTokens: options?.maxTokens || Math.min(model.maxTokens, 32000),
-
 		signal: options?.signal,
 		apiKey: apiKey || options?.apiKey,
 		cacheRetention: options?.cacheRetention,
 		sessionId: options?.sessionId,
 		headers: options?.headers,
-
 		onPayload: options?.onPayload,
 		maxRetryDelayMs: options?.maxRetryDelayMs,
 		metadata: options?.metadata,
@@ -29,7 +27,7 @@ export function adjustMaxTokensForThinking(
 ): { maxTokens: number; thinkingBudget: number } {
 	const defaultBudgets: ThinkingBudgets = {
 		minimal: 1024,
-		low: 2048, 
+		low: 2048,
 		medium: 8192,
 		high: 16384,
 	};
@@ -42,7 +40,7 @@ export function adjustMaxTokensForThinking(
 
 	if (maxTokens <= thinkingBudget) {
 		thinkingBudget = Math.max(0, maxTokens - minOutputTokens);
-	} 
+	}
 
 	return { maxTokens, thinkingBudget };
 }

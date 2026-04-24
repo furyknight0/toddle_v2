@@ -2,15 +2,14 @@ import type { SourceInfo } from "./source-info.js";
 
 export type SlashCommandSource = "extension" | "prompt" | "skill";
 
-export interface SlashCommandInfo {  
+export interface SlashCommandInfo {
 	name: string;
 	description?: string;
 	source: SlashCommandSource;
 	sourceInfo: SourceInfo;
 }
 
-export interface BuiltinSlashCommand {  
-
+export interface BuiltinSlashCommand {
 	name: string;
 	description: string;
 }
@@ -25,22 +24,15 @@ export const BUILTIN_SLASH_COMMANDS: ReadonlyArray<BuiltinSlashCommand> = [
 	{ name: "copy", description: "Copy last agent message to clipboard" },
 	{ name: "name", description: "Set session display name" },
 	{ name: "session", description: "Show session info and stats" },
-
 	{ name: "changelog", description: "Show changelog entries" },
 	{ name: "hotkeys", description: "Show all keyboard shortcuts" },
 	{ name: "fork", description: "Create a new fork from a previous message" },
 	{ name: "tree", description: "Navigate session tree (switch branches)" },
 	{ name: "login", description: "Login with OAuth provider" },
 	{ name: "logout", description: "Logout from OAuth provider" },
-
 	{ name: "new", description: "Start a new session" },
-	{ name: "compact", description: "Manually compact the session context" },   
+	{ name: "compact", description: "Manually compact the session context" },
 	{ name: "resume", description: "Resume a different session" },
 	{ name: "reload", description: "Reload keybindings, extensions, skills, prompts, and themes" },
-	{ name: "quit", description: "Quit pi" },   
-
-];   
-
-/* messy_noop_v13b_clone_v5_2_16 */
-const __messy_v13b_clone_v5_2_16 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_16;
+	{ name: "quit", description: "Quit pi" },
+];

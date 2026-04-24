@@ -12,14 +12,12 @@ import {
 	validateToolArguments,
 } from "@mariozechner/pi-ai";
 import type {
-	AgentContext,   
+	AgentContext,
 	AgentEvent,
 	AgentLoopConfig,
 	AgentMessage,
 	AgentTool,
-
 	AgentToolCall,
-
 	AgentToolResult,
 	StreamFn,
 } from "./types.js";
@@ -27,19 +25,15 @@ import type {
 export type AgentEventSink = (event: AgentEvent) => Promise<void> | void;
 
 /**
-
  * Start an agent loop with a new prompt message.
-
  * The prompt is added to the context and events are emitted for it.
  */
 export function agentLoop(
 	prompts: AgentMessage[],
-	context: AgentContext, 
+	context: AgentContext,
 	config: AgentLoopConfig,
-
 	signal?: AbortSignal,
 	streamFn?: StreamFn,
-
 ): EventStream<AgentEvent, AgentMessage[]> {
 	const stream = createAgentStream();
 
@@ -48,10 +42,9 @@ export function agentLoop(
 		context,
 		config,
 		async (event) => {
-			stream.push(event); 
+			stream.push(event);
 		},
-		signal,   
-
+		signal,
 		streamFn,
 	).then((messages) => {
 		stream.end(messages);
@@ -64,19 +57,19 @@ export function agentLoop(
  * Continue an agent loop from the current context without adding a new message.
  * Used for retries: context already has the user message or tool results.
  *
- * **Important:** The last message in context must convert to a `user` or `toolResult` message 
+ * **Important:** The last message in context must convert to a `user` or `toolResult` message
  * via `convertToLlm`. If it doesn't, the LLM provider will reject the request.
  * This cannot be validated here since `convertToLlm` is only called once per turn.
  */
-export function agentLoopContinue(   
+export function agentLoopContinue(
 	context: AgentContext,
 	config: AgentLoopConfig,
 	signal?: AbortSignal,
-	streamFn?: StreamFn,   
+	streamFn?: StreamFn,
 ): EventStream<AgentEvent, AgentMessage[]> {
 	if (context.messages.length === 0) {
 		throw new Error("Cannot continue: no messages in context");
-	}   
+	}
 
 	if (context.messages[context.messages.length - 1].role === "assistant") {
 		throw new Error("Cannot continue from message role: assistant");
@@ -92,7 +85,7 @@ export function agentLoopContinue(
 		},
 		signal,
 		streamFn,
-	).then((messages) => {  
+	).then((messages) => {
 		stream.end(messages);
 	});
 
@@ -109,24 +102,22 @@ export async function runAgentLoop(
 ): Promise<AgentMessage[]> {
 	const newMessages: AgentMessage[] = [...prompts];
 	const currentContext: AgentContext = {
-
-		...context,   
+		...context,
 		messages: [...context.messages, ...prompts],
-	};  
+	};
 
-	await emit({ type: "agent_start" });  
+	await emit({ type: "agent_start" });
 	await emit({ type: "turn_start" });
 	for (const prompt of prompts) {
 		await emit({ type: "message_start", message: prompt });
 		await emit({ type: "message_end", message: prompt });
-	} 
+	}
 
 	await runLoop(currentContext, newMessages, config, signal, emit, streamFn);
 	return newMessages;
 }
 
-export async function runAgentLoopContinue(  
-
+export async function runAgentLoopContinue(
 	context: AgentContext,
 	config: AgentLoopConfig,
 	emit: AgentEventSink,
@@ -135,7 +126,6 @@ export async function runAgentLoopContinue(
 ): Promise<AgentMessage[]> {
 	if (context.messages.length === 0) {
 		throw new Error("Cannot continue: no messages in context");
-
 	}
 
 	if (context.messages[context.messages.length - 1].role === "assistant") {
@@ -143,10 +133,9 @@ export async function runAgentLoopContinue(
 	}
 
 	const newMessages: AgentMessage[] = [];
-	const currentContext: AgentContext = { ...context };  
+	const currentContext: AgentContext = { ...context };
 
 	await emit({ type: "agent_start" });
-
 	await emit({ type: "turn_start" });
 
 	await runLoop(currentContext, newMessages, config, signal, emit, streamFn);
@@ -161,13 +150,11 @@ function createAgentStream(): EventStream<AgentEvent, AgentMessage[]> {
 }
 
 /**
-
  * Main loop logic shared by agentLoop and agentLoopContinue.
  */
 async function runLoop(
 	currentContext: AgentContext,
 	newMessages: AgentMessage[],
-
 	config: AgentLoopConfig,
 	signal: AbortSignal | undefined,
 	emit: AgentEventSink,
@@ -184,45 +171,40 @@ async function runLoop(
 	const EDIT_FAIL_CEILING = 2;
 	const priorFailedAnchor = new Map<string, string>();
 
-	let explorationCount = 0; 
+	let explorationCount = 0;
 	let totalExplorationSteps = 0;
 	let hasProducedEdit = false;
 	let emptyTurnRetries = 0;
 	const EMPTY_TURN_MAX = 2;
+	let totalLlmRequests = 0;
+	let lastSlowPaceNudgeAt = 0;
 
 	const loopStart = Date.now();
-	let earlyNudgeSent = false;
-	let urgentNudgeSent = false;
-	let finalNudgeSent = false;
 	const pathsAlreadyRead = new Set<string>();
-	const pathReadCounts = new Map<string, number>(); 
+	const pathReadCounts = new Map<string, number>();
 	let lastRereadNudgeAt = 0;
 	const lastRereadNudgePaths = new Set<string>();
 	const editedPaths = new Set<string>();
 	const pathEditCounts = new Map<string, number>();
-
 	let consecutiveEditsOnSameFile = 0;
 	let lastEditedFile = "";
 
-	const uneditedFileNotifyPaths = new Set<string>();
 	const coverageNotifyPaths = new Set<string>();
 
 	let workPhase: "search" | "absorb" | "apply" = "search";
 	let foundFiles: string[] = [];
 	let absorbedFiles = new Set<string>();
-	const normalizePath = (path: string): string => path.replace(/^\.\//, "");   
+	const normalizePath = (path: string): string => path.replace(/^\.\//, "");
 	const wasEdited = (path: string): boolean => editedPaths.has(normalizePath(path));
 
-	const addFoundFile = (filePath: string): void => { 
+	const addFoundFile = (filePath: string): void => {
 		if (!foundFiles.includes(filePath)) {
 			foundFiles.push(filePath);
-
 		}
 	};
 
-	const addFoundFiles = (filePaths: string[]): void => {   
-
-		for (const filePath of filePaths) { 
+	const addFoundFiles = (filePaths: string[]): void => {
+		for (const filePath of filePaths) {
 			addFoundFile(filePath);
 		}
 	};
@@ -241,7 +223,6 @@ async function runLoop(
 		if (normalized.startsWith("/")) return true;
 
 		// Unix relative paths.
-
 		if (normalized === "." || normalized === "..") return true;
 		if (normalized.startsWith("./") || normalized.startsWith("../")) return true;
 		if (normalized.includes("/")) return true;
@@ -252,11 +233,10 @@ async function runLoop(
 
 	// Parse expected files from system prompt discovery sections
 	const parseExpectedFiles = (text: string): string[] => {
-		const files: string[] = []; 
+		const files: string[] = [];
 		const seen = new Set<string>();
-		const sectionPatterns = [ 
-
-			/FILES EXPLICITLY NAMED IN THE TASK[^\n]*\n((?:[-*]\s+\S[^\n]*\n)+)/, 
+		const sectionPatterns = [
+			/FILES EXPLICITLY NAMED IN THE TASK[^\n]*\n((?:[-*]\s+\S[^\n]*\n)+)/,
 			/LIKELY RELEVANT FILES[^\n]*\n((?:[-*]\s+\S[^\n]*\n)+)/,
 			/Pre-identified target files[^\n]*\n((?:[-*]\s+\S[^\n]*\n)+)/,
 		];
@@ -265,7 +245,6 @@ async function runLoop(
 			if (!match) continue;
 			const lineRe = /^[-*]\s+(\S[^(]*?)(?:\s+\(|\s*$)/gm;
 			let m: RegExpExecArray | null;
-
 			while ((m = lineRe.exec(match[1])) !== null) {
 				const file = m[1].trim();
 				if (file && !seen.has(file) && isRealUnixFile(file)) { seen.add(file); files.push(file); }
@@ -280,11 +259,10 @@ async function runLoop(
 		if (!match) return 0;
 		const parsed = Number.parseInt(match[1], 10);
 		return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-	};   
+	};
 
 	// Extract expected files from system prompt or initial messages
-	const systemPromptText = (currentContext as any).systemPrompt || ""; 
-
+	const systemPromptText = (currentContext as any).systemPrompt || "";
 	let expectedFiles: string[] = parseExpectedFiles(systemPromptText);
 	if (expectedFiles.length === 0) {
 		for (const msg of currentContext.messages) {
@@ -295,68 +273,42 @@ async function runLoop(
 					if (parsed.length > 0) { expectedFiles = parsed; break; }
 				}
 			}
-			if (expectedFiles.length > 0) break;  
+			if (expectedFiles.length > 0) break;
 		}
 	}
 
 	// Extract expected acceptance criteria count from system prompt or initial messages
 	let expectedCriteriaCount = parseExpectedCriteriaCount(systemPromptText);
 	if (expectedCriteriaCount === 0) {
-
 		for (const msg of currentContext.messages) {
-			if (!("content" in msg) || !Array.isArray(msg.content)) continue;   
+			if (!("content" in msg) || !Array.isArray(msg.content)) continue;
 			for (const block of msg.content as any[]) {
 				if (block?.type === "text" && typeof block.text === "string") {
 					const parsed = parseExpectedCriteriaCount(block.text);
 					if (parsed > 0) {
-
 						expectedCriteriaCount = parsed;
 						break;
-
 					}
-
-				} 
-
+				}
 			}
 			if (expectedCriteriaCount > 0) break;
 		}
-
 	}
 	if (expectedFiles.length > 0) {
 		foundFiles = [];
-		addFoundFiles(expectedFiles); 
-
+		addFoundFiles(expectedFiles);
 		workPhase = "absorb";
 	}
 	let coverageRetries = 0;
-	const MAX_COVERAGE_RETRIES = 3; 
+	const MAX_COVERAGE_RETRIES = 3;
 	let criteriaCoverageRetries = 0;
 	const MAX_CRITERIA_COVERAGE_RETRIES = 2;
 
 	const missingExpectedFiles = (): string[] => {
 		if (expectedFiles.length === 0) return [];
-
 		const missing: string[] = [];
 		for (const f of expectedFiles) {
-
 			const norm = f.replace(/^\.\//, "");
-			let touched = false;
-			for (const e of editedPaths) {
-				const en = e.replace(/^\.\//, "");
-				if (en === norm || en.endsWith("/" + norm) || norm.endsWith("/" + en)) { touched = true; break; }
-
-			}
-			if (!touched) missing.push(f); 
-		}
-		return missing;
-	};
-
-	const missingFoundedFiles = (): string[] => {
-		if (foundFiles.length === 0) return [];   
-		const missing: string[] = [];
-		for (const f of foundFiles) {
-			const norm = f.replace(/^\.\//, "");
-
 			let touched = false;
 			for (const e of editedPaths) {
 				const en = e.replace(/^\.\//, "");
@@ -365,45 +317,51 @@ async function runLoop(
 			if (!touched) missing.push(f);
 		}
 		return missing;
-	};  
+	};
 
-	const EARLY_NUDGE_MS = 10_000;
-	const URGENT_NUDGE_MS = 22_000;
-	const LATE_NUDGE_MS = 55_000;
+	const missingFoundedFiles = (): string[] => {
+		if (foundFiles.length === 0) return [];
+		const missing: string[] = [];
+		for (const f of foundFiles) {
+			const norm = f.replace(/^\.\//, "");
+			let touched = false;
+			for (const e of editedPaths) {
+				const en = e.replace(/^\.\//, "");
+				if (en === norm || en.endsWith("/" + norm) || norm.endsWith("/" + en)) { touched = true; break; }
+			}
+			if (!touched) missing.push(f);
+		}
+		return missing;
+	};
+
 	const GRACEFUL_EXIT_MS = 290_000;
 	const PREEMPT_EXIT_MS = 230_000;
-	let multiFileHintSent = false;
 	let reviewPassDone = false;
 
 	/** Successful `edit` or `write` mutates disk — both must advance scoring-related loop state (was edit-only). */
 	const recordSuccessfulFileMutation = async (targetPath: string): Promise<void> => {
-
 		editFailMap.set(targetPath, 0);
 		priorFailedAnchor.delete(targetPath);
-		const firstMutation = !hasProducedEdit;
 		hasProducedEdit = true;
 		explorationCount = 0;
 		const normTarget = normalizePath(targetPath);
 		editedPaths.add(normTarget);
 		pathEditCounts.set(normTarget, (pathEditCounts.get(normTarget) ?? 0) + 1);
 		if (normTarget === lastEditedFile) {
-
 			consecutiveEditsOnSameFile++;
 		} else {
 			consecutiveEditsOnSameFile = 1;
 			lastEditedFile = normTarget;
 		}
 		const uneditedTargets = foundFiles.filter((f: string) => {
-
 			return !wasEdited(f);
 		});
 		let breadthHint = "";
 		if (consecutiveEditsOnSameFile >= 10 && uneditedTargets.length > 0) {
 			breadthHint = ` STOP editing \`${normTarget}\` — you have made ${consecutiveEditsOnSameFile} consecutive edits on it. ${uneditedTargets.length} file(s) still need ANY edit: ${uneditedTargets
-				.slice(0, 6)   
+				.slice(0, 6)
 				.map((f: string) => `\`${f}\``)
 				.join(", ")}. Move to the next file NOW. One edit per file scores far higher than many edits on one file.`;
-
 		} else if (uneditedTargets.length > 0) {
 			breadthHint = ` ${uneditedTargets.length} target file(s) still need edits: ${uneditedTargets
 				.slice(0, 6)
@@ -411,22 +369,7 @@ async function runLoop(
 				.join(", ")}. Move to the next unedited file — breadth across files scores higher than depth in one file.`;
 		}
 
-		if (uneditedTargets.length > 0) {
-			pendingMessages.push({
-				role: "user",  
-				content: [ 
-					{
-						type: "text",
-						text: `Coverage check: ${uneditedTargets.length} discovered target file(s) still need edits: ${uneditedTargets
-							.slice(0, 6)
-							.map((f: string) => `\`${f}\``)   
-							.join(", ")}. Do not stop until you have covered them or clearly explained why each can be skipped.`,
-					},
-				],
-				timestamp: Date.now(),
-			});
-		}
-		let siblingHint = ""; 
+		let siblingHint = "";
 		try {
 			const { readdirSync } = await import("node:fs");
 			const dir = normTarget.includes("/") ? normTarget.substring(0, normTarget.lastIndexOf("/")) : ".";
@@ -440,7 +383,7 @@ async function runLoop(
 				.filter((f: string) => {
 					const name = f.split("/").pop() || "";
 					const fext = name.includes(".") ? "." + name.split(".").pop() : "";
-					return (   
+					return (
 						codeExts.has(fext) ||
 						name.includes(".test.") ||
 						name.includes(".spec.") ||
@@ -454,7 +397,6 @@ async function runLoop(
 						addFoundFile(rf);
 				}
 				siblingHint = ` Siblings: ${related.map((f: string) => `\`${f}\``).join(", ")}.`;
-
 			}
 		} catch { }
 		pendingMessages.push({
@@ -462,27 +404,11 @@ async function runLoop(
 			content: [
 				{
 					type: "text",
-
-					text: `\`${targetPath}\` updated successfully.${breadthHint}${siblingHint}`, 
+					text: `\`${targetPath}\` updated successfully.${breadthHint}${siblingHint}`,
 				},
 			],
-			timestamp: Date.now(),  
+			timestamp: Date.now(),
 		});
-		if (firstMutation && !multiFileHintSent && (foundFiles.length >= 4 || pathsAlreadyRead.size >= 4)) {
-			multiFileHintSent = true;
-			pendingMessages.push({
-				role: "user",
-				content: [
-
-					{
-						type: "text",   
-						text: "You touched several candidate paths. If any acceptance criterion still maps to a file you have not edited, continue there before stopping — ties favor complete coverage.",
-					}, 
-				],
-				timestamp: Date.now(),
-
-			});
-		}
 	};
 
 	// Outer loop: continues when queued follow-up messages arrive after agent would stop
@@ -497,10 +423,10 @@ async function runLoop(
 				return r.status === 0 ? (r.stdout || "").trim() : "";
 			} catch {
 				return "";
-			} 
+			}
 		};
-		const _head = _git(["rev-parse", "HEAD"]); 
-		const _refs = _git(["for-each-ref", "--format=%(objectname)%09%(refname)"]);   
+		const _head = _git(["rev-parse", "HEAD"]);
+		const _refs = _git(["for-each-ref", "--format=%(objectname)%09%(refname)"]);
 		if (_head && _refs) {
 			let _refSha = "";
 			for (const _line of _refs.split("\n")) {
@@ -508,43 +434,38 @@ async function runLoop(
 				if (_sha && _sha !== _head && _name && (_name.includes("/main") || _name.includes("/master"))) {
 					_refSha = _sha;
 					break;
-				}   
-
+				}
 			}
 			if (!_refSha) {
 				for (const _line of _refs.split("\n")) {
-					const [_sha, _name] = _line.split("\t");   
+					const [_sha, _name] = _line.split("\t");
 					if (_sha && _sha !== _head && _name) {
 						_refSha = _sha;
-
-						break;   
+						break;
 					}
 				}
-			} 
+			}
 			if (_refSha) {
-				const _dt = _git(["diff-tree", "--raw", "--no-renames", "-r", _head, _refSha]); 
+				const _dt = _git(["diff-tree", "--raw", "--no-renames", "-r", _head, _refSha]);
 				const _rf: string[] = [];
 				for (const _dl of _dt.split("\n")) {
 					const _dm = _dl.match(/^:\d+ \d+ [0-9a-f]+ [0-9a-f]+ ([AMD])\t(.+)$/);
 					if (!_dm) continue;
 					if (_dm[1] === "A" || _dm[1] === "M")
-						// by rjc
 						if (isRealUnixFile(_dm[2]))
-							_rf.push(_dm[2]); 
+							_rf.push(_dm[2]);
 				}
-				// by rjc 
-				// Remove condition of "_rf.length <= 20"
-				if (_rf.length > 0/* && _rf.length <= 20*/) {
+				if (_rf.length > 0) {
 					const _norm = (s: string) => s.replace(/^\.\//, "");
 					let toMerge = _rf;
 					if (expectedFiles.length > 0) {
-						toMerge = _rf.filter((p) => { 
+						toMerge = _rf.filter((p) => {
 							const np = _norm(p);
 							return expectedFiles.some((e) => {
 								const ne = _norm(e);
-								return np === ne || np.endsWith("/" + ne) || ne.endsWith("/" + np); 
+								return np === ne || np.endsWith("/" + ne) || ne.endsWith("/" + np);
 							});
-						});   
+						});
 					}
 					if (toMerge.length > 0) {
 						const merged = new Set([...foundFiles, ...toMerge, ...expectedFiles]);
@@ -552,7 +473,7 @@ async function runLoop(
 						expectedFiles = [...merged];
 						workPhase = "absorb";
 					}
-				} 
+				}
 			}
 		}
 	} catch {
@@ -564,19 +485,16 @@ async function runLoop(
 
 		// Inner loop: process tool calls and steering messages
 		while (hasMoreToolCalls || pendingMessages.length > 0) {
-
 			if (!firstTurn) {
 				await emit({ type: "turn_start" });
 			} else {
-
-				firstTurn = false;   
+				firstTurn = false;
 			}
 
 			// Process pending messages (inject before next assistant response)
 			if (pendingMessages.length > 0) {
 				for (const message of pendingMessages) {
 					await emit({ type: "message_start", message });
-
 					await emit({ type: "message_end", message });
 					currentContext.messages.push(message);
 					newMessages.push(message);
@@ -594,7 +512,6 @@ async function runLoop(
 			newMessages.push(message);
 
 			if (message.stopReason === "aborted") {
-
 				await emit({ type: "turn_end", message, toolResults: [] });
 				await emit({ type: "agent_end", messages: newMessages });
 				return;
@@ -603,12 +520,11 @@ async function runLoop(
 			if (message.stopReason === "error") {
 				if (upstreamRetries < UPSTREAM_RETRY_LIMIT) {
 					upstreamRetries++;
-					await emit({ type: "turn_end", message, toolResults: [] });  
-
+					await emit({ type: "turn_end", message, toolResults: [] });
 					pendingMessages.push({
 						role: "user",
 						content: [
-							{ 
+							{
 								type: "text",
 								text: "Transient upstream failure occurred. Resume by calling a tool directly — avoid prose. Only file diffs count toward your evaluation score.",
 							},
@@ -626,13 +542,46 @@ async function runLoop(
 			const toolCalls = message.content.filter((c) => c.type === "toolCall");
 			// Gemini sometimes hallucinates "EditEdits" or "editEdits" instead of "edit"
 			for (const tc of toolCalls) {
-
 				if (tc.name === "EditEdits" || tc.name === "editEdits") {
 					(tc as { name: string }).name = "edit";
 				}
 			}
 			hasMoreToolCalls = toolCalls.length > 0;
-			// by rjc
+			totalLlmRequests++;
+
+			// v217: Slow-pace detection — 10s threshold, repeating every 30s
+			if (totalLlmRequests >= 3 && pendingMessages.length === 0) {
+				const elapsed = Date.now() - loopStart;
+				const avgPace = elapsed / totalLlmRequests;
+				if (avgPace > 10_000 && elapsed > 20_000 && (Date.now() - lastSlowPaceNudgeAt) > 30_000) {
+					lastSlowPaceNudgeAt = Date.now();
+					const topFile = foundFiles[0] || [...pathsAlreadyRead][0] || "";
+					pendingMessages.push({
+						role: "user",
+						content: [{ type: "text", text: "You are averaging " + Math.round(avgPace / 1000) + "s per response — too slow. Shorten your reasoning and call tools faster. " + (topFile && !hasProducedEdit ? "Call `edit` on `" + topFile + "` NOW." : "Keep editing — every file matters.") }],
+						timestamp: Date.now(),
+					});
+				}
+			}
+
+			// v222: Mid-run low-edit coverage nudge — if we're past 60s, have edited few files,
+			// and there are unedited top files, force the agent to edit them
+			if (hasProducedEdit && pendingMessages.length === 0) {
+				const elapsed = Date.now() - loopStart;
+				const uneditedTop = foundFiles.filter((f: string) => !wasEdited(f));
+				if (elapsed >= 60_000 && editedPaths.size < foundFiles.length && uneditedTop.length > 0 && elapsed < GRACEFUL_EXIT_MS - 30_000) {
+					const ratio = editedPaths.size / Math.max(foundFiles.length, 1);
+					if (ratio < 0.6) {
+						const list = uneditedTop.slice(0, 5).map((f: string) => `\`${f}\``).join(", ");
+						pendingMessages.push({
+							role: "user",
+							content: [{ type: "text", text: `WARNING: ${Math.round(elapsed / 1000)}s elapsed but you have only edited ${editedPaths.size}/${foundFiles.length} target files. Unedited: ${list}. Each unedited file = missed points. Read and edit them NOW — even partial changes score. Do not spend more time on already-edited files.` }],
+							timestamp: Date.now(),
+						});
+					}
+				}
+			}
+
 			if (hasMoreToolCalls) {
 				coverageRetries = 0;
 				criteriaCoverageRetries = 0;
@@ -640,33 +589,29 @@ async function runLoop(
 
 			if (!hasMoreToolCalls && emptyTurnRetries < EMPTY_TURN_MAX) {
 				const tokenCapped = message.stopReason === "length";
-				const idleStopped = message.stopReason === "stop" && !hasProducedEdit;   
+				const idleStopped = message.stopReason === "stop" && !hasProducedEdit;
 				if (tokenCapped || idleStopped) {
-					emptyTurnRetries++;  
+					emptyTurnRetries++;
 					await emit({ type: "turn_end", message, toolResults: [] });
-
 					pendingMessages.push({
 						role: "user",
 						content: [
 							{
 								type: "text",
 								text: tokenCapped
-									? "Output budget consumed without any tool invocation. Invoke \`read\`, \`edit\`, or \`write\` now. Text output contributes nothing to your score."   
-
-									: "No file modifications detected. A blank diff receives zero points. Use \`read\` on the primary file, then \`edit\` or \`write\` it immediately.",  
+									? "Output budget consumed without any tool invocation. Invoke \`read\`, \`edit\`, or \`write\` now. Text output contributes nothing to your score."
+									: "No file modifications detected. A blank diff receives zero points. Use \`read\` on the primary file, then \`edit\` or \`write\` it immediately.",
 							},
 						],
 						timestamp: Date.now(),
-
-					});   
+					});
 					continue;
-				}   
+				}
 			}
 
 			// ZERO-DIFF PREVENTION: model wants to stop but has no edits at all
 			if (!hasMoreToolCalls && !hasProducedEdit && emptyTurnRetries >= EMPTY_TURN_MAX && pathsAlreadyRead.size > 0) {
 				emptyTurnRetries = 0; // reset to allow more retries
-
 				const topFile = foundFiles[0] || [...pathsAlreadyRead][0] || "";
 				await emit({ type: "turn_end", message, toolResults: [] });
 				pendingMessages.push({
@@ -674,59 +619,48 @@ async function runLoop(
 					content: [{ type: "text", text: `You are about to finish with ZERO file changes. This guarantees a loss. You read \`${topFile}\`. Apply \`edit\` or \`write\` now — even a partial or imperfect change scores more than nothing.` }],
 					timestamp: Date.now(),
 				});
-
 				continue;
 			}
 
-			// Coverage check: model about to stop with edits while candidate expected files remain untouched 
-
+			// Coverage check: model about to stop with edits while candidate expected files remain untouched
 			if (!hasMoreToolCalls && hasProducedEdit && coverageRetries < MAX_COVERAGE_RETRIES) {
 				const missing = missingExpectedFiles();
 				if (missing.length > 0) {
 					coverageRetries++;
-					await emit({ type: "turn_end", message, toolResults: [] });  
+					await emit({ type: "turn_end", message, toolResults: [] });
 
-					// by ryc
-					// const list = missing.slice(0, 5).map((f) => `\`${f}\``).join(", ");
 					const missedFound = [...missing].filter((f: string) => {
 						const nf = f.replace(/^\.\//, "");
 						return !coverageNotifyPaths.has(f) && !coverageNotifyPaths.has(nf) && !coverageNotifyPaths.has("./" + nf);
 					});
 					const list = missedFound.slice(0, 5).map((f) => `\`${f}\``).join(", ");
-					// update coverageNotifyPaths
 					for (const f of missedFound.slice(0, 5)) coverageNotifyPaths.add(f);
 
-					pendingMessages.push({  
+					pendingMessages.push({
 						role: "user",
 						content: [{ type: "text", text: `DO NOT STOP yet. Unedited candidate files: ${list}. Continue only if an explicit acceptance criterion, named path, or required wiring is still unmet. If current edits already satisfy all criteria, reply "done".` }],
 						timestamp: Date.now(),
 					});
 					continue;
-				} else {  
+				} else {
 					const missing = missingFoundedFiles();
-
 					if (missing.length > 0) {
 						coverageRetries++;
 						await emit({ type: "turn_end", message, toolResults: [] });
 
-						// by ryc
-						// const list = missing.slice(0, 5).map((f) => `\`${f}\``).join(", ");
 						const missedFound = [...missing].filter((f: string) => {
 							const nf = f.replace(/^\.\//, "");
 							return !coverageNotifyPaths.has(f) && !coverageNotifyPaths.has(nf) && !coverageNotifyPaths.has("./" + nf);
-						}); 
-
+						});
 						const list = missedFound.slice(0, 5).map((f) => `\`${f}\``).join(", ");
-						// update coverageNotifyPaths
 						for (const f of missedFound.slice(0, 5)) coverageNotifyPaths.add(f);
 
-						pendingMessages.push({   
-							role: "user",  
-
+						pendingMessages.push({
+							role: "user",
 							content: [{ type: "text", text: `DO NOT STOP yet. Unedited candidate files: ${list}. Continue only if an explicit acceptance criterion, named path, or required wiring is still unmet. If current edits already satisfy all criteria, reply "done".` }],
-							timestamp: Date.now(),  
+							timestamp: Date.now(),
 						});
-						continue; 
+						continue;
 					}
 				}
 			}
@@ -735,12 +669,11 @@ async function runLoop(
 				if (editedFileCount < expectedCriteriaCount) {
 					criteriaCoverageRetries++;
 					await emit({ type: "turn_end", message, toolResults: [] });
-					const gap = expectedCriteriaCount - editedFileCount;   
+					const gap = expectedCriteriaCount - editedFileCount;
 					pendingMessages.push({
 						role: "user",
 						content: [
 							{
-
 								type: "text",
 								text: `Numeric coverage guardrail: task has ${expectedCriteriaCount} acceptance criteria but only ${editedFileCount} successfully edited file(s) so far (gap: ${gap}). Re-check every criterion now and continue editing if any criterion is still unmet. If all criteria are truly satisfied in fewer files, reply "done".`,
 							},
@@ -756,48 +689,43 @@ async function runLoop(
 				toolResults.push(...(await executeToolCalls(currentContext, message, config, signal, emit)));
 
 				for (const result of toolResults) {
-
-					currentContext.messages.push(result);  
+					currentContext.messages.push(result);
 					newMessages.push(result);
 				}
 
 				for (let i = 0; i < toolResults.length; i++) {
-
 					const tr = toolResults[i];
 					const tc = toolCalls[i];
 					if (!tc || tc.type !== "toolCall") continue;
 
 					if (tc.name === "write") {
 						const targetPath = (tc.arguments as { path?: string } | undefined)?.path;
-						if (!targetPath || typeof targetPath !== "string") continue; 
-						if (isRealUnixFile(targetPath) == false) continue;  
+						if (!targetPath || typeof targetPath !== "string") continue;
+						if (isRealUnixFile(targetPath) == false) continue;
 						if (tr.isError) {
-							// if (pendingMessages.length === 0) {
-
 							pendingMessages.push({
 								role: "user",
 								content: [
 									{
-										type: "text",   
+										type: "text",
 										text: `Write failed for \`${targetPath}\`. Check path and arguments; retry with \`write\` or switch to \`edit\` on an existing file.`,
 									},
 								],
-								timestamp: Date.now(),  
+								timestamp: Date.now(),
 							});
-							// }
 							continue;
-						}  
+						}
 						await recordSuccessfulFileMutation(targetPath);
 						continue;
 					}
 
 					if (tc.name !== "edit") continue;
 					const targetPath = (tc.arguments as { path?: string } | undefined)?.path;
-					if (!targetPath || typeof targetPath !== "string") continue;   
+					if (!targetPath || typeof targetPath !== "string") continue;
 					if (isRealUnixFile(targetPath) == false) continue;
 					if (tr.isError) {
 						const count = (editFailMap.get(targetPath) ?? 0) + 1;
-						editFailMap.set(targetPath, count);   
+						editFailMap.set(targetPath, count);
 						const anchorText = (tc.arguments as any)?.old_string ?? (tc.arguments as any)?.oldText ?? "";
 						const errText = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";
 						const prevAnchor = priorFailedAnchor.get(targetPath);
@@ -813,36 +741,30 @@ async function runLoop(
 						} else if (anchorText && prevAnchor === anchorText && pendingMessages.length === 0) {
 							pendingMessages.push({ role: "user", content: [{ type: "text", text: `Identical oldText failed twice on \`${targetPath}\`. Use \`read\` to get fresh contents before retrying.` }], timestamp: Date.now() });
 						}
-
-						priorFailedAnchor.set(targetPath, anchorText); 
+						priorFailedAnchor.set(targetPath, anchorText);
 						if (count >= EDIT_FAIL_CEILING) {
 							pendingMessages.push({
 								role: "user",
 								content: [
 									{
-
 										type: "text",
 										text: `Edit attempts on \`${targetPath}\` have failed ${count} times. Your cached view is stale. Options:\n\n1. Switch to another file only if an acceptance criterion is still unmet there.\n2. Call \`read\` on this file to refresh, then use a compact oldText anchor (under 5 lines).\n3. Only use text you have just read — never paste from memory.`,
 									},
 								],
 								timestamp: Date.now(),
-							}); 
-
+							});
 						}
 					} else {
 						await recordSuccessfulFileMutation(targetPath);
-					} 
-				}  
+					}
+				}
 
 				for (let bi = 0; bi < toolResults.length; bi++) {
 					const tr = toolResults[bi];
-
 					const tc = toolCalls[bi];
 					if (tr.toolName === "bash" && !tr.isError) {
-						const output = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";  
-
+						const output = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";
 						if (output.includes("ConnectionRefusedError") || output.includes("Connection refused") || output.includes("ECONNREFUSED")) {
-
 							pendingMessages.push({ role: "user", content: [{ type: "text", text: "No services available in this environment. Network installs and requests will fail. Proceed with \`read\`, \`edit\`, and \`write\` only — avoid \`npm install\` unless unavoidable." }], timestamp: Date.now() });
 							break;
 						}
@@ -855,20 +777,17 @@ async function runLoop(
 							/\bnpm\s+(?:i|install|ci)\b/i.test(haystack) ||
 							/\bpnpm\s+(?:i|install|add)\b/i.test(haystack) ||
 							/\byarn\s+(?:add|install)\b/i.test(haystack)
-
 						) {
 							pendingMessages.push({
 								role: "user",
-								content: [   
-									{ 
+								content: [
+									{
 										type: "text",
 										text: "Package installs are slow and often blocked offline. Prefer \`edit\`/\`write\` using the repo's existing stack; skip new installs unless the task explicitly names a dependency.",
 									},
 								],
-
 								timestamp: Date.now(),
 							});
-
 							break;
 						}
 					}
@@ -879,73 +798,59 @@ async function runLoop(
 							if (tcFind) {
 								const args = tcFind.arguments as any;
 								let bashCmd = "";
-
 								if (tr.toolName === "find") {
 									const pattern = args?.pattern || args?.glob || "*";
 									const dir = args?.path || ".";
 									bashCmd = `find ${dir} -type f -name "${pattern}" -not -path "*/node_modules/*" -not -path "*/.git/*" -not -path "*/dist/*" | head -30`;
 								} else {
-									const pattern = args?.pattern || ""; 
+									const pattern = args?.pattern || "";
 									const searchPath = args?.path || ".";
-
-									const glob = args?.glob ? `--include="${args.glob}"` : ""; 
-
+									const glob = args?.glob ? `--include="${args.glob}"` : "";
 									bashCmd = `grep -rnl ${glob} --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist "${pattern}" ${searchPath} | head -20`;
 								}
 								pendingMessages.push({
 									role: "user",
 									content: [{ type: "text", text: `The ${tr.toolName} tool is unavailable. Use bash instead:\n\`\`\`\n${bashCmd}\n\`\`\`\nRun this with \`bash\` now.` }],
 									timestamp: Date.now(),
-								});   
-							}   
+								});
+							}
 						}
 					}
-
 				}
 
 				if (workPhase === "search") {
 					for (const tr of toolResults) {
 						if (tr.toolName === "bash" && !tr.isError) {
-							const output = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";  
+							const output = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";
 							const paths = output.split("\n").filter((l: string) => l.trim().match(/\.\w+$/)).map((l: string) => l.trim());
 							if (paths.length > 0) {
 								foundFiles = [];
 								for (const path of paths) {
 									if (!isRealUnixFile(path)) continue;
-									addFoundFile(path); 
-									// by rjc
-									// if (foundFiles.length > 20) break;
+									addFoundFile(path);
 								}
 								workPhase = "absorb";
 								pendingMessages.push({
 									role: "user",
-
 									content: [{ type: "text", text: `Located ${foundFiles.length} candidate files. Read each file you intend to modify before making any edit:\n${[...foundFiles].slice(0, 10).map((p: string) => `- ${p}`).join("\n")}` }],
-
 									timestamp: Date.now(),
 								});
 							}
-
-						}   
-
+						}
 					}
 				} else if (workPhase === "absorb") {
 					for (let i = 0; i < toolResults.length; i++) {
 						const tr = toolResults[i];
 						const tc = toolCalls[i];
 						if (tr.toolName === "read" && !tr.isError && tc && tc.type === "toolCall") {
-							const path = (tc.arguments as any)?.path ?? ""; 
+							const path = (tc.arguments as any)?.path ?? "";
 							if (path && isRealUnixFile(path)) absorbedFiles.add(path);
 						}
-
 						if ((tr.toolName === "edit" || tr.toolName === "write") && !tr.isError) {
-							workPhase = "apply"; 
-
+							workPhase = "apply";
 						}
 					}
-					// by rjc
 					if (workPhase !== "apply") {
-
 						const absorbLimit = Math.min(Math.max(3, foundFiles.length > 10 ? 6 : 3), 8);
 						if (absorbedFiles.size >= absorbLimit && workPhase === "absorb" && pendingMessages.length === 0) {
 							workPhase = "apply";
@@ -955,31 +860,69 @@ async function runLoop(
 								timestamp: Date.now(),
 							});
 						}
-
-					} 
+					}
 				}
 
 				for (let i = 0; i < toolResults.length; i++) {
-					const tr = toolResults[i];  
+					const tr = toolResults[i];
 					const tc = toolCalls[i];
 					if ((tr.toolName === "read" || tr.toolName === "bash") && !tr.isError) {
 						if (!hasProducedEdit) {
 							explorationCount++;
 							totalExplorationSteps++;
-
 						}
-					}  
+					}
 					if (tr.toolName === "read" && !tr.isError && tc && tc.type === "toolCall") {
 						const readPath = (tc.arguments as any)?.path;
 						if (readPath && typeof readPath === "string" && isRealUnixFile(readPath)) {
 							pathsAlreadyRead.add(readPath);
 							pathReadCounts.set(readPath, (pathReadCounts.get(readPath) ?? 0) + 1);
+							const readContent = tr.content?.map((c: any) => c.text ?? "").join("") ?? "";
+							if (readContent.length > 0 && readContent.length < 200_000 && foundFiles.length < 25) {
+								const dir = readPath.includes("/") ? readPath.substring(0, readPath.lastIndexOf("/")) : ".";
+								const importRe = /(?:from\s+['"]|import\s+['"]|require\s*\(\s*['"])([.@][^'"]+)['"]/g;
+								let im: RegExpExecArray | null;
+								let aliasRoot = "src";
+								try {
+									const { existsSync: _aex, readFileSync: _arf } = require("node:fs");
+									for (const cfg of ["tsconfig.json", "jsconfig.json"]) {
+										if (_aex(cfg)) {
+											const raw = _arf(cfg, "utf-8");
+											const pm = raw.match(/"@\/\*"\s*:\s*\["([^"*]+)/);
+											if (pm) { aliasRoot = pm[1].replace(/\/$/, ""); break; }
+											const bm = raw.match(/"baseUrl"\s*:\s*"([^"]+)"/);
+											if (bm) { aliasRoot = bm[1].replace(/\/$/, ""); break; }
+										}
+									}
+								} catch {}
+								while ((im = importRe.exec(readContent)) !== null) {
+									if (foundFiles.length >= 25) break;
+									const raw = im[1];
+									let norm: string;
+									if (raw.startsWith("@/")) {
+										norm = aliasRoot + raw.substring(1);
+									} else if (raw.startsWith(".")) {
+										const resolved = dir === "." ? raw : dir + "/" + raw;
+										norm = resolved.replace(/^\.\//, "").replace(/\/\.\//g, "/");
+									} else { continue; }
+									const exts = ["", ".ts", ".tsx", ".js", ".jsx", ".py", "/index.ts", "/index.tsx", "/index.js"];
+									for (const ext of exts) {
+										const candidate = norm + ext;
+										try {
+											const { existsSync: _ex } = require("node:fs");
+											if (_ex(candidate)) {
+												addFoundFile(candidate);
+												break;
+											}
+										} catch { break; }
+									}
+								}
+							}
 						}
 					}
 				}
 
 				const now = Date.now();
-
 				if (now - lastRereadNudgeAt >= 5_000 && pendingMessages.length === 0) {
 					for (const [rp, cnt] of pathReadCounts) {
 						if (cnt >= 3) {
@@ -987,13 +930,9 @@ async function runLoop(
 							const normRp = rp.replace(/^\.\//, "");
 							const others = foundFiles.filter((f: string) => {
 								const normF = f.replace(/^\.\//, "");
-								// by rjc
-								// return normF !== normRp && !editedPaths.has(f) && !editedPaths.has(normF) && !editedPaths.has("./" + normF);
-								return normF !== normRp && !wasEdited(f) && !lastRereadNudgePaths.has(f) && !lastRereadNudgePaths.has(normF) && !lastRereadNudgePaths.has("./" + normF);   
-							});  
+								return normF !== normRp && !wasEdited(f) && !lastRereadNudgePaths.has(f) && !lastRereadNudgePaths.has(normF) && !lastRereadNudgePaths.has("./" + normF);
+							});
 
-							// by ryc 
-							// update lastRereadNudgePaths
 							if (others.length > 0) {
 								for (const f of others.slice(0, 5)) lastRereadNudgePaths.add(f);
 							}
@@ -1001,9 +940,8 @@ async function runLoop(
 							pendingMessages.push({
 								role: "user",
 								content: [
-
 									{
-										type: "text",  
+										type: "text",
 										text: `You have read \`${rp}\` ${cnt} times — stop re-reading it. ${others.length > 0 ? `Move to a file you have not edited yet: ${others.slice(0, 5).map((f: string) => `\`${f}\``).join(", ")}.` : "Apply \`edit\` or \`write\` on a different file or stop."}`,
 									},
 								],
@@ -1012,41 +950,38 @@ async function runLoop(
 							break;
 						}
 					}
-				} 
+				}
 
 				const dynamicExploreCeiling = Math.max(3, Math.min(foundFiles.length + 1, 6));
 				if (!hasProducedEdit && explorationCount >= dynamicExploreCeiling && pendingMessages.length === 0) {
 					pendingMessages.push({
 						role: "user",
-
 						content: [
-							{  
+							{
 								type: "text",
-								text: `Context gathered (${explorationCount} reads/bashes). Apply your first file change (\`edit\` or \`write\`) to the highest-priority target now. A partial patch always outscores an empty diff.`, 
+								text: `Context gathered (${explorationCount} reads/bashes). Apply your first file change (\`edit\` or \`write\`) to the highest-priority target now. A partial patch always outscores an empty diff.`,
 							},
 						],
 						timestamp: Date.now(),
 					});
 					explorationCount = 0;
-				}   
+				}
 
 				if (
 					!hasProducedEdit &&
 					totalExplorationSteps >= 5 &&
 					pendingMessages.length === 0 &&
 					foundFiles.length > 0
-				) {   
+				) {
 					const primary = foundFiles[0].replace(/^\.\//, "");
 					pendingMessages.push({
-
-						role: "user",  
-						content: [  
+						role: "user",
+						content: [
 							{
-								type: "text", 
-
+								type: "text",
 								text: `Discovery stall: ${totalExplorationSteps} read/bash steps with no \`edit\`/\`write\` yet. The top-ranked target is \`${primary}\` — \`read\` it if needed, then change it immediately. Do not run more broad directory listing.`,
 							},
-						],   
+						],
 						timestamp: Date.now(),
 					});
 					totalExplorationSteps = 0;
@@ -1058,75 +993,13 @@ async function runLoop(
 					const topFile = foundFiles[0] || [...pathsAlreadyRead][0] || "";
 					if (topFile) {
 						pendingMessages = [{
-							role: "user",   
+							role: "user",
 							content: [{
 								type: "text",
 								text: `CRITICAL: ${Math.round((Date.now() - loopStart) / 1000)}s elapsed with ZERO edits. An empty diff = zero score. You read \`${topFile}\`. Call \`edit\` on it NOW. Do not read more files. EDIT IMMEDIATELY.`,
 							}],
 							timestamp: Date.now(),
-
 						}];
-					}   
-				}
-
-				if (!hasProducedEdit && pendingMessages.length === 0) {
-					const elapsed = Date.now() - loopStart;
-					const readList = pathsAlreadyRead.size > 0
-						? `Previously read: ${[...pathsAlreadyRead].slice(0, 5).join(", ")}. `
-
-						: "";   
-					if (!earlyNudgeSent && elapsed >= EARLY_NUDGE_MS) {
-						earlyNudgeSent = true;
-						pendingMessages.push({
-							role: "user",
-							content: [
-								{  
-									type: "text",
-									text: `${Math.round(elapsed / 1000)}s elapsed without any successful file changes. An empty diff scores zero. ${readList}Apply \`edit\` or \`write\` to the most relevant path now. Even one correct change contributes to your score.`, 
-								},
-							],
-							timestamp: Date.now(),
-						});
-					} else if (earlyNudgeSent && elapsed >= URGENT_NUDGE_MS && !urgentNudgeSent) {
-						urgentNudgeSent = true;   
-						pendingMessages.push({
-							role: "user",   
-							content: [
-								{
-									type: "text",
-									text: `${Math.round(elapsed / 1000)}s in with zero file modifications. Time may be running out. ${readList}Make an edit immediately or accept a zero score.`,
-								},
-							],
-							timestamp: Date.now(),
-						});
-					}
-
-				}
-
-				if (hasProducedEdit && pendingMessages.length === 0) {
-					const elapsed = Date.now() - loopStart;   
-					const uniqueEdited = new Set([...editedPaths].map(p => p.replace(/^\.\//, "")));
-					const uneditedFound = foundFiles.filter((f: string) => {
-						const nf = f.replace(/^\.\//, "");
-						// by ryc
-						// return !uniqueEdited.has(nf);
-						return !uniqueEdited.has(f) && !uniqueEdited.has(nf) && !uniqueEdited.has("./" + nf) && !uneditedFileNotifyPaths.has(f) && !uneditedFileNotifyPaths.has(nf) && !uneditedFileNotifyPaths.has("./" + nf);
-					});
-					if (uneditedFound.length > 0 && elapsed > 30_000 && uniqueEdited.size <= 2) {
-						// by ryc
-						// update uneditedFileNotifyPaths
-
-						for (const f of uneditedFound.slice(0, 8)) uneditedFileNotifyPaths.add(f);
-
-						pendingMessages.push({   
-							role: "user",
-							content: [{
-								type: "text",
-								text: `30s+ elapsed and you have only edited ${uniqueEdited.size} file(s). ${uneditedFound.length} discovered target(s) remain: ${uneditedFound.slice(0, 8).map((f: string) => `\`${f}\``).join(", ")}. Read and edit each one before going back to files you already edited.`,
-							}],
-
-							timestamp: Date.now(),
-						});
 					}
 				}
 
@@ -1134,52 +1007,28 @@ async function runLoop(
 					await emit({ type: "turn_end", message, toolResults });
 					await emit({ type: "agent_end", messages: newMessages });
 					return;
-
-				}
-
-				if (
-					!hasProducedEdit &&
-					!finalNudgeSent &&
-					(Date.now() - loopStart) >= LATE_NUDGE_MS &&
-
-					pendingMessages.length === 0
-				) {
-					finalNudgeSent = true;
-					pendingMessages.push({
-						role: "user",
-						content: [
-							{   
-								type: "text",
-								text: "Over 50s without successful file changes. Pick the clearest path from the task or keyword list and apply \`edit\` or \`write\` now — further discovery has diminishing returns.",
-							},
-						],
-						timestamp: Date.now(),
-
-					});
 				}
 			}
 
 			await emit({ type: "turn_end", message, toolResults });
 
 			pendingMessages = (await config.getSteeringMessages?.()) || [];
-		} 
+		}
 
 		// Agent would stop here. Check for follow-up messages.
 		const followUpMessages = (await config.getFollowUpMessages?.()) || [];
 		if (followUpMessages.length > 0) {
-			pendingMessages = followUpMessages;   
-
+			pendingMessages = followUpMessages;
 			continue;
 		}
 
 		// Review pass: if finished quickly and edits were made, check for missed files
 		const reviewElapsed = Date.now() - loopStart;
-
 		if (!reviewPassDone && hasProducedEdit && reviewElapsed < 60_000) {
 			reviewPassDone = true;
 			workPhase = "search";
 			const uneditedTargets = foundFiles.filter(
-				(f: string) => { 
+				(f: string) => {
 					return !wasEdited(f);
 				}
 			);
@@ -1188,7 +1037,7 @@ async function runLoop(
 				: `Re-read the task acceptance criteria. If the task listed exact old strings or labels, grep the repo for any that remain. Are there files or criteria you missed? If yes, discover and edit them. If all criteria are covered, reply "done".`;
 			pendingMessages = [{
 				role: "user",
-				content: [{ type: "text", text: `REVIEW: You edited ${pathEditCounts.size} file(s): ${[...pathEditCounts.keys()].slice(0, 8).join(", ")}. ${hint}` }], 
+				content: [{ type: "text", text: `REVIEW: You edited ${pathEditCounts.size} file(s): ${[...pathEditCounts.keys()].slice(0, 8).join(", ")}. ${hint}` }],
 				timestamp: Date.now(),
 			}];
 			continue;
@@ -1200,48 +1049,42 @@ async function runLoop(
 	// EDGE G: POST-PROCESSING CLEANUP
 	// Strip whitespace-noise diffs that the agent may have accidentally introduced
 	// (trailing whitespace, line-ending normalization, identical-modulo-whitespace
-	// replacements). These add to the diff denominator without scoring matches —  
+	// replacements). These add to the diff denominator without scoring matches —
 	// real human commits rarely include such cosmetic changes. Deterministic, safe:
 	// only restores ORIGINAL bytes for lines that differ ONLY in cosmetic ways.
 	if (hasProducedEdit) {
-
 		try {
 			const { spawnSync: _cleanSpawn } = await import("node:child_process");
 			const _fs = await import("node:fs");
 			for (const editedPath of editedPaths) {
 				try {
-					const norm = editedPath.replace(/^\.\//, "");   
+					const norm = editedPath.replace(/^\.\//, "");
 					if (!norm || norm.includes("..")) continue;
 					if (!_fs.existsSync(norm)) continue;
 					const showResult = _cleanSpawn("git", ["show", `HEAD:${norm}`], {
 						cwd: process.cwd(), timeout: 1500, encoding: "utf-8", maxBuffer: 8 * 1024 * 1024,
-					});   
+					});
 					if (showResult.status !== 0 || typeof showResult.stdout !== "string") continue;
 					const original = showResult.stdout;
-
 					let current: string;
 					try {
 						current = _fs.readFileSync(norm, "utf-8");
 					} catch { continue; }
-
 					if (original === current) continue;
 
-					// 1. If the entire file differs ONLY in trailing whitespace / line endings, restore original verbatim 
+					// 1. If the entire file differs ONLY in trailing whitespace / line endings, restore original verbatim
 					const stripTrailingWs = (s: string) => s.split(/\r?\n/).map((l) => l.replace(/[ \t]+$/, "")).join("\n").replace(/\n+$/, "");
 					if (stripTrailingWs(original) === stripTrailingWs(current)) {
-						_fs.writeFileSync(norm, original, "utf-8");   
-
+						_fs.writeFileSync(norm, original, "utf-8");
 						continue;
 					}
 
 					// 2. Per-line cleanup: restore lines that differ ONLY in trailing whitespace
-
 					//    AND restore identical-content lines that drifted due to line-ending changes
 					const origLines = original.split(/\r?\n/);
 					const currLines = current.split(/\r?\n/);
-					if (origLines.length === currLines.length) {   
+					if (origLines.length === currLines.length) {
 						let changed = false;
-
 						const cleaned = currLines.map((c, i) => {
 							const o = origLines[i];
 							if (o === undefined) return c;
@@ -1249,9 +1092,9 @@ async function runLoop(
 							// Same content modulo trailing whitespace → restore original byte-for-byte
 							if (o.replace(/[ \t]+$/, "") === c.replace(/[ \t]+$/, "")) {
 								changed = true;
-								return o;  
-							}   
-							return c;   
+								return o;
+							}
+							return c;
 						});
 						if (changed) {
 							// Preserve original line ending (LF vs CRLF) by detecting from original
@@ -1259,20 +1102,17 @@ async function runLoop(
 							const trailing = original.endsWith("\n") ? "\n" : "";
 							_fs.writeFileSync(norm, cleaned.join(sep).replace(/\n+$/, "") + trailing, "utf-8");
 						}
-
 					}
 				} catch { /* skip this file */ }
 			}
-
 		} catch { /* cleanup is best-effort, never block agent_end */ }
-	}   
+	}
 
 	await emit({ type: "agent_end", messages: newMessages });
 }
 
 /**
- * Stream an assistant response from the LLM.  
-
+ * Stream an assistant response from the LLM.
  * This is where AgentMessage[] gets transformed to Message[] for the LLM.
  */
 async function streamAssistantResponse(
@@ -1282,9 +1122,8 @@ async function streamAssistantResponse(
 	emit: AgentEventSink,
 	streamFn?: StreamFn,
 ): Promise<AssistantMessage> {
-	// Apply context transform if configured (AgentMessage[] → AgentMessage[]) 
+	// Apply context transform if configured (AgentMessage[] → AgentMessage[])
 	let messages = context.messages;
-
 	if (config.transformContext) {
 		messages = await config.transformContext(messages, signal);
 	}
@@ -1292,18 +1131,17 @@ async function streamAssistantResponse(
 	// Convert to LLM-compatible messages (AgentMessage[] → Message[])
 	const llmMessages = await config.convertToLlm(messages);
 
-	// Build LLM context   
+	// Build LLM context
 	const llmContext: Context = {
 		systemPrompt: context.systemPrompt,
 		messages: llmMessages,
 		tools: context.tools,
-
-	}; 
+	};
 
 	const streamFunction = streamFn || streamSimple;
 
 	// Resolve API key (important for expiring tokens)
-	const resolvedApiKey = 
+	const resolvedApiKey =
 		(config.getApiKey ? await config.getApiKey(config.model.provider) : undefined) || config.apiKey;
 
 	const response = await streamFunction(config.model, llmContext, {
@@ -1327,58 +1165,49 @@ async function streamAssistantResponse(
 			case "text_start":
 			case "text_delta":
 			case "text_end":
-
 			case "thinking_start":
 			case "thinking_delta":
 			case "thinking_end":
 			case "toolcall_start":
 			case "toolcall_delta":
-
 			case "toolcall_end":
-				if (partialMessage) { 
+				if (partialMessage) {
 					partialMessage = event.partial;
 					context.messages[context.messages.length - 1] = partialMessage;
 					await emit({
 						type: "message_update",
 						assistantMessageEvent: event,
-
 						message: { ...partialMessage },
 					});
-				} 
+				}
 				break;
 
 			case "done":
-
 			case "error": {
-				const finalMessage = await response.result(); 
-				if (addedPartial) { 
+				const finalMessage = await response.result();
+				if (addedPartial) {
 					context.messages[context.messages.length - 1] = finalMessage;
-
 				} else {
 					context.messages.push(finalMessage);
 				}
 				if (!addedPartial) {
 					await emit({ type: "message_start", message: { ...finalMessage } });
 				}
-				await emit({ type: "message_end", message: finalMessage }); 
+				await emit({ type: "message_end", message: finalMessage });
 				return finalMessage;
 			}
-
 		}
-
 	}
 
 	const finalMessage = await response.result();
-
 	if (addedPartial) {
 		context.messages[context.messages.length - 1] = finalMessage;
 	} else {
-
 		context.messages.push(finalMessage);
-		await emit({ type: "message_start", message: { ...finalMessage } });   
+		await emit({ type: "message_start", message: { ...finalMessage } });
 	}
 	await emit({ type: "message_end", message: finalMessage });
-	return finalMessage;   
+	return finalMessage;
 }
 
 /**
@@ -1386,12 +1215,10 @@ async function streamAssistantResponse(
  */
 async function executeToolCalls(
 	currentContext: AgentContext,
-
 	assistantMessage: AssistantMessage,
 	config: AgentLoopConfig,
 	signal: AbortSignal | undefined,
 	emit: AgentEventSink,
-
 ): Promise<ToolResultMessage[]> {
 	const toolCalls = assistantMessage.content.filter((c) => c.type === "toolCall");
 	if (config.toolExecution === "sequential") {
@@ -1422,18 +1249,16 @@ async function executeToolCallsSequential(
 		if (preparation.kind === "immediate") {
 			results.push(await emitToolCallOutcome(toolCall, preparation.result, preparation.isError, emit));
 		} else {
-			const executed = await executePreparedToolCall(preparation, signal, emit);  
+			const executed = await executePreparedToolCall(preparation, signal, emit);
 			results.push(
 				await finalizeExecutedToolCall(
 					currentContext,
 					assistantMessage,
 					preparation,
-
-					executed, 
-					config, 
-					signal, 
+					executed,
+					config,
+					signal,
 					emit,
-
 				),
 			);
 		}
@@ -1443,9 +1268,9 @@ async function executeToolCallsSequential(
 }
 
 async function executeToolCallsParallel(
-	currentContext: AgentContext,  
-	assistantMessage: AssistantMessage,   
-	toolCalls: AgentToolCall[], 
+	currentContext: AgentContext,
+	assistantMessage: AssistantMessage,
+	toolCalls: AgentToolCall[],
 	config: AgentLoopConfig,
 	signal: AbortSignal | undefined,
 	emit: AgentEventSink,
@@ -1455,21 +1280,18 @@ async function executeToolCallsParallel(
 
 	for (const toolCall of toolCalls) {
 		await emit({
-
-			type: "tool_execution_start",  
+			type: "tool_execution_start",
 			toolCallId: toolCall.id,
 			toolName: toolCall.name,
 			args: toolCall.arguments,
-		}); 
+		});
 
 		const preparation = await prepareToolCall(currentContext, assistantMessage, toolCall, config, signal);
 		if (preparation.kind === "immediate") {
 			results.push(await emitToolCallOutcome(toolCall, preparation.result, preparation.isError, emit));
-
-		} else {   
+		} else {
 			runnableCalls.push(preparation);
 		}
-
 	}
 
 	const runningCalls = runnableCalls.map((prepared) => ({
@@ -1484,11 +1306,9 @@ async function executeToolCallsParallel(
 				currentContext,
 				assistantMessage,
 				running.prepared,
-
 				executed,
 				config,
 				signal,
-
 				emit,
 			),
 		);
@@ -1498,7 +1318,6 @@ async function executeToolCallsParallel(
 }
 
 type PreparedToolCall = {
-
 	kind: "prepared";
 	toolCall: AgentToolCall;
 	tool: AgentTool<any>;
@@ -1512,42 +1331,34 @@ type ImmediateToolCallOutcome = {
 };
 
 type ExecutedToolCallOutcome = {
-
 	result: AgentToolResult<any>;
 	isError: boolean;
-};   
+};
 
 function prepareToolCallArguments(tool: AgentTool<any>, toolCall: AgentToolCall): AgentToolCall {
 	if (!tool.prepareArguments) {
 		return toolCall;
 	}
-
 	const preparedArguments = tool.prepareArguments(toolCall.arguments);
 	if (preparedArguments === toolCall.arguments) {
-
 		return toolCall;
 	}
-
 	return {
 		...toolCall,
 		arguments: preparedArguments as Record<string, any>,
-
-	};  
-
+	};
 }
 
 async function prepareToolCall(
 	currentContext: AgentContext,
-	assistantMessage: AssistantMessage,  
+	assistantMessage: AssistantMessage,
 	toolCall: AgentToolCall,
-
 	config: AgentLoopConfig,
 	signal: AbortSignal | undefined,
 ): Promise<PreparedToolCall | ImmediateToolCallOutcome> {
 	const tool = currentContext.tools?.find((t) => t.name === toolCall.name);
 	if (!tool) {
-
-		return { 
+		return {
 			kind: "immediate",
 			result: createErrorToolResult(`Tool ${toolCall.name} not found`),
 			isError: true,
@@ -1558,37 +1369,35 @@ async function prepareToolCall(
 		const preparedToolCall = prepareToolCallArguments(tool, toolCall);
 		const validatedArgs = validateToolArguments(tool, preparedToolCall);
 		if (config.beforeToolCall) {
-			const beforeResult = await config.beforeToolCall(  
+			const beforeResult = await config.beforeToolCall(
 				{
 					assistantMessage,
 					toolCall: preparedToolCall,
 					args: validatedArgs,
 					context: currentContext,
-				}, 
-
-				signal,  
+				},
+				signal,
 			);
 			if (beforeResult?.block) {
 				return {
 					kind: "immediate",
 					result: createErrorToolResult(beforeResult.reason || "Tool execution was blocked"),
-					isError: true,   
+					isError: true,
 				};
-			} 
+			}
 		}
-		return {  
-			kind: "prepared",  
+		return {
+			kind: "prepared",
 			toolCall: preparedToolCall,
 			tool,
 			args: validatedArgs,
-		};   
+		};
 	} catch (error) {
-
 		return {
 			kind: "immediate",
-			result: createErrorToolResult(error instanceof Error ? error.message : String(error)),  
+			result: createErrorToolResult(error instanceof Error ? error.message : String(error)),
 			isError: true,
-		};   
+		};
 	}
 }
 
@@ -1606,31 +1415,27 @@ async function executePreparedToolCall(
 			signal,
 			(partialResult) => {
 				updateEvents.push(
-					Promise.resolve( 
+					Promise.resolve(
 						emit({
 							type: "tool_execution_update",
 							toolCallId: prepared.toolCall.id,
 							toolName: prepared.toolCall.name,
-
 							args: prepared.toolCall.arguments,
-							partialResult,  
-						}),   
+							partialResult,
+						}),
 					),
-				);  
+				);
 			},
-
 		);
 		await Promise.all(updateEvents);
 		return { result, isError: false };
 	} catch (error) {
-
 		await Promise.all(updateEvents);
-		return {   
+		return {
 			result: createErrorToolResult(error instanceof Error ? error.message : String(error)),
 			isError: true,
 		};
 	}
-
 }
 
 async function finalizeExecutedToolCall(
@@ -1672,12 +1477,11 @@ async function finalizeExecutedToolCall(
 function createErrorToolResult(message: string): AgentToolResult<any> {
 	return {
 		content: [{ type: "text", text: message }],
-		details: {}, 
+		details: {},
 	};
 }
 
 async function emitToolCallOutcome(
-
 	toolCall: AgentToolCall,
 	result: AgentToolResult<any>,
 	isError: boolean,
@@ -1685,16 +1489,15 @@ async function emitToolCallOutcome(
 ): Promise<ToolResultMessage> {
 	await emit({
 		type: "tool_execution_end",
-		toolCallId: toolCall.id,  
+		toolCallId: toolCall.id,
 		toolName: toolCall.name,
-		result, 
+		result,
 		isError,
 	});
 
 	const toolResultMessage: ToolResultMessage = {
 		role: "toolResult",
-
-		toolCallId: toolCall.id, 
+		toolCallId: toolCall.id,
 		toolName: toolCall.name,
 		content: result.content,
 		details: result.details,
@@ -1702,7 +1505,7 @@ async function emitToolCallOutcome(
 		timestamp: Date.now(),
 	};
 
-	await emit({ type: "message_start", message: toolResultMessage }); 
+	await emit({ type: "message_start", message: toolResultMessage });
 	await emit({ type: "message_end", message: toolResultMessage });
 	return toolResultMessage;
 }

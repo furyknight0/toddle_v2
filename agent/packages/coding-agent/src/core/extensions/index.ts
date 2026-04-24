@@ -1,6 +1,5 @@
 /**
  * Extension system for lifecycle events and custom tools.
-
  */
 
 export type { SlashCommandInfo, SlashCommandSource } from "../slash-commands.js";
@@ -18,7 +17,7 @@ export type {
 	NewSessionHandler,
 	ShutdownHandler,
 	SwitchSessionHandler,
-} from "./runner.js";  
+} from "./runner.js";
 export { ExtensionRunner } from "./runner.js";
 export type {
 	AgentEndEvent,
@@ -26,17 +25,16 @@ export type {
 	// Re-exports
 	AgentToolResult,
 	AgentToolUpdateCallback,
-
 	AppendEntryHandler,
 	// App keybindings (for custom editors)
 	AppKeybinding,
 	// Events - Tool (ToolCallEvent types)
 	BashToolCallEvent,
-	BashToolResultEvent,  
+	BashToolResultEvent,
 	BeforeAgentStartEvent,
 	BeforeAgentStartEventResult,
 	BeforeProviderRequestEvent,
-	BeforeProviderRequestEventResult,   
+	BeforeProviderRequestEventResult,
 	// Context
 	CompactOptions,
 	// Events - Agent
@@ -49,8 +47,8 @@ export type {
 	EditToolCallEvent,
 	EditToolResultEvent,
 	ExecOptions,
-	ExecResult,   
-	Extension,   
+	ExecResult,
+	Extension,
 	ExtensionActions,
 	// API
 	ExtensionAPI,
@@ -60,17 +58,15 @@ export type {
 	ExtensionContextActions,
 	// Errors
 	ExtensionError,
-
 	ExtensionEvent,
 	ExtensionFactory,
 	ExtensionFlag,
 	ExtensionHandler,
 	// Runtime
-	ExtensionRuntime,   
-
+	ExtensionRuntime,
 	ExtensionShortcut,
 	ExtensionUIContext,
-	ExtensionUIDialogOptions, 
+	ExtensionUIDialogOptions,
 	ExtensionWidgetOptions,
 	FindToolCallEvent,
 	FindToolResultEvent,
@@ -78,14 +74,12 @@ export type {
 	GetAllToolsHandler,
 	GetCommandsHandler,
 	GetThinkingLevelHandler,
-
 	GrepToolCallEvent,
-	GrepToolResultEvent,  
-	// Events - Input   
+	GrepToolResultEvent,
+	// Events - Input
 	InputEvent,
 	InputEventResult,
 	InputSource,
-
 	KeybindingsManager,
 	LoadExtensionsResult,
 	LsToolCallEvent,
@@ -93,25 +87,23 @@ export type {
 	// Events - Message
 	MessageEndEvent,
 	// Message Rendering
-	MessageRenderer, 
+	MessageRenderer,
 	MessageRenderOptions,
 	MessageStartEvent,
 	MessageUpdateEvent,
 	ModelSelectEvent,
 	ModelSelectSource,
-
 	// Provider Registration
 	ProviderConfig,
 	ProviderModelConfig,
 	ReadToolCallEvent,
 	ReadToolResultEvent,
-
-	// Commands 
+	// Commands
 	RegisteredCommand,
 	RegisteredTool,
 	ResolvedCommand,
 	// Events - Resources
-	ResourcesDiscoverEvent, 
+	ResourcesDiscoverEvent,
 	ResourcesDiscoverResult,
 	SendMessageHandler,
 	SendUserMessageHandler,
@@ -131,10 +123,9 @@ export type {
 	SessionShutdownEvent,
 	// Events - Session
 	SessionStartEvent,
-	SessionTreeEvent,  
-	SetActiveToolsHandler, 
-
-	SetLabelHandler,  
+	SessionTreeEvent,
+	SetActiveToolsHandler,
+	SetLabelHandler,
 	SetModelHandler,
 	SetThinkingLevelHandler,
 	TerminalInputHandler,
@@ -144,7 +135,6 @@ export type {
 	// Tools
 	ToolDefinition,
 	// Events - Tool Execution
-
 	ToolExecutionEndEvent,
 	ToolExecutionStartEvent,
 	ToolExecutionUpdateEvent,
@@ -154,9 +144,7 @@ export type {
 	ToolResultEventResult,
 	TreePreparation,
 	TurnEndEvent,
-
-	TurnStartEvent,   
-
+	TurnStartEvent,
 	// Events - User Bash
 	UserBashEvent,
 	UserBashEventResult,
@@ -166,9 +154,7 @@ export type {
 } from "./types.js";
 // Type guards
 export {
-
-	isBashToolResult, 
-
+	isBashToolResult,
 	isEditToolResult,
 	isFindToolResult,
 	isGrepToolResult,
@@ -176,6 +162,5 @@ export {
 	isReadToolResult,
 	isToolCallEventType,
 	isWriteToolResult,
-} from "./types.js";  
+} from "./types.js";
 export { wrapRegisteredTool, wrapRegisteredTools } from "./wrapper.js";
-

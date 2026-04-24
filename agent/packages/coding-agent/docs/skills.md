@@ -13,9 +13,8 @@ Pi implements the [Agent Skills standard](https://agentskills.io/specification),
 - [Skill Commands](#skill-commands)
 - [Skill Structure](#skill-structure)
 - [Frontmatter](#frontmatter)
-
 - [Validation](#validation)
-- [Example](#example)  
+- [Example](#example)
 - [Skill Repositories](#skill-repositories)
 
 ## Locations
@@ -29,12 +28,12 @@ Pi loads skills from:
   - `~/.agents/skills/`
 - Project:
   - `.pi/skills/`
-  - `.agents/skills/` in `cwd` and ancestor directories (up to git repo root, or filesystem root when not in a repo)   
+  - `.agents/skills/` in `cwd` and ancestor directories (up to git repo root, or filesystem root when not in a repo)
 - Packages: `skills/` directories or `pi.skills` entries in `package.json`
 - Settings: `skills` array with files or directories
 - CLI: `--skill <path>` (repeatable, additive even with `--no-skills`)
 
-Discovery rules: 
+Discovery rules:
 - In `~/.pi/agent/skills/` and `.pi/skills/`, direct root `.md` files are discovered as individual skills
 - In all skill locations, directories containing `SKILL.md` are discovered recursively
 - In `~/.agents/skills/` and project `.agents/skills/`, root `.md` files are ignored
@@ -54,13 +53,11 @@ To use skills from Claude Code or OpenAI Codex, add their directories to setting
 }
 ```
 
-For project-level Claude Code skills, add to `.pi/settings.json`:  
+For project-level Claude Code skills, add to `.pi/settings.json`:
 
 ```json
 {
-
   "skills": ["../.claude/skills"]
-
 }
 ```
 
@@ -98,12 +95,10 @@ A skill is a directory with a `SKILL.md` file. Everything else is freeform.
 
 ```
 my-skill/
-
 ├── SKILL.md              # Required: frontmatter + instructions
 ├── scripts/              # Helper scripts
 │   └── process.sh
 ├── references/           # Detailed docs loaded on-demand
-
 │   └── api-reference.md
 └── assets/
     └── template.json
@@ -112,12 +107,12 @@ my-skill/
 ### SKILL.md Format
 
 ```markdown
---- 
+---
 name: my-skill
-description: What this skill does and when to use it. Be specific.  
+description: What this skill does and when to use it. Be specific.
 ---
 
-# My Skill   
+# My Skill
 
 ## Setup
 
@@ -131,7 +126,7 @@ cd /path/to/skill && npm install
 \`\`\`bash
 ./scripts/process.sh <input>
 \`\`\`
-```   
+```
 
 Use relative paths from the skill directory:
 
@@ -141,11 +136,11 @@ See [the reference guide](references/REFERENCE.md) for details.
 
 ## Frontmatter
 
-Per the [Agent Skills specification](https://agentskills.io/specification#frontmatter-required): 
+Per the [Agent Skills specification](https://agentskills.io/specification#frontmatter-required):
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | Max 64 chars. Lowercase a-z, 0-9, hyphens. Must match parent directory. |  
+| `name` | Yes | Max 64 chars. Lowercase a-z, 0-9, hyphens. Must match parent directory. |
 | `description` | Yes | Max 1024 chars. What the skill does and when to use it. |
 | `license` | No | License name or reference to bundled file. |
 | `compatibility` | No | Max 500 chars. Environment requirements. |
@@ -170,7 +165,7 @@ The description determines when the agent loads the skill. Be specific.
 
 Good:
 ```yaml
-description: Extracts text and tables from PDF files, fills PDF forms, and merges multiple PDFs. Use when working with PDF documents.  
+description: Extracts text and tables from PDF files, fills PDF forms, and merges multiple PDFs. Use when working with PDF documents.
 ```
 
 Poor:
@@ -197,11 +192,10 @@ Name collisions (same name from different locations) warn and keep the first ski
 
 ```
 brave-search/
-
 ├── SKILL.md
 ├── search.js
 └── content.js
-```   
+```
 
 **SKILL.md:**
 ```markdown
@@ -223,12 +217,11 @@ cd /path/to/brave-search && npm install
 \`\`\`bash
 ./search.js "query"              # Basic search
 ./search.js "query" --content    # Include page content
-
-\`\`\`  
+\`\`\`
 
 ## Extract Page Content
 
-\`\`\`bash   
+\`\`\`bash
 ./content.js https://example.com
 \`\`\`
 ```
@@ -236,5 +229,4 @@ cd /path/to/brave-search && npm install
 ## Skill Repositories
 
 - [Anthropic Skills](https://github.com/anthropics/skills) - Document processing (docx, pdf, pptx, xlsx), web development
-- [Pi Skills](https://github.com/badlogic/pi-skills) - Web search, browser automation, Google APIs, transcription   
-
+- [Pi Skills](https://github.com/badlogic/pi-skills) - Web search, browser automation, Google APIs, transcription

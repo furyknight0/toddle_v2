@@ -12,7 +12,6 @@ import type {
 	ResponseReasoningItem,
 	ResponseStreamEvent,
 } from "openai/resources/responses/responses.js";
-
 import { calculateCost } from "../models.js";
 import type {
 	Api,
@@ -21,7 +20,6 @@ import type {
 	ImageContent,
 	Model,
 	StopReason,
-
 	TextContent,
 	TextSignatureV1,
 	ThinkingContent,
@@ -29,7 +27,7 @@ import type {
 	ToolCall,
 	Usage,
 } from "../types.js";
-import type { AssistantMessageEventStream } from "../utils/event-stream.js";   
+import type { AssistantMessageEventStream } from "../utils/event-stream.js";
 import { shortHash } from "../utils/hash.js";
 import { parseStreamingJson } from "../utils/json-parse.js";
 import { sanitizeSurrogates } from "../utils/sanitize-unicode.js";
@@ -42,27 +40,22 @@ import { transformMessages } from "./transform-messages.js";
 function encodeTextSignatureV1(id: string, phase?: TextSignatureV1["phase"]): string {
 	const payload: TextSignatureV1 = { v: 1, id };
 	if (phase) payload.phase = phase;
-
 	return JSON.stringify(payload);
 }
 
 function parseTextSignature(
 	signature: string | undefined,
 ): { id: string; phase?: TextSignatureV1["phase"] } | undefined {
-
 	if (!signature) return undefined;
 	if (signature.startsWith("{")) {
 		try {
 			const parsed = JSON.parse(signature) as Partial<TextSignatureV1>;
 			if (parsed.v === 1 && typeof parsed.id === "string") {
 				if (parsed.phase === "commentary" || parsed.phase === "final_answer") {
-
 					return { id: parsed.id, phase: parsed.phase };
 				}
 				return { id: parsed.id };
-
 			}
-
 		} catch {
 			// Fall through to legacy plain-string handling.
 		}
@@ -72,29 +65,27 @@ function parseTextSignature(
 
 export interface OpenAIResponsesStreamOptions {
 	serviceTier?: ResponseCreateParamsStreaming["service_tier"];
-
-	applyServiceTierPricing?: (   
-		usage: Usage,  
+	applyServiceTierPricing?: (
+		usage: Usage,
 		serviceTier: ResponseCreateParamsStreaming["service_tier"] | undefined,
 	) => void;
 }
 
-export interface ConvertResponsesMessagesOptions {   
+export interface ConvertResponsesMessagesOptions {
 	includeSystemPrompt?: boolean;
-} 
+}
 
 export interface ConvertResponsesToolsOptions {
 	strict?: boolean | null;
 }
 
-// =============================================================================  
+// =============================================================================
 // Message conversion
 // =============================================================================
 
 export function convertResponsesMessages<TApi extends Api>(
 	model: Model<TApi>,
 	context: Context,
-
 	allowedToolCallProviders: ReadonlySet<string>,
 	options?: ConvertResponsesMessagesOptions,
 ): ResponseInput {
@@ -104,11 +95,11 @@ export function convertResponsesMessages<TApi extends Api>(
 		const sanitized = part.replace(/[^a-zA-Z0-9_-]/g, "_");
 		const normalized = sanitized.length > 64 ? sanitized.slice(0, 64) : sanitized;
 		return normalized.replace(/_+$/, "");
-	};   
+	};
 
 	const buildForeignResponsesItemId = (itemId: string): string => {
 		const normalized = `fc_${shortHash(itemId)}`;
-		return normalized.length > 64 ? normalized.slice(0, 64) : normalized;  
+		return normalized.length > 64 ? normalized.slice(0, 64) : normalized;
 	};
 
 	const normalizeToolCallId = (id: string, _targetModel: Model<TApi>, source: AssistantMessage): string => {
@@ -117,11 +108,9 @@ export function convertResponsesMessages<TApi extends Api>(
 		const [callId, itemId] = id.split("|");
 		const normalizedCallId = normalizeIdPart(callId);
 		const isForeignToolCall = source.provider !== model.provider || source.api !== model.api;
-
 		let normalizedItemId = isForeignToolCall ? buildForeignResponsesItemId(itemId) : normalizeIdPart(itemId);
-		// OpenAI Responses API requires item id to start with "fc"  
+		// OpenAI Responses API requires item id to start with "fc"
 		if (!normalizedItemId.startsWith("fc_")) {
-
 			normalizedItemId = normalizeIdPart(`fc_${normalizedItemId}`);
 		}
 		return `${normalizedCallId}|${normalizedItemId}`;
@@ -132,7 +121,6 @@ export function convertResponsesMessages<TApi extends Api>(
 	const includeSystemPrompt = options?.includeSystemPrompt ?? true;
 	if (includeSystemPrompt && context.systemPrompt) {
 		const role = model.reasoning ? "developer" : "system";
-
 		messages.push({
 			role,
 			content: sanitizeSurrogates(context.systemPrompt),
@@ -142,9 +130,9 @@ export function convertResponsesMessages<TApi extends Api>(
 	let msgIndex = 0;
 	for (const msg of transformedMessages) {
 		if (msg.role === "user") {
-			if (typeof msg.content === "string") {  
+			if (typeof msg.content === "string") {
 				messages.push({
-					role: "user",  
+					role: "user",
 					content: [{ type: "input_text", text: sanitizeSurrogates(msg.content) }],
 				});
 			} else {
@@ -156,35 +144,31 @@ export function convertResponsesMessages<TApi extends Api>(
 						} satisfies ResponseInputText;
 					}
 					return {
-
 						type: "input_image",
-						detail: "auto", 
+						detail: "auto",
 						image_url: `data:${item.mimeType};base64,${item.data}`,
-					} satisfies ResponseInputImage;  
+					} satisfies ResponseInputImage;
 				});
 				const filteredContent = !model.input.includes("image")
 					? content.filter((c) => c.type !== "input_image")
-					: content; 
-
+					: content;
 				if (filteredContent.length === 0) continue;
 				messages.push({
 					role: "user",
-					content: filteredContent,  
-				});   
+					content: filteredContent,
+				});
 			}
 		} else if (msg.role === "assistant") {
 			const output: ResponseInput = [];
-
 			const assistantMsg = msg as AssistantMessage;
 			const isDifferentModel =
 				assistantMsg.model !== model.id &&
-				assistantMsg.provider === model.provider &&   
+				assistantMsg.provider === model.provider &&
 				assistantMsg.api === model.api;
 
-			for (const block of msg.content) {  
+			for (const block of msg.content) {
 				if (block.type === "thinking") {
 					if (block.thinkingSignature) {
-
 						const reasoningItem = JSON.parse(block.thinkingSignature) as ResponseReasoningItem;
 						output.push(reasoningItem);
 					}
@@ -194,7 +178,7 @@ export function convertResponsesMessages<TApi extends Api>(
 					// OpenAI requires id to be max 64 characters
 					let msgId = parsedSignature?.id;
 					if (!msgId) {
-						msgId = `msg_${msgIndex}`;  
+						msgId = `msg_${msgIndex}`;
 					} else if (msgId.length > 64) {
 						msgId = `msg_${shortHash(msgId)}`;
 					}
@@ -212,33 +196,30 @@ export function convertResponsesMessages<TApi extends Api>(
 					let itemId: string | undefined = itemIdRaw;
 
 					// For different-model messages, set id to undefined to avoid pairing validation.
-
 					// OpenAI tracks which fc_xxx IDs were paired with rs_xxx reasoning items.
-
 					// By omitting the id, we avoid triggering that validation (like cross-provider does).
 					if (isDifferentModel && itemId?.startsWith("fc_")) {
-						itemId = undefined;  
+						itemId = undefined;
 					}
 
-					output.push({ 
+					output.push({
 						type: "function_call",
 						id: itemId,
-						call_id: callId, 
+						call_id: callId,
 						name: toolCall.name,
 						arguments: JSON.stringify(toolCall.arguments),
 					});
 				}
-			} 
+			}
 			if (output.length === 0) continue;
 			messages.push(...output);
-		} else if (msg.role === "toolResult") { 
+		} else if (msg.role === "toolResult") {
 			const textResult = msg.content
 				.filter((c): c is TextContent => c.type === "text")
 				.map((c) => c.text)
 				.join("\n");
 			const hasImages = msg.content.some((c): c is ImageContent => c.type === "image");
 			const hasText = textResult.length > 0;
-
 			const [callId] = msg.toolCallId.split("|");
 
 			let output: string | ResponseFunctionCallOutputItemList;
@@ -258,7 +239,6 @@ export function convertResponsesMessages<TApi extends Api>(
 							type: "input_image",
 							detail: "auto",
 							image_url: `data:${block.mimeType};base64,${block.data}`,
-
 						});
 					}
 				}
@@ -269,9 +249,8 @@ export function convertResponsesMessages<TApi extends Api>(
 			}
 
 			messages.push({
-
-				type: "function_call_output", 
-				call_id: callId,  
+				type: "function_call_output",
+				call_id: callId,
 				output,
 			});
 		}
@@ -279,12 +258,10 @@ export function convertResponsesMessages<TApi extends Api>(
 	}
 
 	return messages;
-
 }
 
 // =============================================================================
 // Tool conversion
-
 // =============================================================================
 
 export function convertResponsesTools(tools: Tool[], options?: ConvertResponsesToolsOptions): OpenAITool[] {
@@ -315,7 +292,7 @@ export async function processResponsesStream<TApi extends Api>(
 	const blockIndex = () => blocks.length - 1;
 
 	for await (const event of openaiStream) {
-		if (event.type === "response.created") {   
+		if (event.type === "response.created") {
 			output.responseId = event.response.id;
 		} else if (event.type === "response.output_item.added") {
 			const item = event.item;
@@ -336,16 +313,14 @@ export async function processResponsesStream<TApi extends Api>(
 					id: `${item.call_id}|${item.id}`,
 					name: item.name,
 					arguments: {},
-					partialJson: item.arguments || "",   
+					partialJson: item.arguments || "",
 				};
-
-				output.content.push(currentBlock); 
+				output.content.push(currentBlock);
 				stream.push({ type: "toolcall_start", contentIndex: blockIndex(), partial: output });
-			}  
+			}
 		} else if (event.type === "response.reasoning_summary_part.added") {
 			if (currentItem && currentItem.type === "reasoning") {
 				currentItem.summary = currentItem.summary || [];
-
 				currentItem.summary.push(event.part);
 			}
 		} else if (event.type === "response.reasoning_summary_text.delta") {
@@ -353,7 +328,7 @@ export async function processResponsesStream<TApi extends Api>(
 				currentItem.summary = currentItem.summary || [];
 				const lastPart = currentItem.summary[currentItem.summary.length - 1];
 				if (lastPart) {
-					currentBlock.thinking += event.delta;  
+					currentBlock.thinking += event.delta;
 					lastPart.text += event.delta;
 					stream.push({
 						type: "thinking_delta",
@@ -363,15 +338,12 @@ export async function processResponsesStream<TApi extends Api>(
 					});
 				}
 			}
-
 		} else if (event.type === "response.reasoning_summary_part.done") {
 			if (currentItem?.type === "reasoning" && currentBlock?.type === "thinking") {
 				currentItem.summary = currentItem.summary || [];
 				const lastPart = currentItem.summary[currentItem.summary.length - 1];
 				if (lastPart) {
-
 					currentBlock.thinking += "\n\n";
-
 					lastPart.text += "\n\n";
 					stream.push({
 						type: "thinking_delta",
@@ -382,13 +354,12 @@ export async function processResponsesStream<TApi extends Api>(
 				}
 			}
 		} else if (event.type === "response.content_part.added") {
-			if (currentItem?.type === "message") {  
+			if (currentItem?.type === "message") {
 				currentItem.content = currentItem.content || [];
 				// Filter out ReasoningText, only accept output_text and refusal
 				if (event.part.type === "output_text" || event.part.type === "refusal") {
 					currentItem.content.push(event.part);
 				}
-
 			}
 		} else if (event.type === "response.output_text.delta") {
 			if (currentItem?.type === "message" && currentBlock?.type === "text") {
@@ -399,13 +370,13 @@ export async function processResponsesStream<TApi extends Api>(
 				if (lastPart?.type === "output_text") {
 					currentBlock.text += event.delta;
 					lastPart.text += event.delta;
-					stream.push({   
+					stream.push({
 						type: "text_delta",
 						contentIndex: blockIndex(),
 						delta: event.delta,
 						partial: output,
 					});
-				}   
+				}
 			}
 		} else if (event.type === "response.refusal.delta") {
 			if (currentItem?.type === "message" && currentBlock?.type === "text") {
@@ -413,7 +384,7 @@ export async function processResponsesStream<TApi extends Api>(
 					continue;
 				}
 				const lastPart = currentItem.content[currentItem.content.length - 1];
-				if (lastPart?.type === "refusal") {   
+				if (lastPart?.type === "refusal") {
 					currentBlock.text += event.delta;
 					lastPart.refusal += event.delta;
 					stream.push({
@@ -422,25 +393,21 @@ export async function processResponsesStream<TApi extends Api>(
 						delta: event.delta,
 						partial: output,
 					});
-
-				} 
-			}  
+				}
+			}
 		} else if (event.type === "response.function_call_arguments.delta") {
 			if (currentItem?.type === "function_call" && currentBlock?.type === "toolCall") {
 				currentBlock.partialJson += event.delta;
-
 				currentBlock.arguments = parseStreamingJson(currentBlock.partialJson);
 				stream.push({
 					type: "toolcall_delta",
-
 					contentIndex: blockIndex(),
 					delta: event.delta,
 					partial: output,
 				});
 			}
 		} else if (event.type === "response.function_call_arguments.done") {
-			if (currentItem?.type === "function_call" && currentBlock?.type === "toolCall") {  
-
+			if (currentItem?.type === "function_call" && currentBlock?.type === "toolCall") {
 				currentBlock.partialJson = event.arguments;
 				currentBlock.arguments = parseStreamingJson(currentBlock.partialJson);
 			}
@@ -449,13 +416,11 @@ export async function processResponsesStream<TApi extends Api>(
 
 			if (item.type === "reasoning" && currentBlock?.type === "thinking") {
 				currentBlock.thinking = item.summary?.map((s) => s.text).join("\n\n") || "";
-
 				currentBlock.thinkingSignature = JSON.stringify(item);
 				stream.push({
 					type: "thinking_end",
 					contentIndex: blockIndex(),
 					content: currentBlock.thinking,
-
 					partial: output,
 				});
 				currentBlock = null;
@@ -465,7 +430,7 @@ export async function processResponsesStream<TApi extends Api>(
 				stream.push({
 					type: "text_end",
 					contentIndex: blockIndex(),
-					content: currentBlock.text,   
+					content: currentBlock.text,
 					partial: output,
 				});
 				currentBlock = null;
@@ -473,9 +438,7 @@ export async function processResponsesStream<TApi extends Api>(
 				const args =
 					currentBlock?.type === "toolCall" && currentBlock.partialJson
 						? parseStreamingJson(currentBlock.partialJson)
-
 						: parseStreamingJson(item.arguments || "{}");
-
 				const toolCall: ToolCall = {
 					type: "toolCall",
 					id: `${item.call_id}|${item.id}`,
@@ -494,16 +457,14 @@ export async function processResponsesStream<TApi extends Api>(
 			if (response?.usage) {
 				const cachedTokens = response.usage.input_tokens_details?.cached_tokens || 0;
 				output.usage = {
-					// OpenAI includes cached tokens in input_tokens, so subtract to get non-cached input  
+					// OpenAI includes cached tokens in input_tokens, so subtract to get non-cached input
 					input: (response.usage.input_tokens || 0) - cachedTokens,
 					output: response.usage.output_tokens || 0,
 					cacheRead: cachedTokens,
 					cacheWrite: 0,
 					totalTokens: response.usage.total_tokens || 0,
 					cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-
 				};
-
 			}
 			calculateCost(model, output.usage);
 			if (options?.applyServiceTierPricing) {
@@ -519,38 +480,34 @@ export async function processResponsesStream<TApi extends Api>(
 			throw new Error(`Error Code ${event.code}: ${event.message}` || "Unknown error");
 		} else if (event.type === "response.failed") {
 			const error = event.response?.error;
-			const details = event.response?.incomplete_details;  
+			const details = event.response?.incomplete_details;
 			const msg = error
 				? `${error.code || "unknown"}: ${error.message || "no message"}`
 				: details?.reason
 					? `incomplete: ${details.reason}`
-					: "Unknown error (no error details in response)";  
+					: "Unknown error (no error details in response)";
 			throw new Error(msg);
 		}
 	}
-} 
+}
 
 function mapStopReason(status: OpenAI.Responses.ResponseStatus | undefined): StopReason {
-
 	if (!status) return "stop";
 	switch (status) {
 		case "completed":
 			return "stop";
 		case "incomplete":
 			return "length";
-
 		case "failed":
 		case "cancelled":
 			return "error";
 		// These two are wonky ...
 		case "in_progress":
 		case "queued":
-			return "stop";   
+			return "stop";
 		default: {
 			const _exhaustive: never = status;
-
 			throw new Error(`Unhandled stop reason: ${_exhaustive}`);
-
 		}
 	}
 }

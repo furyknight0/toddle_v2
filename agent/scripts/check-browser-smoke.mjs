@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "esbuild";  
+import { build } from "esbuild";
 
 const outputPath = join(tmpdir(), "pi-browser-smoke.js");
 const errorLogPath = join(tmpdir(), "pi-browser-smoke-errors.log");
@@ -9,16 +9,14 @@ const errorLogPath = join(tmpdir(), "pi-browser-smoke-errors.log");
 try {
 	await build({
 		entryPoints: ["scripts/browser-smoke-entry.ts"],
-
 		bundle: true,
 		platform: "browser",
 		format: "esm",
 		logLevel: "silent",
 		outfile: outputPath,
-	});   
+	});
 	process.exit(0);
-
-} catch (error) {  
+} catch (error) {
 	let detailedErrors = "";
 	if (error && typeof error === "object" && "errors" in error && Array.isArray(error.errors)) {
 		detailedErrors = error.errors
@@ -28,9 +26,7 @@ try {
 					: "";
 				return [location, entry.text].filter(Boolean).join(" ");
 			})
-
-			.join("\n"); 
-
+			.join("\n");
 	}
 
 	const baseError = error instanceof Error ? (error.stack ?? error.message) : String(error);

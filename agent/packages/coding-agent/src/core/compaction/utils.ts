@@ -12,9 +12,8 @@ import type { Message } from "@mariozechner/pi-ai";
 export interface FileOperations {
 	read: Set<string>;
 	written: Set<string>;
-
 	edited: Set<string>;
-}   
+}
 
 export function createFileOps(): FileOperations {
 	return {
@@ -26,7 +25,7 @@ export function createFileOps(): FileOperations {
 
 /**
  * Extract file operations from tool calls in an assistant message.
- */   
+ */
 export function extractFileOpsFromMessage(message: AgentMessage, fileOps: FileOperations): void {
 	if (message.role !== "assistant") return;
 	if (!("content" in message) || !Array.isArray(message.content)) return;
@@ -37,7 +36,7 @@ export function extractFileOpsFromMessage(message: AgentMessage, fileOps: FileOp
 		if (!("arguments" in block) || !("name" in block)) continue;
 
 		const args = block.arguments as Record<string, unknown> | undefined;
-		if (!args) continue;  
+		if (!args) continue;
 
 		const path = typeof args.path === "string" ? args.path : undefined;
 		if (!path) continue;
@@ -46,12 +45,9 @@ export function extractFileOpsFromMessage(message: AgentMessage, fileOps: FileOp
 			case "read":
 				fileOps.read.add(path);
 				break;
-
-			case "write":  
-
+			case "write":
 				fileOps.written.add(path);
 				break;
-
 			case "edit":
 				fileOps.edited.add(path);
 				break;
@@ -62,14 +58,12 @@ export function extractFileOpsFromMessage(message: AgentMessage, fileOps: FileOp
 /**
  * Compute final file lists from file operations.
  * Returns readFiles (files only read, not modified) and modifiedFiles.
-
  */
 export function computeFileLists(fileOps: FileOperations): { readFiles: string[]; modifiedFiles: string[] } {
 	const modified = new Set([...fileOps.edited, ...fileOps.written]);
 	const readOnly = [...fileOps.read].filter((f) => !modified.has(f)).sort();
 	const modifiedFiles = [...modified].sort();
-
-	return { readFiles: readOnly, modifiedFiles };   
+	return { readFiles: readOnly, modifiedFiles };
 }
 
 /**
@@ -82,9 +76,8 @@ export function formatFileOperations(readFiles: string[], modifiedFiles: string[
 	}
 	if (modifiedFiles.length > 0) {
 		sections.push(`<modified-files>\n${modifiedFiles.join("\n")}\n</modified-files>`);
-	}   
+	}
 	if (sections.length === 0) return "";
-
 	return `\n\n${sections.join("\n\n")}`;
 }
 
@@ -95,7 +88,7 @@ export function formatFileOperations(readFiles: string[], modifiedFiles: string[
 /** Maximum characters for a tool result in serialized summaries. */
 const TOOL_RESULT_MAX_CHARS = 2000;
 
-/**  
+/**
  * Truncate text to a maximum character length for summarization.
  * Keeps the beginning and appends a truncation marker.
  */
@@ -107,13 +100,11 @@ function truncateForSummary(text: string, maxChars: number): string {
 
 /**
  * Serialize LLM messages to text for summarization.
-
- * This prevents the model from treating it as a conversation to continue.  
- * Call convertToLlm() first to handle custom message types.  
+ * This prevents the model from treating it as a conversation to continue.
+ * Call convertToLlm() first to handle custom message types.
  *
  * Tool results are truncated to keep the summarization request within
  * reasonable token budgets. Full content is not needed for summarization.
-
  */
 export function serializeConversation(messages: Message[]): string {
 	const parts: string[] = [];
@@ -122,28 +113,25 @@ export function serializeConversation(messages: Message[]): string {
 		if (msg.role === "user") {
 			const content =
 				typeof msg.content === "string"
-
 					? msg.content
 					: msg.content
-
 							.filter((c): c is { type: "text"; text: string } => c.type === "text")
 							.map((c) => c.text)
 							.join("");
 			if (content) parts.push(`[User]: ${content}`);
-		} else if (msg.role === "assistant") { 
+		} else if (msg.role === "assistant") {
 			const textParts: string[] = [];
 			const thinkingParts: string[] = [];
 			const toolCalls: string[] = [];
 
-			for (const block of msg.content) {  
+			for (const block of msg.content) {
 				if (block.type === "text") {
 					textParts.push(block.text);
 				} else if (block.type === "thinking") {
 					thinkingParts.push(block.thinking);
-
 				} else if (block.type === "toolCall") {
 					const args = block.arguments as Record<string, unknown>;
-					const argsStr = Object.entries(args)   
+					const argsStr = Object.entries(args)
 						.map(([k, v]) => `${k}=${JSON.stringify(v)}`)
 						.join(", ");
 					toolCalls.push(`${block.name}(${argsStr})`);
@@ -154,18 +142,16 @@ export function serializeConversation(messages: Message[]): string {
 				parts.push(`[Assistant thinking]: ${thinkingParts.join("\n")}`);
 			}
 			if (textParts.length > 0) {
-
 				parts.push(`[Assistant]: ${textParts.join("\n")}`);
-			} 
-			if (toolCalls.length > 0) {   
+			}
+			if (toolCalls.length > 0) {
 				parts.push(`[Assistant tool calls]: ${toolCalls.join("; ")}`);
 			}
 		} else if (msg.role === "toolResult") {
 			const content = msg.content
 				.filter((c): c is { type: "text"; text: string } => c.type === "text")
-
 				.map((c) => c.text)
-				.join("");   
+				.join("");
 			if (content) {
 				parts.push(`[Tool result]: ${truncateForSummary(content, TOOL_RESULT_MAX_CHARS)}`);
 			}
@@ -177,7 +163,6 @@ export function serializeConversation(messages: Message[]): string {
 
 // ============================================================================
 // Summarization System Prompt
-
 // ============================================================================
 
 export const SUMMARIZATION_SYSTEM_PROMPT = `You are a context summarization assistant. Your task is to read a conversation between a user and an AI coding assistant, then produce a structured summary following the exact format specified.

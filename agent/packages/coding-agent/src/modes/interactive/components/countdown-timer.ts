@@ -1,20 +1,19 @@
-/**   
+/**
  * Reusable countdown timer for dialog components.
  */
 
 import type { TUI } from "@mariozechner/pi-tui";
 
 export class CountdownTimer {
-
 	private intervalId: ReturnType<typeof setInterval> | undefined;
 	private remainingSeconds: number;
 
-	constructor(  
+	constructor(
 		timeoutMs: number,
 		private tui: TUI | undefined,
 		private onTick: (seconds: number) => void,
 		private onExpire: () => void,
-	) { 
+	) {
 		this.remainingSeconds = Math.ceil(timeoutMs / 1000);
 		this.onTick(this.remainingSeconds);
 
@@ -31,11 +30,9 @@ export class CountdownTimer {
 	}
 
 	dispose(): void {
-		if (this.intervalId) {  
-
+		if (this.intervalId) {
 			clearInterval(this.intervalId);
 			this.intervalId = undefined;
 		}
-	}  
+	}
 }
-

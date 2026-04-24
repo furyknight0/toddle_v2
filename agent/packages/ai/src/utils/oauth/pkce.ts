@@ -11,16 +11,15 @@ function base64urlEncode(bytes: Uint8Array): string {
 	for (const byte of bytes) {
 		binary += String.fromCharCode(byte);
 	}
-	return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");   
+	return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
 /**
  * Generate PKCE code verifier and challenge.
  * Uses Web Crypto API for cross-platform compatibility.
  */
-
-export async function generatePKCE(): Promise<{ verifier: string; challenge: string }> {   
-	// Generate random verifier   
+export async function generatePKCE(): Promise<{ verifier: string; challenge: string }> {
+	// Generate random verifier
 	const verifierBytes = new Uint8Array(32);
 	crypto.getRandomValues(verifierBytes);
 	const verifier = base64urlEncode(verifierBytes);
@@ -32,5 +31,4 @@ export async function generatePKCE(): Promise<{ verifier: string; challenge: str
 	const challenge = base64urlEncode(new Uint8Array(hashBuffer));
 
 	return { verifier, challenge };
-
 }

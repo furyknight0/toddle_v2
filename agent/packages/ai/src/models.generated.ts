@@ -9,7 +9,6 @@ export const MODELS = {
 			id: "amazon.nova-2-lite-v1:0",
 			name: "Nova 2 Lite",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
@@ -17,19 +16,16 @@ export const MODELS = {
 			cost: {
 				input: 0.33,
 				output: 2.75,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
-
 		"amazon.nova-lite-v1:0": {
 			id: "amazon.nova-lite-v1:0",
 			name: "Nova Lite",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
@@ -39,54 +35,48 @@ export const MODELS = {
 				output: 0.24,
 				cacheRead: 0.015,
 				cacheWrite: 0,
-			}, 
-			contextWindow: 300000,  
+			},
+			contextWindow: 300000,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
 		"amazon.nova-micro-v1:0": {
 			id: "amazon.nova-micro-v1:0",
-
-			name: "Nova Micro",   
+			name: "Nova Micro",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 0.035,
 				output: 0.14,
 				cacheRead: 0.00875,
 				cacheWrite: 0,
-
-			},   
+			},
 			contextWindow: 128000,
-			maxTokens: 8192, 
+			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
-		"amazon.nova-premier-v1:0": { 
+		"amazon.nova-premier-v1:0": {
 			id: "amazon.nova-premier-v1:0",
 			name: "Nova Premier",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",  
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
-
-				input: 2.5,  
+				input: 2.5,
 				output: 12.5,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
-
-			maxTokens: 16384, 
+			maxTokens: 16384,
 		} satisfies Model<"bedrock-converse-stream">,
 		"amazon.nova-pro-v1:0": {
-			id: "amazon.nova-pro-v1:0", 
-
-			name: "Nova Pro",  
-			api: "bedrock-converse-stream",  
+			id: "amazon.nova-pro-v1:0",
+			name: "Nova Pro",
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
@@ -95,7 +85,6 @@ export const MODELS = {
 				input: 0.8,
 				output: 3.2,
 				cacheRead: 0.2,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 300000,
@@ -107,26 +96,24 @@ export const MODELS = {
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: false, 
+			reasoning: false,
 			input: ["text", "image"],
-			cost: {  
-				input: 0.8,  
+			cost: {
+				input: 0.8,
 				output: 4,
 				cacheRead: 0.08,
 				cacheWrite: 1,
 			},
-			contextWindow: 200000, 
-
+			contextWindow: 200000,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
-
 		"anthropic.claude-3-5-sonnet-20240620-v1:0": {
 			id: "anthropic.claude-3-5-sonnet-20240620-v1:0",
 			name: "Claude Sonnet 3.5",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",  
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 3,
@@ -134,20 +121,17 @@ export const MODELS = {
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
-
 			contextWindow: 200000,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
-
 		"anthropic.claude-3-5-sonnet-20241022-v2:0": {
-			id: "anthropic.claude-3-5-sonnet-20241022-v2:0",   
+			id: "anthropic.claude-3-5-sonnet-20241022-v2:0",
 			name: "Claude Sonnet 3.5 v2",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
@@ -156,7 +140,7 @@ export const MODELS = {
 			},
 			contextWindow: 200000,
 			maxTokens: 8192,
-		} satisfies Model<"bedrock-converse-stream">,   
+		} satisfies Model<"bedrock-converse-stream">,
 		"anthropic.claude-3-7-sonnet-20250219-v1:0": {
 			id: "anthropic.claude-3-7-sonnet-20250219-v1:0",
 			name: "Claude Sonnet 3.7",
@@ -164,8 +148,7 @@ export const MODELS = {
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
-			input: ["text", "image"],  
-
+			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
@@ -182,11 +165,10 @@ export const MODELS = {
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0.25,
 				output: 1.25,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -194,7 +176,6 @@ export const MODELS = {
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"anthropic.claude-haiku-4-5-20251001-v1:0": {
-
 			id: "anthropic.claude-haiku-4-5-20251001-v1:0",
 			name: "Claude Haiku 4.5",
 			api: "bedrock-converse-stream",
@@ -206,23 +187,20 @@ export const MODELS = {
 				input: 1,
 				output: 5,
 				cacheRead: 0.1,
-
 				cacheWrite: 1.25,
-			},  
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-
 		} satisfies Model<"bedrock-converse-stream">,
-		"anthropic.claude-opus-4-1-20250805-v1:0": {   
+		"anthropic.claude-opus-4-1-20250805-v1:0": {
 			id: "anthropic.claude-opus-4-1-20250805-v1:0",
 			name: "Claude Opus 4.1",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 15,
 				output: 75,
 				cacheRead: 1.5,
@@ -234,10 +212,8 @@ export const MODELS = {
 		"anthropic.claude-opus-4-20250514-v1:0": {
 			id: "anthropic.claude-opus-4-20250514-v1:0",
 			name: "Claude Opus 4",
-
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
@@ -246,21 +222,19 @@ export const MODELS = {
 				output: 75,
 				cacheRead: 1.5,
 				cacheWrite: 18.75,
-			},  
+			},
 			contextWindow: 200000,
 			maxTokens: 32000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"anthropic.claude-opus-4-5-20251101-v1:0": {
 			id: "anthropic.claude-opus-4-5-20251101-v1:0",
 			name: "Claude Opus 4.5",
-			api: "bedrock-converse-stream", 
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
-
 				input: 5,
 				output: 25,
 				cacheRead: 0.5,
@@ -282,18 +256,15 @@ export const MODELS = {
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"anthropic.claude-opus-4-7": {
 			id: "anthropic.claude-opus-4-7",
-			name: "Claude Opus 4.7",   
+			name: "Claude Opus 4.7",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
@@ -302,9 +273,8 @@ export const MODELS = {
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-			},   
+			},
 			contextWindow: 1000000,
-
 			maxTokens: 128000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"anthropic.claude-sonnet-4-20250514-v1:0": {
@@ -317,7 +287,6 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
@@ -333,10 +302,9 @@ export const MODELS = {
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 3,
-				output: 15, 
+				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
@@ -346,29 +314,27 @@ export const MODELS = {
 		"anthropic.claude-sonnet-4-6": {
 			id: "anthropic.claude-sonnet-4-6",
 			name: "Claude Sonnet 4.6",
-			api: "bedrock-converse-stream",   
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
-
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
-				cacheWrite: 3.75, 
+				cacheWrite: 3.75,
 			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
-		} satisfies Model<"bedrock-converse-stream">,   
-
+		} satisfies Model<"bedrock-converse-stream">,
 		"deepseek.r1-v1:0": {
-			id: "deepseek.r1-v1:0", 
+			id: "deepseek.r1-v1:0",
 			name: "DeepSeek-R1",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",  
-			reasoning: true, 
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1.35,
@@ -381,12 +347,11 @@ export const MODELS = {
 		} satisfies Model<"bedrock-converse-stream">,
 		"deepseek.v3-v1:0": {
 			id: "deepseek.v3-v1:0",
-			name: "DeepSeek-V3.1",   
+			name: "DeepSeek-V3.1",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.58,
@@ -395,9 +360,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 163840,
-			maxTokens: 81920,   
-		} satisfies Model<"bedrock-converse-stream">,  
-		"deepseek.v3.2": {  
+			maxTokens: 81920,
+		} satisfies Model<"bedrock-converse-stream">,
+		"deepseek.v3.2": {
 			id: "deepseek.v3.2",
 			name: "DeepSeek-V3.2",
 			api: "bedrock-converse-stream",
@@ -407,42 +372,37 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.62,
-
 				output: 1.85,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 163840,
-
 			maxTokens: 81920,
 		} satisfies Model<"bedrock-converse-stream">,
-		"eu.anthropic.claude-haiku-4-5-20251001-v1:0": {  
+		"eu.anthropic.claude-haiku-4-5-20251001-v1:0": {
 			id: "eu.anthropic.claude-haiku-4-5-20251001-v1:0",
 			name: "Claude Haiku 4.5 (EU)",
-			api: "bedrock-converse-stream",   
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1,
 				output: 5,
 				cacheRead: 0.1,
-
-				cacheWrite: 1.25, 
-			}, 
+				cacheWrite: 1.25,
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"eu.anthropic.claude-opus-4-5-20251101-v1:0": {
 			id: "eu.anthropic.claude-opus-4-5-20251101-v1:0",
 			name: "Claude Opus 4.5 (EU)",
-			api: "bedrock-converse-stream",  
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
-
-			reasoning: true,  
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 5,
@@ -453,37 +413,35 @@ export const MODELS = {
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
-		"eu.anthropic.claude-opus-4-6-v1": {  
+		"eu.anthropic.claude-opus-4-6-v1": {
 			id: "eu.anthropic.claude-opus-4-6-v1",
 			name: "Claude Opus 4.6 (EU)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 5,
-				output: 25, 
+				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-			}, 
+			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"eu.anthropic.claude-opus-4-7": {
 			id: "eu.anthropic.claude-opus-4-7",
 			name: "Claude Opus 4.7 (EU)",
-			api: "bedrock-converse-stream",  
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true, 
-			input: ["text", "image"],  
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 5,
 				output: 25,
 				cacheRead: 0.5,
-
 				cacheWrite: 6.25,
 			},
 			contextWindow: 1000000,
@@ -493,34 +451,31 @@ export const MODELS = {
 			id: "eu.anthropic.claude-sonnet-4-20250514-v1:0",
 			name: "Claude Sonnet 4 (EU)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",   
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
 			contextWindow: 200000,
-			maxTokens: 64000, 
+			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"eu.anthropic.claude-sonnet-4-5-20250929-v1:0": {
 			id: "eu.anthropic.claude-sonnet-4-5-20250929-v1:0",
-
 			name: "Claude Sonnet 4.5 (EU)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 3,
-				output: 15, 
-				cacheRead: 0.3, 
-
+				output: 15,
+				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
 			contextWindow: 200000,
@@ -530,7 +485,7 @@ export const MODELS = {
 			id: "eu.anthropic.claude-sonnet-4-6",
 			name: "Claude Sonnet 4.6 (EU)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock", 
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
@@ -539,34 +494,29 @@ export const MODELS = {
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
+			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"global.anthropic.claude-haiku-4-5-20251001-v1:0": {
 			id: "global.anthropic.claude-haiku-4-5-20251001-v1:0",
-
 			name: "Claude Haiku 4.5 (Global)",
-			api: "bedrock-converse-stream",   
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true,   
-
-			input: ["text", "image"],  
-
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 1,
 				output: 5,
 				cacheRead: 0.1,
 				cacheWrite: 1.25,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"global.anthropic.claude-opus-4-5-20251101-v1:0": {
 			id: "global.anthropic.claude-opus-4-5-20251101-v1:0",
-
 			name: "Claude Opus 4.5 (Global)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
@@ -576,20 +526,18 @@ export const MODELS = {
 			cost: {
 				input: 5,
 				output: 25,
-				cacheRead: 0.5,   
-
+				cacheRead: 0.5,
 				cacheWrite: 6.25,
 			},
 			contextWindow: 200000,
-
-			maxTokens: 64000,  
+			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"global.anthropic.claude-opus-4-6-v1": {
 			id: "global.anthropic.claude-opus-4-6-v1",
 			name: "Claude Opus 4.6 (Global)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -605,76 +553,66 @@ export const MODELS = {
 			id: "global.anthropic.claude-opus-4-7",
 			name: "Claude Opus 4.7 (Global)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",  
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 5,   
+				input: 5,
 				output: 25,
-
 				cacheRead: 0.5,
-				cacheWrite: 6.25,   
+				cacheWrite: 6.25,
 			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"global.anthropic.claude-sonnet-4-20250514-v1:0": {
-			id: "global.anthropic.claude-sonnet-4-20250514-v1:0",   
+			id: "global.anthropic.claude-sonnet-4-20250514-v1:0",
 			name: "Claude Sonnet 4 (Global)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true,   
-			input: ["text", "image"],
-			cost: {   
-
-				input: 3,
-				output: 15,
-				cacheRead: 0.3,
-				cacheWrite: 3.75,
-			},
-
-			contextWindow: 200000,  
-
-			maxTokens: 64000,
-		} satisfies Model<"bedrock-converse-stream">,
-		"global.anthropic.claude-sonnet-4-5-20250929-v1:0": {
-			id: "global.anthropic.claude-sonnet-4-5-20250929-v1:0",
-
-			name: "Claude Sonnet 4.5 (Global)",
-			api: "bedrock-converse-stream", 
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 3,  
-
+				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
-
+			contextWindow: 200000,
+			maxTokens: 64000,
+		} satisfies Model<"bedrock-converse-stream">,
+		"global.anthropic.claude-sonnet-4-5-20250929-v1:0": {
+			id: "global.anthropic.claude-sonnet-4-5-20250929-v1:0",
+			name: "Claude Sonnet 4.5 (Global)",
+			api: "bedrock-converse-stream",
+			provider: "amazon-bedrock",
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 3,
+				output: 15,
+				cacheRead: 0.3,
+				cacheWrite: 3.75,
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"global.anthropic.claude-sonnet-4-6": {
 			id: "global.anthropic.claude-sonnet-4-6",
-			name: "Claude Sonnet 4.6 (Global)",   
+			name: "Claude Sonnet 4.6 (Global)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
@@ -693,7 +631,6 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 202752,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
@@ -716,62 +653,55 @@ export const MODELS = {
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-1-405b-instruct-v1:0": {
 			id: "meta.llama3-1-405b-instruct-v1:0",
-
 			name: "Llama 3.1 405B Instruct",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 2.4,
 				output: 2.4,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-
-			},  
+			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-1-70b-instruct-v1:0": {
 			id: "meta.llama3-1-70b-instruct-v1:0",
 			name: "Llama 3.1 70B Instruct",
-
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.72,
 				output: 0.72,
-				cacheRead: 0,   
-				cacheWrite: 0, 
-			},
-			contextWindow: 128000,
-			maxTokens: 4096, 
-		} satisfies Model<"bedrock-converse-stream">,
-		"meta.llama3-1-8b-instruct-v1:0": {
-			id: "meta.llama3-1-8b-instruct-v1:0",
-			name: "Llama 3.1 8B Instruct",
-			api: "bedrock-converse-stream",   
-			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com", 
-			reasoning: false,
-			input: ["text"],
-			cost: {  
-				input: 0.22,
-				output: 0.22,
-
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
-
+		"meta.llama3-1-8b-instruct-v1:0": {
+			id: "meta.llama3-1-8b-instruct-v1:0",
+			name: "Llama 3.1 8B Instruct",
+			api: "bedrock-converse-stream",
+			provider: "amazon-bedrock",
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: false,
+			input: ["text"],
+			cost: {
+				input: 0.22,
+				output: 0.22,
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 128000,
+			maxTokens: 4096,
+		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-2-11b-instruct-v1:0": {
 			id: "meta.llama3-2-11b-instruct-v1:0",
 			name: "Llama 3.2 11B Instruct",
@@ -784,13 +714,12 @@ export const MODELS = {
 				input: 0.16,
 				output: 0.16,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-2-1b-instruct-v1:0": {
-
 			id: "meta.llama3-2-1b-instruct-v1:0",
 			name: "Llama 3.2 1B Instruct",
 			api: "bedrock-converse-stream",
@@ -803,37 +732,31 @@ export const MODELS = {
 				output: 0.1,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-2-3b-instruct-v1:0": {
 			id: "meta.llama3-2-3b-instruct-v1:0",
-
 			name: "Llama 3.2 3B Instruct",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.15,
 				output: 0.15,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 131000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-2-90b-instruct-v1:0": {
-
 			id: "meta.llama3-2-90b-instruct-v1:0",
 			name: "Llama 3.2 90B Instruct",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
@@ -848,28 +771,25 @@ export const MODELS = {
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama3-3-70b-instruct-v1:0": {
-
-			id: "meta.llama3-3-70b-instruct-v1:0",  
+			id: "meta.llama3-3-70b-instruct-v1:0",
 			name: "Llama 3.3 70B Instruct",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 0.72,
 				output: 0.72,
 				cacheRead: 0,
-
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
-		} satisfies Model<"bedrock-converse-stream">,  
+		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama4-maverick-17b-instruct-v1:0": {
 			id: "meta.llama4-maverick-17b-instruct-v1:0",
 			name: "Llama 4 Maverick 17B Instruct",
-
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
@@ -880,28 +800,24 @@ export const MODELS = {
 				output: 0.97,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 16384,
 		} satisfies Model<"bedrock-converse-stream">,
 		"meta.llama4-scout-17b-instruct-v1:0": {
-
 			id: "meta.llama4-scout-17b-instruct-v1:0",
 			name: "Llama 4 Scout 17B Instruct",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.17,
-
 				output: 0.66,
-				cacheRead: 0, 
-				cacheWrite: 0,  
-			},  
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
 			contextWindow: 3500000,
 			maxTokens: 16384,
 		} satisfies Model<"bedrock-converse-stream">,
@@ -916,7 +832,6 @@ export const MODELS = {
 			cost: {
 				input: 0.3,
 				output: 1.2,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -924,20 +839,19 @@ export const MODELS = {
 			maxTokens: 128000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"minimax.minimax-m2.1": {
-			id: "minimax.minimax-m2.1", 
+			id: "minimax.minimax-m2.1",
 			name: "MiniMax M2.1",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 204800,
 			maxTokens: 131072,
 		} satisfies Model<"bedrock-converse-stream">,
@@ -950,7 +864,7 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.3,   
+				input: 0.3,
 				output: 1.2,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -964,73 +878,57 @@ export const MODELS = {
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: false,
-
 			input: ["text"],
-
 			cost: {
 				input: 0.4,
 				output: 2,
-				cacheRead: 0,  
-
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
-		"mistral.magistral-small-2509": { 
+		"mistral.magistral-small-2509": {
 			id: "mistral.magistral-small-2509",
 			name: "Magistral Small 1.2",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com", 
-			reasoning: true,   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
-				output: 1.5, 
+				output: 1.5,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
-			maxTokens: 40000, 
+			maxTokens: 40000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"mistral.ministral-3-14b-instruct": {
 			id: "mistral.ministral-3-14b-instruct",
-
 			name: "Ministral 14B 3.0",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-
-			cost: { 
+			cost: {
 				input: 0.2,
-
 				output: 0.2,
 				cacheRead: 0,
-
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
-		} satisfies Model<"bedrock-converse-stream">,  
+		} satisfies Model<"bedrock-converse-stream">,
 		"mistral.ministral-3-3b-instruct": {
 			id: "mistral.ministral-3-3b-instruct",
 			name: "Ministral 3 3B",
-
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -1059,18 +957,16 @@ export const MODELS = {
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
-		"mistral.mistral-large-3-675b-instruct": {  
+		"mistral.mistral-large-3-675b-instruct": {
 			id: "mistral.mistral-large-3-675b-instruct",
 			name: "Mistral Large 3",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
-
 				output: 1.5,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -1081,7 +977,7 @@ export const MODELS = {
 		"mistral.pixtral-large-2502-v1:0": {
 			id: "mistral.pixtral-large-2502-v1:0",
 			name: "Pixtral Large (25.02)",
-			api: "bedrock-converse-stream", 
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
@@ -1092,9 +988,8 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000, 
+			contextWindow: 128000,
 			maxTokens: 8192,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"mistral.voxtral-mini-3b-2507": {
 			id: "mistral.voxtral-mini-3b-2507",
@@ -1104,10 +999,8 @@ export const MODELS = {
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 0.04,
-
 				output: 0.04,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -1119,25 +1012,23 @@ export const MODELS = {
 			id: "mistral.voxtral-small-24b-2507",
 			name: "Voxtral Small 24B 2507",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock", 
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.15,
-				output: 0.35,  
+				output: 0.35,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 32000,
 			maxTokens: 8192,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"moonshot.kimi-k2-thinking": {
 			id: "moonshot.kimi-k2-thinking",
 			name: "Kimi K2 Thinking",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
@@ -1147,14 +1038,12 @@ export const MODELS = {
 				output: 2.5,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
-			contextWindow: 256000,   
+			},
+			contextWindow: 256000,
 			maxTokens: 256000,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"moonshotai.kimi-k2.5": {
 			id: "moonshotai.kimi-k2.5",
-
 			name: "Kimi K2.5",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
@@ -1162,10 +1051,8 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.6,
 				output: 3,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -1177,11 +1064,10 @@ export const MODELS = {
 			name: "NVIDIA Nemotron Nano 12B v2 VL BF16",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",  
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.2,
 				output: 0.6,
 				cacheRead: 0,
@@ -1193,9 +1079,7 @@ export const MODELS = {
 		"nvidia.nemotron-nano-3-30b": {
 			id: "nvidia.nemotron-nano-3-30b",
 			name: "NVIDIA Nemotron Nano 3 30B",
-
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
@@ -1204,7 +1088,6 @@ export const MODELS = {
 				input: 0.06,
 				output: 0.24,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -1219,14 +1102,13 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 0.06,  
+				input: 0.06,
 				output: 0.23,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 4096,  
-
+			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
 		"nvidia.nemotron-super-3-120b": {
 			id: "nvidia.nemotron-super-3-120b",
@@ -1238,21 +1120,18 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.15,
-
 				output: 0.65,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 131072,
-		} satisfies Model<"bedrock-converse-stream">, 
-		"openai.gpt-oss-120b-1:0": {  
-
+		} satisfies Model<"bedrock-converse-stream">,
+		"openai.gpt-oss-120b-1:0": {
 			id: "openai.gpt-oss-120b-1:0",
-
 			name: "gpt-oss-120b",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",  
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
@@ -1269,7 +1148,7 @@ export const MODELS = {
 			id: "openai.gpt-oss-20b-1:0",
 			name: "gpt-oss-20b",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock",   
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
@@ -1277,7 +1156,6 @@ export const MODELS = {
 				input: 0.07,
 				output: 0.3,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -1286,7 +1164,6 @@ export const MODELS = {
 		"openai.gpt-oss-safeguard-120b": {
 			id: "openai.gpt-oss-safeguard-120b",
 			name: "GPT OSS Safeguard 120B",
-
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
@@ -1301,7 +1178,7 @@ export const MODELS = {
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"bedrock-converse-stream">,
-		"openai.gpt-oss-safeguard-20b": {   
+		"openai.gpt-oss-safeguard-20b": {
 			id: "openai.gpt-oss-safeguard-20b",
 			name: "GPT OSS Safeguard 20B",
 			api: "bedrock-converse-stream",
@@ -1311,7 +1188,7 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.07,
-				output: 0.2, 
+				output: 0.2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -1323,7 +1200,6 @@ export const MODELS = {
 			name: "Qwen3 235B A22B 2507",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
@@ -1334,17 +1210,16 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 131072,  
+			maxTokens: 131072,
 		} satisfies Model<"bedrock-converse-stream">,
 		"qwen.qwen3-32b-v1:0": {
 			id: "qwen.qwen3-32b-v1:0",
-			name: "Qwen3 32B (dense)", 
+			name: "Qwen3 32B (dense)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.15,
 				output: 0.6,
@@ -1354,7 +1229,7 @@ export const MODELS = {
 			contextWindow: 16384,
 			maxTokens: 16384,
 		} satisfies Model<"bedrock-converse-stream">,
-		"qwen.qwen3-coder-30b-a3b-v1:0": {  
+		"qwen.qwen3-coder-30b-a3b-v1:0": {
 			id: "qwen.qwen3-coder-30b-a3b-v1:0",
 			name: "Qwen3 Coder 30B A3B Instruct",
 			api: "bedrock-converse-stream",
@@ -1363,44 +1238,36 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.15,
 				output: 0.6,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 131072,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"qwen.qwen3-coder-480b-a35b-v1:0": {
 			id: "qwen.qwen3-coder-480b-a35b-v1:0",
 			name: "Qwen3 Coder 480B A35B Instruct",
-			api: "bedrock-converse-stream", 
+			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.22,
-				output: 1.8, 
+				output: 1.8,
 				cacheRead: 0,
 				cacheWrite: 0,
-
-			}, 
-
+			},
 			contextWindow: 131072,
-
 			maxTokens: 65536,
-		} satisfies Model<"bedrock-converse-stream">,   
+		} satisfies Model<"bedrock-converse-stream">,
 		"qwen.qwen3-coder-next": {
 			id: "qwen.qwen3-coder-next",
-			name: "Qwen3 Coder Next",  
+			name: "Qwen3 Coder Next",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text"],
@@ -1411,29 +1278,26 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 65536,  
-		} satisfies Model<"bedrock-converse-stream">,   
-		"qwen.qwen3-next-80b-a3b": {  
-			id: "qwen.qwen3-next-80b-a3b",   
-			name: "Qwen/Qwen3-Next-80B-A3B-Instruct",   
+			maxTokens: 65536,
+		} satisfies Model<"bedrock-converse-stream">,
+		"qwen.qwen3-next-80b-a3b": {
+			id: "qwen.qwen3-next-80b-a3b",
+			name: "Qwen/Qwen3-Next-80B-A3B-Instruct",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: false,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 0.14,
 				output: 1.4,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262000,
-
 			maxTokens: 262000,
-
 		} satisfies Model<"bedrock-converse-stream">,
 		"qwen.qwen3-vl-235b-a22b": {
-
 			id: "qwen.qwen3-vl-235b-a22b",
 			name: "Qwen/Qwen3-VL-235B-A22B-Instruct",
 			api: "bedrock-converse-stream",
@@ -1443,18 +1307,14 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.3,
-
 				output: 1.5,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
-
 			contextWindow: 262000,
-			maxTokens: 262000,  
+			maxTokens: 262000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"us.anthropic.claude-haiku-4-5-20251001-v1:0": {
-
 			id: "us.anthropic.claude-haiku-4-5-20251001-v1:0",
 			name: "Claude Haiku 4.5 (US)",
 			api: "bedrock-converse-stream",
@@ -1463,10 +1323,8 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1,
 				output: 5,
-
 				cacheRead: 0.1,
 				cacheWrite: 1.25,
 			},
@@ -1479,15 +1337,12 @@ export const MODELS = {
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true, 
-
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 15,
 				output: 75,
-
 				cacheRead: 1.5,
-
 				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
@@ -1497,14 +1352,12 @@ export const MODELS = {
 			id: "us.anthropic.claude-opus-4-20250514-v1:0",
 			name: "Claude Opus 4 (US)",
 			api: "bedrock-converse-stream",
-
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 15,
-
 				output: 75,
 				cacheRead: 1.5,
 				cacheWrite: 18.75,
@@ -1513,16 +1366,14 @@ export const MODELS = {
 			maxTokens: 32000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"us.anthropic.claude-opus-4-5-20251101-v1:0": {
-
-			id: "us.anthropic.claude-opus-4-5-20251101-v1:0",   
+			id: "us.anthropic.claude-opus-4-5-20251101-v1:0",
 			name: "Claude Opus 4.5 (US)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",   
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 5,
 				output: 25,
 				cacheRead: 0.5,
@@ -1530,19 +1381,17 @@ export const MODELS = {
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-
 		} satisfies Model<"bedrock-converse-stream">,
-
 		"us.anthropic.claude-opus-4-6-v1": {
 			id: "us.anthropic.claude-opus-4-6-v1",
-			name: "Claude Opus 4.6 (US)",  
+			name: "Claude Opus 4.6 (US)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock", 
-			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",  
-			reasoning: true,  
-			input: ["text", "image"],  
-			cost: {  
-				input: 5,  
+			provider: "amazon-bedrock",
+			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 5,
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
@@ -1552,7 +1401,7 @@ export const MODELS = {
 		} satisfies Model<"bedrock-converse-stream">,
 		"us.anthropic.claude-opus-4-7": {
 			id: "us.anthropic.claude-opus-4-7",
-			name: "Claude Opus 4.7 (US)",   
+			name: "Claude Opus 4.7 (US)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
@@ -1560,7 +1409,7 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 5,
-				output: 25,  
+				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
 			},
@@ -1574,19 +1423,18 @@ export const MODELS = {
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"us.anthropic.claude-sonnet-4-5-20250929-v1:0": {
-			id: "us.anthropic.claude-sonnet-4-5-20250929-v1:0", 
+			id: "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
 			name: "Claude Sonnet 4.5 (US)",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
@@ -1596,7 +1444,6 @@ export const MODELS = {
 			cost: {
 				input: 3,
 				output: 15,
-
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
@@ -1604,40 +1451,37 @@ export const MODELS = {
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"us.anthropic.claude-sonnet-4-6": {
-			id: "us.anthropic.claude-sonnet-4-6",   
+			id: "us.anthropic.claude-sonnet-4-6",
 			name: "Claude Sonnet 4.6 (US)",
 			api: "bedrock-converse-stream",
-			provider: "amazon-bedrock", 
-
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
-				input: 3,   
+				input: 3,
 				output: 15,
-				cacheRead: 0.3,  
+				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
 		} satisfies Model<"bedrock-converse-stream">,
 		"writer.palmyra-x4-v1:0": {
-
 			id: "writer.palmyra-x4-v1:0",
-			name: "Palmyra X4", 
-
+			name: "Palmyra X4",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 2.5,
 				output: 10,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-			contextWindow: 122880, 
+			contextWindow: 122880,
 			maxTokens: 8192,
 		} satisfies Model<"bedrock-converse-stream">,
 		"writer.palmyra-x5-v1:0": {
@@ -1650,7 +1494,6 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.6,
-
 				output: 6,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -1669,8 +1512,7 @@ export const MODELS = {
 			cost: {
 				input: 0.6,
 				output: 2.2,
-
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
@@ -1693,20 +1535,19 @@ export const MODELS = {
 			contextWindow: 200000,
 			maxTokens: 131072,
 		} satisfies Model<"bedrock-converse-stream">,
-		"zai.glm-5": {  
+		"zai.glm-5": {
 			id: "zai.glm-5",
 			name: "GLM-5",
 			api: "bedrock-converse-stream",
 			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1,
 				output: 3.2,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 202752,
 			maxTokens: 101376,
@@ -1714,33 +1555,31 @@ export const MODELS = {
 	},
 	"anthropic": {
 		"claude-3-5-haiku-20241022": {
-			id: "claude-3-5-haiku-20241022",   
-			name: "Claude Haiku 3.5",   
+			id: "claude-3-5-haiku-20241022",
+			name: "Claude Haiku 3.5",
 			api: "anthropic-messages",
 			provider: "anthropic",
-			baseUrl: "https://api.anthropic.com",  
-
+			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.8,
 				output: 4,
-				cacheRead: 0.08,  
+				cacheRead: 0.08,
 				cacheWrite: 1,
 			},
 			contextWindow: 200000,
 			maxTokens: 8192,
-		} satisfies Model<"anthropic-messages">, 
+		} satisfies Model<"anthropic-messages">,
 		"claude-3-5-haiku-latest": {
 			id: "claude-3-5-haiku-latest",
-			name: "Claude Haiku 3.5 (latest)", 
+			name: "Claude Haiku 3.5 (latest)",
 			api: "anthropic-messages",
-
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.8,
 				output: 4,
 				cacheRead: 0.08,
@@ -1753,7 +1592,7 @@ export const MODELS = {
 			id: "claude-3-5-sonnet-20240620",
 			name: "Claude Sonnet 3.5",
 			api: "anthropic-messages",
-			provider: "anthropic",  
+			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
 			input: ["text", "image"],
@@ -1764,46 +1603,42 @@ export const MODELS = {
 				cacheWrite: 3.75,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"claude-3-5-sonnet-20241022": {
 			id: "claude-3-5-sonnet-20241022",
 			name: "Claude Sonnet 3.5 v2",
-			api: "anthropic-messages",   
+			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 3,
 				output: 15,
-
-				cacheRead: 0.3, 
+				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 8192,
-		} satisfies Model<"anthropic-messages">, 
-
+		} satisfies Model<"anthropic-messages">,
 		"claude-3-7-sonnet-20250219": {
 			id: "claude-3-7-sonnet-20250219",
-
 			name: "Claude Sonnet 3.7",
 			api: "anthropic-messages",
-			provider: "anthropic",   
+			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
-				cacheRead: 0.3, 
+				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			}, 
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"claude-3-haiku-20240307": {
 			id: "claude-3-haiku-20240307",
 			name: "Claude Haiku 3",
@@ -1813,10 +1648,10 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-				input: 0.25,  
+				input: 0.25,
 				output: 1.25,
 				cacheRead: 0.03,
-				cacheWrite: 0.3, 
+				cacheWrite: 0.3,
 			},
 			contextWindow: 200000,
 			maxTokens: 4096,
@@ -1828,39 +1663,31 @@ export const MODELS = {
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 15,
 				output: 75,
 				cacheRead: 1.5,
-				cacheWrite: 18.75, 
-
+				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 4096,
 		} satisfies Model<"anthropic-messages">,
 		"claude-3-sonnet-20240229": {
 			id: "claude-3-sonnet-20240229",
-
-			name: "Claude Sonnet 3",  
-
+			name: "Claude Sonnet 3",
 			api: "anthropic-messages",
-			provider: "anthropic", 
-
+			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
-				input: 3,   
+				input: 3,
 				output: 15,
 				cacheRead: 0.3,
-
 				cacheWrite: 0.3,
 			},
-
-			contextWindow: 200000,  
+			contextWindow: 200000,
 			maxTokens: 4096,
 		} satisfies Model<"anthropic-messages">,
 		"claude-haiku-4-5": {
@@ -1869,63 +1696,53 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
-
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 1,
-				output: 5,  
-
+				output: 5,
 				cacheRead: 0.1,
 				cacheWrite: 1.25,
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"claude-haiku-4-5-20251001": {
 			id: "claude-haiku-4-5-20251001",
 			name: "Claude Haiku 4.5",
 			api: "anthropic-messages",
 			provider: "anthropic",
-
 			baseUrl: "https://api.anthropic.com",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1,
 				output: 5,
 				cacheRead: 0.1,
 				cacheWrite: 1.25,
-			}, 
+			},
 			contextWindow: 200000,
-
 			maxTokens: 64000,
-
 		} satisfies Model<"anthropic-messages">,
 		"claude-opus-4-0": {
-			id: "claude-opus-4-0",   
+			id: "claude-opus-4-0",
 			name: "Claude Opus 4 (latest)",
-			api: "anthropic-messages", 
-			provider: "anthropic", 
+			api: "anthropic-messages",
+			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
-
-				input: 15, 
+				input: 15,
 				output: 75,
 				cacheRead: 1.5,
-
-				cacheWrite: 18.75, 
+				cacheWrite: 18.75,
 			},
-
 			contextWindow: 200000,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-opus-4-1": {
 			id: "claude-opus-4-1",
-
 			name: "Claude Opus 4.1 (latest)",
 			api: "anthropic-messages",
 			provider: "anthropic",
@@ -1934,14 +1751,13 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 15,
-				output: 75, 
+				output: 75,
 				cacheRead: 1.5,
 				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
-
 		"claude-opus-4-1-20250805": {
 			id: "claude-opus-4-1-20250805",
 			name: "Claude Opus 4.1",
@@ -1954,7 +1770,7 @@ export const MODELS = {
 				input: 15,
 				output: 75,
 				cacheRead: 1.5,
-				cacheWrite: 18.75,  
+				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 32000,
@@ -1964,40 +1780,32 @@ export const MODELS = {
 			name: "Claude Opus 4",
 			api: "anthropic-messages",
 			provider: "anthropic",
-
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
-			input: ["text", "image"], 
-
+			input: ["text", "image"],
 			cost: {
 				input: 15,
 				output: 75,
-				cacheRead: 1.5, 
+				cacheRead: 1.5,
 				cacheWrite: 18.75,
-
 			},
-
 			contextWindow: 200000,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-opus-4-5": {
-			id: "claude-opus-4-5",   
+			id: "claude-opus-4-5",
 			name: "Claude Opus 4.5 (latest)",
 			api: "anthropic-messages",
-
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
-
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 5,
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-			}, 
-
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
@@ -2014,9 +1822,8 @@ export const MODELS = {
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-
 			},
-			contextWindow: 200000,  
+			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-opus-4-6": {
@@ -2027,29 +1834,26 @@ export const MODELS = {
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 5,
 				output: 25,
-				cacheRead: 0.5,  
-				cacheWrite: 6.25,  
+				cacheRead: 0.5,
+				cacheWrite: 6.25,
 			},
-			contextWindow: 1000000,   
+			contextWindow: 1000000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
-		"claude-opus-4-7": {   
+		"claude-opus-4-7": {
 			id: "claude-opus-4-7",
-
 			name: "Claude Opus 4.7",
 			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 5,
 				output: 25,
-
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
 			},
@@ -2058,32 +1862,29 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4-0": {
 			id: "claude-sonnet-4-0",
-			name: "Claude Sonnet 4 (latest)", 
+			name: "Claude Sonnet 4 (latest)",
 			api: "anthropic-messages",
 			provider: "anthropic",
-			baseUrl: "https://api.anthropic.com", 
+			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 3,   
+				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			}, 
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
-		"claude-sonnet-4-20250514": {   
-
+		"claude-sonnet-4-20250514": {
 			id: "claude-sonnet-4-20250514",
-
 			name: "Claude Sonnet 4",
 			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 3,
 				output: 15,
@@ -2094,40 +1895,33 @@ export const MODELS = {
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4-5": {
-			id: "claude-sonnet-4-5",  
+			id: "claude-sonnet-4-5",
 			name: "Claude Sonnet 4.5 (latest)",
 			api: "anthropic-messages",
 			provider: "anthropic",
-
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			}, 
+			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-
 		} satisfies Model<"anthropic-messages">,
-
 		"claude-sonnet-4-5-20250929": {
 			id: "claude-sonnet-4-5-20250929",
 			name: "Claude Sonnet 4.5",
-			api: "anthropic-messages", 
-
+			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 3,
 				output: 15,
-
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
@@ -2140,7 +1934,6 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "anthropic",
 			baseUrl: "https://api.anthropic.com",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -2148,14 +1941,13 @@ export const MODELS = {
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
-			contextWindow: 1000000, 
+			},
+			contextWindow: 1000000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 	},
 	"azure-openai-responses": {
 		"gpt-4": {
-
 			id: "gpt-4",
 			name: "GPT-4",
 			api: "azure-openai-responses",
@@ -2174,7 +1966,6 @@ export const MODELS = {
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4-turbo": {
 			id: "gpt-4-turbo",
-
 			name: "GPT-4 Turbo",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
@@ -2184,24 +1975,18 @@ export const MODELS = {
 			cost: {
 				input: 10,
 				output: 30,
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
-
 			maxTokens: 4096,
-
 		} satisfies Model<"azure-openai-responses">,
-
 		"gpt-4.1": {
 			id: "gpt-4.1",
 			name: "GPT-4.1",
-
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -2223,38 +2008,35 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.4,
-				output: 1.6,  
+				output: 1.6,
 				cacheRead: 0.1,
-
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
 			maxTokens: 32768,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4.1-nano": {
-
 			id: "gpt-4.1-nano",
 			name: "GPT-4.1 nano",
-			api: "azure-openai-responses",   
-			provider: "azure-openai-responses",  
+			api: "azure-openai-responses",
+			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
-				input: 0.1, 
+				input: 0.1,
 				output: 0.4,
 				cacheRead: 0.03,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
-			maxTokens: 32768,   
-		} satisfies Model<"azure-openai-responses">, 
+			maxTokens: 32768,
+		} satisfies Model<"azure-openai-responses">,
 		"gpt-4o": {
 			id: "gpt-4o",
 			name: "GPT-4o",
 			api: "azure-openai-responses",
-			provider: "azure-openai-responses",   
+			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: false,
 			input: ["text", "image"],
@@ -2268,79 +2050,65 @@ export const MODELS = {
 			maxTokens: 16384,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4o-2024-05-13": {
-
 			id: "gpt-4o-2024-05-13",
 			name: "GPT-4o (2024-05-13)",
-			api: "azure-openai-responses", 
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-			reasoning: false,  
-
+			reasoning: false,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 5,
 				output: 15,
 				cacheRead: 0,
-				cacheWrite: 0,  
-			},   
-
+				cacheWrite: 0,
+			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4o-2024-08-06": {
-
 			id: "gpt-4o-2024-08-06",
 			name: "GPT-4o (2024-08-06)",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-			reasoning: false,   
-			input: ["text", "image"], 
-			cost: { 
-				input: 2.5,   
+			reasoning: false,
+			input: ["text", "image"],
+			cost: {
+				input: 2.5,
 				output: 10,
 				cacheRead: 1.25,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4o-2024-11-20": {
-
 			id: "gpt-4o-2024-11-20",
-
 			name: "GPT-4o (2024-11-20)",
-
-			api: "azure-openai-responses",  
-
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 2.5,
 				output: 10,
-
-				cacheRead: 1.25,  
-
-				cacheWrite: 0, 
+				cacheRead: 1.25,
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-4o-mini": {
-			id: "gpt-4o-mini", 
+			id: "gpt-4o-mini",
 			name: "GPT-4o mini",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-			baseUrl: "",  
+			baseUrl: "",
 			reasoning: false,
-
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0.15,
 				output: 0.6,
 				cacheRead: 0.08,
@@ -2348,7 +2116,6 @@ export const MODELS = {
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
-
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5": {
 			id: "gpt-5",
@@ -2361,14 +2128,12 @@ export const MODELS = {
 			cost: {
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
-			maxTokens: 128000,  
-		} satisfies Model<"azure-openai-responses">,   
+			maxTokens: 128000,
+		} satisfies Model<"azure-openai-responses">,
 		"gpt-5-chat-latest": {
 			id: "gpt-5-chat-latest",
 			name: "GPT-5 Chat Latest",
@@ -2379,12 +2144,10 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-				output: 10,  
+				output: 10,
 				cacheRead: 0.125,
-
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"azure-openai-responses">,
@@ -2393,65 +2156,58 @@ export const MODELS = {
 			name: "GPT-5-Codex",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"azure-openai-responses">,   
-
+		} satisfies Model<"azure-openai-responses">,
 		"gpt-5-mini": {
-
 			id: "gpt-5-mini",
-			name: "GPT-5 Mini", 
+			name: "GPT-5 Mini",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0.25,
 				output: 2,
 				cacheRead: 0.025,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000, 
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5-nano": {
 			id: "gpt-5-nano",
 			name: "GPT-5 Nano",
-			api: "azure-openai-responses",   
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.05,
 				output: 0.4,
-				cacheRead: 0.005,   
+				cacheRead: 0.005,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
-		"gpt-5-pro": { 
+		"gpt-5-pro": {
 			id: "gpt-5-pro",
 			name: "GPT-5 Pro",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -2460,39 +2216,34 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
 			maxTokens: 272000,
-		} satisfies Model<"azure-openai-responses">,   
+		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.1": {
-
-			id: "gpt-5.1",   
+			id: "gpt-5.1",
 			name: "GPT-5.1",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
-				cacheRead: 0.13,   
-
+				cacheRead: 0.13,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
-		"gpt-5.1-chat-latest": { 
+		"gpt-5.1-chat-latest": {
 			id: "gpt-5.1-chat-latest",
 			name: "GPT-5.1 Chat",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
@@ -2505,21 +2256,19 @@ export const MODELS = {
 		"gpt-5.1-codex": {
 			id: "gpt-5.1-codex",
 			name: "GPT-5.1 Codex",
-			api: "azure-openai-responses",   
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1.25,
 				output: 10,
-				cacheRead: 0.125,  
+				cacheRead: 0.125,
 				cacheWrite: 0,
-
 			},
-			contextWindow: 400000,   
-			maxTokens: 128000,  
+			contextWindow: 400000,
+			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.1-codex-max": {
 			id: "gpt-5.1-codex-max",
@@ -2535,17 +2284,17 @@ export const MODELS = {
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000,   
+			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"azure-openai-responses">,   
+		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.1-codex-mini": {
-			id: "gpt-5.1-codex-mini",  
+			id: "gpt-5.1-codex-mini",
 			name: "GPT-5.1 Codex mini",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-			baseUrl: "",  
-			reasoning: true, 
-			input: ["text", "image"], 
+			baseUrl: "",
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 0.25,
 				output: 2,
@@ -2553,11 +2302,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.2": {
-
 			id: "gpt-5.2",
 			name: "GPT-5.2",
 			api: "azure-openai-responses",
@@ -2565,38 +2312,18 @@ export const MODELS = {
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
-
 		"gpt-5.2-chat-latest": {
 			id: "gpt-5.2-chat-latest",
-			name: "GPT-5.2 Chat", 
-			api: "azure-openai-responses",   
-			provider: "azure-openai-responses",
-
-			baseUrl: "",
-			reasoning: true,
-			input: ["text", "image"],
-			cost: {
-				input: 1.75,
-				output: 14,
-				cacheRead: 0.175,   
-				cacheWrite: 0,
-			},
-			contextWindow: 128000,
-			maxTokens: 16384,
-		} satisfies Model<"azure-openai-responses">,   
-		"gpt-5.2-codex": {
-			id: "gpt-5.2-codex",
-			name: "GPT-5.2 Codex",   
+			name: "GPT-5.2 Chat",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
@@ -2607,10 +2334,25 @@ export const MODELS = {
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
-
+			},
+			contextWindow: 128000,
+			maxTokens: 16384,
+		} satisfies Model<"azure-openai-responses">,
+		"gpt-5.2-codex": {
+			id: "gpt-5.2-codex",
+			name: "GPT-5.2 Codex",
+			api: "azure-openai-responses",
+			provider: "azure-openai-responses",
+			baseUrl: "",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 1.75,
+				output: 14,
+				cacheRead: 0.175,
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.2-pro": {
@@ -2621,12 +2363,10 @@ export const MODELS = {
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 21,
 				output: 168,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
@@ -2635,7 +2375,6 @@ export const MODELS = {
 		"gpt-5.3-chat-latest": {
 			id: "gpt-5.3-chat-latest",
 			name: "GPT-5.3 Chat (latest)",
-
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
@@ -2644,11 +2383,10 @@ export const MODELS = {
 			cost: {
 				input: 1.75,
 				output: 14,
-				cacheRead: 0.175,  
+				cacheRead: 0.175,
 				cacheWrite: 0,
-
-			}, 
-			contextWindow: 128000,   
+			},
+			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.3-codex": {
@@ -2657,7 +2395,7 @@ export const MODELS = {
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.75,
@@ -2674,17 +2412,15 @@ export const MODELS = {
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-
 			reasoning: true,
-
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,  
+			contextWindow: 128000,
 			maxTokens: 32000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.4": {
@@ -2696,20 +2432,17 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 2.5,
 				output: 15,
-				cacheRead: 0.25,   
+				cacheRead: 0.25,
 				cacheWrite: 0,
 			},
 			contextWindow: 272000,
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.4-mini": {
-
 			id: "gpt-5.4-mini",
-			name: "GPT-5.4 mini", 
-
+			name: "GPT-5.4 mini",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
@@ -2721,16 +2454,14 @@ export const MODELS = {
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.4-nano": {
 			id: "gpt-5.4-nano",
 			name: "GPT-5.4 nano",
 			api: "azure-openai-responses",
-			provider: "azure-openai-responses",  
+			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
@@ -2738,11 +2469,10 @@ export const MODELS = {
 				input: 0.2,
 				output: 1.25,
 				cacheRead: 0.02,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"azure-openai-responses">,
 		"gpt-5.4-pro": {
 			id: "gpt-5.4-pro",
@@ -2755,7 +2485,6 @@ export const MODELS = {
 			cost: {
 				input: 30,
 				output: 180,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -2765,8 +2494,7 @@ export const MODELS = {
 		"o1": {
 			id: "o1",
 			name: "o1",
-			api: "azure-openai-responses",   
-
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
@@ -2775,8 +2503,8 @@ export const MODELS = {
 				input: 15,
 				output: 60,
 				cacheRead: 7.5,
-				cacheWrite: 0,   
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
@@ -2786,31 +2514,28 @@ export const MODELS = {
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-				input: 150, 
+				input: 150,
 				output: 600,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
 		"o3": {
 			id: "o3",
 			name: "o3",
-			api: "azure-openai-responses", 
+			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 8, 
+				output: 8,
 				cacheRead: 0.5,
 				cacheWrite: 0,
 			},
@@ -2822,56 +2547,49 @@ export const MODELS = {
 			name: "o3-deep-research",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-			baseUrl: "", 
-
+			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 10,
 				output: 40,
 				cacheRead: 2.5,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
-		"o3-mini": {   
+		"o3-mini": {
 			id: "o3-mini",
 			name: "o3-mini",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 1.1,
-				output: 4.4,   
+				output: 4.4,
 				cacheRead: 0.55,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
 		"o3-pro": {
 			id: "o3-pro",
-
 			name: "o3-pro",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 20,
 				output: 80,
 				cacheRead: 0,
-				cacheWrite: 0, 
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
@@ -2879,68 +2597,58 @@ export const MODELS = {
 			id: "o4-mini",
 			name: "o4-mini",
 			api: "azure-openai-responses",
-			provider: "azure-openai-responses",  
+			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
-
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 1.1,
 				output: 4.4,
-				cacheRead: 0.28,   
+				cacheRead: 0.28,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 100000,
-
 		} satisfies Model<"azure-openai-responses">,
 		"o4-mini-deep-research": {
 			id: "o4-mini-deep-research",
-
 			name: "o4-mini-deep-research",
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
 			baseUrl: "",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 8,   
-				cacheRead: 0.5,  
+				output: 8,
+				cacheRead: 0.5,
 				cacheWrite: 0,
-
 			},
-
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"azure-openai-responses">,
-	},  
-	"cerebras": {   
+	},
+	"cerebras": {
 		"gpt-oss-120b": {
-
 			id: "gpt-oss-120b",
 			name: "GPT OSS 120B",
 			api: "openai-completions",
 			provider: "cerebras",
 			baseUrl: "https://api.cerebras.ai/v1",
-
 			reasoning: true,
 			input: ["text"],
-			cost: {   
-				input: 0.25,   
+			cost: {
+				input: 0.25,
 				output: 0.69,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 32768, 
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"llama3.1-8b": {
 			id: "llama3.1-8b",
-			name: "Llama 3.1 8B", 
-
+			name: "Llama 3.1 8B",
 			api: "openai-completions",
 			provider: "cerebras",
 			baseUrl: "https://api.cerebras.ai/v1",
@@ -2953,19 +2661,15 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 32000,
-
 			maxTokens: 8000,
 		} satisfies Model<"openai-completions">,
 		"qwen-3-235b-a22b-instruct-2507": {
 			id: "qwen-3-235b-a22b-instruct-2507",
-
 			name: "Qwen 3 235B Instruct",
 			api: "openai-completions",
 			provider: "cerebras",
-
 			baseUrl: "https://api.cerebras.ai/v1",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 0.6,
@@ -2973,20 +2677,18 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 131000, 
+			contextWindow: 131000,
 			maxTokens: 32000,
 		} satisfies Model<"openai-completions">,
 		"zai-glm-4.7": {
 			id: "zai-glm-4.7",
-
-			name: "Z.AI GLM-4.7", 
+			name: "Z.AI GLM-4.7",
 			api: "openai-completions",
 			provider: "cerebras",
 			baseUrl: "https://api.cerebras.ai/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 2.25,
 				output: 2.75,
 				cacheRead: 0,
@@ -3005,28 +2707,24 @@ export const MODELS = {
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0,
-				output: 0, 
+				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 144000,
 			maxTokens: 32000,
-
 		} satisfies Model<"anthropic-messages">,
-
 		"claude-opus-4.5": {
 			id: "claude-opus-4.5",
 			name: "Claude Opus 4.5",
-
 			api: "anthropic-messages",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0,
@@ -3036,9 +2734,7 @@ export const MODELS = {
 			},
 			contextWindow: 160000,
 			maxTokens: 32000,
-
 		} satisfies Model<"anthropic-messages">,
-
 		"claude-opus-4.6": {
 			id: "claude-opus-4.6",
 			name: "Claude Opus 4.6",
@@ -3048,17 +2744,15 @@ export const MODELS = {
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 1000000,  
-
+			contextWindow: 1000000,
 			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"claude-opus-4.7": {
 			id: "claude-opus-4.7",
 			name: "Claude Opus 4.7",
@@ -3066,20 +2760,17 @@ export const MODELS = {
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-
-			reasoning: true,  
-			input: ["text", "image"], 
-
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 144000,
-			maxTokens: 64000, 
-		} satisfies Model<"anthropic-messages">,  
-
+			maxTokens: 64000,
+		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4": {
 			id: "claude-sonnet-4",
 			name: "Claude Sonnet 4",
@@ -3093,9 +2784,9 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,   
-			},   
-			contextWindow: 216000,  
+				cacheWrite: 0,
+			},
+			contextWindow: 216000,
 			maxTokens: 16000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4.5": {
@@ -3108,7 +2799,6 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
@@ -3121,27 +2811,24 @@ export const MODELS = {
 			id: "claude-sonnet-4.6",
 			name: "Claude Sonnet 4.6",
 			api: "anthropic-messages",
-
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"gemini-2.5-pro": {
-			id: "gemini-2.5-pro", 
+			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro",
-
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
@@ -3159,11 +2846,10 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"gemini-3-flash-preview": {
 			id: "gemini-3-flash-preview",
-
 			name: "Gemini 3 Flash",
 			api: "openai-completions",
 			provider: "github-copilot",
-			baseUrl: "https://api.individual.githubcopilot.com",  
+			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
 			reasoning: true,
@@ -3172,7 +2858,7 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 64000,
@@ -3191,66 +2877,35 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
-		"gemini-3.1-pro-preview": { 
+		"gemini-3.1-pro-preview": {
 			id: "gemini-3.1-pro-preview",
-
 			name: "Gemini 3.1 Pro Preview",
 			api: "openai-completions",
 			provider: "github-copilot",
-
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 128000,
-
-			maxTokens: 64000,   
+			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
 		"gpt-4.1": {
 			id: "gpt-4.1",
-			name: "GPT-4.1",  
+			name: "GPT-4.1",
 			api: "openai-completions",
 			provider: "github-copilot",
-			baseUrl: "https://api.individual.githubcopilot.com",
-			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
-			reasoning: false,
-			input: ["text", "image"],
-			cost: {
-
-				input: 0,
-				output: 0,  
-
-				cacheRead: 0,
-
-				cacheWrite: 0,
-			}, 
-			contextWindow: 128000,
-			maxTokens: 16384,  
-		} satisfies Model<"openai-completions">,
-
-		"gpt-4o": { 
-			id: "gpt-4o",
-			name: "GPT-4o", 
-
-			api: "openai-completions",
-
-			provider: "github-copilot",
-
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
@@ -3259,7 +2914,25 @@ export const MODELS = {
 			cost: {
 				input: 0,
 				output: 0,
-
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 128000,
+			maxTokens: 16384,
+		} satisfies Model<"openai-completions">,
+		"gpt-4o": {
+			id: "gpt-4o",
+			name: "GPT-4o",
+			api: "openai-completions",
+			provider: "github-copilot",
+			baseUrl: "https://api.individual.githubcopilot.com",
+			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
+			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
+			reasoning: false,
+			input: ["text", "image"],
+			cost: {
+				input: 0,
+				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -3268,14 +2941,13 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"gpt-5": {
 			id: "gpt-5",
-
 			name: "GPT-5",
 			api: "openai-responses",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
@@ -3284,17 +2956,14 @@ export const MODELS = {
 			},
 			contextWindow: 128000,
 			maxTokens: 128000,
-
-		} satisfies Model<"openai-responses">, 
-		"gpt-5-mini": { 
+		} satisfies Model<"openai-responses">,
+		"gpt-5-mini": {
 			id: "gpt-5-mini",
 			name: "GPT-5-mini",
 			api: "openai-responses",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
-
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -3302,7 +2971,6 @@ export const MODELS = {
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 264000,
 			maxTokens: 64000,
@@ -3314,17 +2982,15 @@ export const MODELS = {
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
-
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 264000, 
+			contextWindow: 264000,
 			maxTokens: 64000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.1-codex": {
@@ -3334,57 +3000,51 @@ export const MODELS = {
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,   
-		"gpt-5.1-codex-max": {   
-			id: "gpt-5.1-codex-max",   
+		} satisfies Model<"openai-responses">,
+		"gpt-5.1-codex-max": {
+			id: "gpt-5.1-codex-max",
 			name: "GPT-5.1-Codex-max",
 			api: "openai-responses",
 			provider: "github-copilot",
-
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000, 
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.1-codex-mini": {
-
 			id: "gpt-5.1-codex-mini",
 			name: "GPT-5.1-Codex-mini",
-
 			api: "openai-responses",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
-
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.2": {
@@ -3394,9 +3054,9 @@ export const MODELS = {
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
@@ -3411,22 +3071,19 @@ export const MODELS = {
 			api: "openai-responses",
 			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
-
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
-				input: 0, 
-
+			cost: {
+				input: 0,
 				output: 0,
-				cacheRead: 0, 
-
-				cacheWrite: 0,   
+				cacheRead: 0,
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,  
-		"gpt-5.3-codex": {   
+		} satisfies Model<"openai-responses">,
+		"gpt-5.3-codex": {
 			id: "gpt-5.3-codex",
 			name: "GPT-5.3-Codex",
 			api: "openai-responses",
@@ -3436,16 +3093,15 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-			contextWindow: 400000,  
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-		"gpt-5.4": {  
+		"gpt-5.4": {
 			id: "gpt-5.4",
 			name: "GPT-5.4",
 			api: "openai-responses",
@@ -3454,23 +3110,20 @@ export const MODELS = {
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0,
-
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.4-mini": {
 			id: "gpt-5.4-mini",
-			name: "GPT-5.4 Mini",  
-
+			name: "GPT-5.4 Mini",
 			api: "openai-responses",
-			provider: "github-copilot",   
+			provider: "github-copilot",
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			reasoning: true,
@@ -3479,27 +3132,25 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0, 
-			}, 
-			contextWindow: 400000,  
+				cacheWrite: 0,
+			},
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"grok-code-fast-1": {
 			id: "grok-code-fast-1",
 			name: "Grok Code Fast 1",
 			api: "openai-completions",
 			provider: "github-copilot",
-
 			baseUrl: "https://api.individual.githubcopilot.com",
 			headers: {"User-Agent":"GitHubCopilotChat/0.35.0","Editor-Version":"vscode/1.107.0","Editor-Plugin-Version":"copilot-chat/0.35.0","Copilot-Integration-Id":"vscode-chat"},
 			compat: {"supportsStore":false,"supportsDeveloperRole":false,"supportsReasoningEffort":false},
-			reasoning: true, 
-			input: ["text"],   
+			reasoning: true,
+			input: ["text"],
 			cost: {
 				input: 0,
 				output: 0,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -3508,7 +3159,7 @@ export const MODELS = {
 	},
 	"google": {
 		"gemini-1.5-flash": {
-			id: "gemini-1.5-flash",  
+			id: "gemini-1.5-flash",
 			name: "Gemini 1.5 Flash",
 			api: "google-generative-ai",
 			provider: "google",
@@ -3518,68 +3169,61 @@ export const MODELS = {
 			cost: {
 				input: 0.075,
 				output: 0.3,
-				cacheRead: 0.01875,  
+				cacheRead: 0.01875,
 				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
-
 			maxTokens: 8192,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-1.5-flash-8b": {
-			id: "gemini-1.5-flash-8b",  
+			id: "gemini-1.5-flash-8b",
 			name: "Gemini 1.5 Flash-8B",
 			api: "google-generative-ai",
-
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.0375,
-
 				output: 0.15,
-				cacheRead: 0.01, 
+				cacheRead: 0.01,
 				cacheWrite: 0,
 			},
-			contextWindow: 1000000,  
+			contextWindow: 1000000,
 			maxTokens: 8192,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-1.5-pro": {
 			id: "gemini-1.5-pro",
 			name: "Gemini 1.5 Pro",
 			api: "google-generative-ai",
-
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 5,
 				cacheRead: 0.3125,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 8192,
-		} satisfies Model<"google-generative-ai">,   
+		} satisfies Model<"google-generative-ai">,
 		"gemini-2.0-flash": {
 			id: "gemini-2.0-flash",
 			name: "Gemini 2.0 Flash",
 			api: "google-generative-ai",
-
-			provider: "google",  
+			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
-				input: 0.1,  
+			cost: {
+				input: 0.1,
 				output: 0.4,
 				cacheRead: 0.025,
 				cacheWrite: 0,
 			},
-			contextWindow: 1048576, 
+			contextWindow: 1048576,
 			maxTokens: 8192,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.0-flash-lite": {
@@ -3604,7 +3248,7 @@ export const MODELS = {
 			name: "Gemini 2.5 Flash",
 			api: "google-generative-ai",
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta",   
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -3613,7 +3257,6 @@ export const MODELS = {
 				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
@@ -3622,28 +3265,25 @@ export const MODELS = {
 			name: "Gemini 2.5 Flash Lite",
 			api: "google-generative-ai",
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta", 
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-
-				input: 0.1,   
+				input: 0.1,
 				output: 0.4,
 				cacheRead: 0.025,
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-flash-lite-preview-06-17": {
 			id: "gemini-2.5-flash-lite-preview-06-17",
-
 			name: "Gemini 2.5 Flash Lite Preview 06-17",
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.1,
@@ -3652,32 +3292,27 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-
-			maxTokens: 65536,   
+			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-flash-lite-preview-09-2025": {
 			id: "gemini-2.5-flash-lite-preview-09-2025",
-
 			name: "Gemini 2.5 Flash Lite Preview 09-25",
-
 			api: "google-generative-ai",
-
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta",   
-			reasoning: true, 
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.1,
-
-				output: 0.4,   
+				output: 0.4,
 				cacheRead: 0.025,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-flash-preview-04-17": {
-			id: "gemini-2.5-flash-preview-04-17", 
+			id: "gemini-2.5-flash-preview-04-17",
 			name: "Gemini 2.5 Flash Preview 04-17",
 			api: "google-generative-ai",
 			provider: "google",
@@ -3688,7 +3323,6 @@ export const MODELS = {
 				input: 0.15,
 				output: 0.6,
 				cacheRead: 0.0375,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
@@ -3700,12 +3334,10 @@ export const MODELS = {
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-			reasoning: true,   
-
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.15,
-
 				output: 0.6,
 				cacheRead: 0.0375,
 				cacheWrite: 0,
@@ -3714,25 +3346,23 @@ export const MODELS = {
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-flash-preview-09-2025": {
-
 			id: "gemini-2.5-flash-preview-09-2025",
 			name: "Gemini 2.5 Flash Preview 09-25",
 			api: "google-generative-ai",
-			provider: "google",  
-
+			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.3,
 				output: 2.5,
-				cacheRead: 0.075,   
+				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
-		"gemini-2.5-pro": {   
+		"gemini-2.5-pro": {
 			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro",
 			api: "google-generative-ai",
@@ -3747,13 +3377,10 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-			maxTokens: 65536, 
-
+			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-pro-preview-05-06": {
-
 			id: "gemini-2.5-pro-preview-05-06",
-
 			name: "Gemini 2.5 Pro Preview 05-06",
 			api: "google-generative-ai",
 			provider: "google",
@@ -3768,14 +3395,13 @@ export const MODELS = {
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
-
 		} satisfies Model<"google-generative-ai">,
 		"gemini-2.5-pro-preview-06-05": {
 			id: "gemini-2.5-pro-preview-06-05",
-			name: "Gemini 2.5 Pro Preview 06-05",   
-			api: "google-generative-ai",   
+			name: "Gemini 2.5 Pro Preview 06-05",
+			api: "google-generative-ai",
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta",   
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -3788,12 +3414,12 @@ export const MODELS = {
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-3-flash-preview": {
-			id: "gemini-3-flash-preview",  
+			id: "gemini-3-flash-preview",
 			name: "Gemini 3 Flash Preview",
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
@@ -3803,17 +3429,14 @@ export const MODELS = {
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
-		} satisfies Model<"google-generative-ai">,   
+		} satisfies Model<"google-generative-ai">,
 		"gemini-3-pro-preview": {
-
 			id: "gemini-3-pro-preview",
 			name: "Gemini 3 Pro Preview",
 			api: "google-generative-ai",
-
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
@@ -3827,64 +3450,54 @@ export const MODELS = {
 		"gemini-3.1-flash-lite-preview": {
 			id: "gemini-3.1-flash-lite-preview",
 			name: "Gemini 3.1 Flash Lite Preview",
-
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
-			input: ["text", "image"],   
-			cost: {  
-				input: 0.25,  
+			input: ["text", "image"],
+			cost: {
+				input: 0.25,
 				output: 1.5,
 				cacheRead: 0.025,
 				cacheWrite: 1,
 			},
-
 			contextWindow: 1048576,
-			maxTokens: 65536,   
-
-		} satisfies Model<"google-generative-ai">,   
+			maxTokens: 65536,
+		} satisfies Model<"google-generative-ai">,
 		"gemini-3.1-pro-preview": {
 			id: "gemini-3.1-pro-preview",
 			name: "Gemini 3.1 Pro Preview",
 			api: "google-generative-ai",
-
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 12,   
+				output: 12,
 				cacheRead: 0.2,
-
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
-
 		"gemini-3.1-pro-preview-customtools": {
 			id: "gemini-3.1-pro-preview-customtools",
 			name: "Gemini 3.1 Pro Preview Custom Tools",
-
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 2,
-
 				output: 12,
 				cacheRead: 0.2,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
-
 		"gemini-flash-latest": {
 			id: "gemini-flash-latest",
 			name: "Gemini Flash Latest",
@@ -3893,44 +3506,36 @@ export const MODELS = {
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.3,
 				output: 2.5,
-
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
-
 		"gemini-flash-lite-latest": {
-
 			id: "gemini-flash-lite-latest",
 			name: "Gemini Flash-Lite Latest",
 			api: "google-generative-ai",
-			provider: "google", 
+			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.1,
-				output: 0.4,  
-
+				output: 0.4,
 				cacheRead: 0.025,
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
-		} satisfies Model<"google-generative-ai">,  
-		"gemini-live-2.5-flash": {   
+		} satisfies Model<"google-generative-ai">,
+		"gemini-live-2.5-flash": {
 			id: "gemini-live-2.5-flash",
 			name: "Gemini Live 2.5 Flash",
-
 			api: "google-generative-ai",
-
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
@@ -3938,29 +3543,21 @@ export const MODELS = {
 			cost: {
 				input: 0.5,
 				output: 2,
-
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
-
-			contextWindow: 128000,   
-			maxTokens: 8000, 
-
+			},
+			contextWindow: 128000,
+			maxTokens: 8000,
 		} satisfies Model<"google-generative-ai">,
 		"gemini-live-2.5-flash-preview-native-audio": {
 			id: "gemini-live-2.5-flash-preview-native-audio",
-
 			name: "Gemini Live 2.5 Flash Preview Native Audio",
-
 			api: "google-generative-ai",
-			provider: "google",   
-
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta",   
+			provider: "google",
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
-
 				input: 0.5,
 				output: 2,
 				cacheRead: 0,
@@ -3970,13 +3567,11 @@ export const MODELS = {
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"gemma-3-27b-it": {
-
-			id: "gemma-3-27b-it", 
+			id: "gemma-3-27b-it",
 			name: "Gemma 3 27B",
 			api: "google-generative-ai",
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta", 
-
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -3990,26 +3585,24 @@ export const MODELS = {
 		} satisfies Model<"google-generative-ai">,
 		"gemma-4-26b-it": {
 			id: "gemma-4-26b-it",
-			name: "Gemma 4 26B", 
+			name: "Gemma 4 26B",
 			api: "google-generative-ai",
 			provider: "google",
-			baseUrl: "https://generativelanguage.googleapis.com/v1beta", 
+			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0, 
+				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 8192,
-
 		} satisfies Model<"google-generative-ai">,
 		"gemma-4-31b-it": {
 			id: "gemma-4-31b-it",
-			name: "Gemma 4 31B",  
-
+			name: "Gemma 4 31B",
 			api: "google-generative-ai",
 			provider: "google",
 			baseUrl: "https://generativelanguage.googleapis.com/v1beta",
@@ -4027,13 +3620,11 @@ export const MODELS = {
 	},
 	"google-antigravity": {
 		"claude-opus-4-5-thinking": {
-			id: "claude-opus-4-5-thinking",  
-			name: "Claude Opus 4.5 Thinking (Antigravity)",  
-
+			id: "claude-opus-4-5-thinking",
+			name: "Claude Opus 4.5 Thinking (Antigravity)",
 			api: "google-gemini-cli",
-
 			provider: "google-antigravity",
-			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com", 
+			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -4046,16 +3637,15 @@ export const MODELS = {
 			maxTokens: 64000,
 		} satisfies Model<"google-gemini-cli">,
 		"claude-opus-4-6-thinking": {
-			id: "claude-opus-4-6-thinking",  
-			name: "Claude Opus 4.6 Thinking (Antigravity)", 
+			id: "claude-opus-4-6-thinking",
+			name: "Claude Opus 4.6 Thinking (Antigravity)",
 			api: "google-gemini-cli",
-			provider: "google-antigravity", 
+			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
-				input: 5, 
+				input: 5,
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
@@ -4066,7 +3656,6 @@ export const MODELS = {
 		"claude-sonnet-4-5": {
 			id: "claude-sonnet-4-5",
 			name: "Claude Sonnet 4.5 (Antigravity)",
-
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
@@ -4074,28 +3663,24 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-				output: 15, 
+				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"google-gemini-cli">,
 		"claude-sonnet-4-5-thinking": {
 			id: "claude-sonnet-4-5-thinking",
-
 			name: "Claude Sonnet 4.5 Thinking (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
-
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 3,  
-				output: 15, 
-
+				input: 3,
+				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
@@ -4105,19 +3690,18 @@ export const MODELS = {
 		"claude-sonnet-4-6": {
 			id: "claude-sonnet-4-6",
 			name: "Claude Sonnet 4.6 (Antigravity)",
-			api: "google-gemini-cli",  
+			api: "google-gemini-cli",
 			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
-
+			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
-			contextWindow: 200000,   
+			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"google-gemini-cli">,
 		"gemini-3-flash": {
@@ -4132,19 +3716,17 @@ export const MODELS = {
 				input: 0.5,
 				output: 3,
 				cacheRead: 0.5,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-			contextWindow: 1048576,   
+			contextWindow: 1048576,
 			maxTokens: 65535,
 		} satisfies Model<"google-gemini-cli">,
 		"gemini-3.1-pro-high": {
 			id: "gemini-3.1-pro-high",
-
-			name: "Gemini 3.1 Pro High (Antigravity)", 
+			name: "Gemini 3.1 Pro High (Antigravity)",
 			api: "google-gemini-cli",
-			provider: "google-antigravity",  
+			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -4154,24 +3736,21 @@ export const MODELS = {
 				cacheWrite: 2.375,
 			},
 			contextWindow: 1048576,
-
 			maxTokens: 65535,
 		} satisfies Model<"google-gemini-cli">,
 		"gemini-3.1-pro-low": {
-
 			id: "gemini-3.1-pro-low",
 			name: "Gemini 3.1 Pro Low (Antigravity)",
 			api: "google-gemini-cli",
-			provider: "google-antigravity", 
+			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
 				output: 12,
-				cacheRead: 0.2,  
+				cacheRead: 0.2,
 				cacheWrite: 2.375,
-
 			},
 			contextWindow: 1048576,
 			maxTokens: 65535,
@@ -4183,7 +3762,6 @@ export const MODELS = {
 			provider: "google-antigravity",
 			baseUrl: "https://daily-cloudcode-pa.sandbox.googleapis.com",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 0.09,
@@ -4191,21 +3769,19 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"google-gemini-cli">,
 	},
 	"google-gemini-cli": {
 		"gemini-2.0-flash": {
-
 			id: "gemini-2.0-flash",
 			name: "Gemini 2.0 Flash (Cloud Code Assist)",
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
 			baseUrl: "https://cloudcode-pa.googleapis.com",
 			reasoning: false,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
@@ -4215,11 +3791,10 @@ export const MODELS = {
 			contextWindow: 1048576,
 			maxTokens: 8192,
 		} satisfies Model<"google-gemini-cli">,
-		"gemini-2.5-flash": {   
+		"gemini-2.5-flash": {
 			id: "gemini-2.5-flash",
 			name: "Gemini 2.5 Flash (Cloud Code Assist)",
-
-			api: "google-gemini-cli", 
+			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
 			baseUrl: "https://cloudcode-pa.googleapis.com",
 			reasoning: true,
@@ -4229,36 +3804,31 @@ export const MODELS = {
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 1048576,
 			maxTokens: 65535,
 		} satisfies Model<"google-gemini-cli">,
-
 		"gemini-2.5-pro": {
 			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro (Cloud Code Assist)",
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
-
 			baseUrl: "https://cloudcode-pa.googleapis.com",
-
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-
 			maxTokens: 65535,
 		} satisfies Model<"google-gemini-cli">,
 		"gemini-3-flash-preview": {
 			id: "gemini-3-flash-preview",
 			name: "Gemini 3 Flash Preview (Cloud Code Assist)",
 			api: "google-gemini-cli",
-
 			provider: "google-gemini-cli",
 			baseUrl: "https://cloudcode-pa.googleapis.com",
 			reasoning: true,
@@ -4266,27 +3836,24 @@ export const MODELS = {
 			cost: {
 				input: 0,
 				output: 0,
-
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
-			contextWindow: 1048576,   
+			contextWindow: 1048576,
 			maxTokens: 65535,
 		} satisfies Model<"google-gemini-cli">,
 		"gemini-3-pro-preview": {
-
 			id: "gemini-3-pro-preview",
 			name: "Gemini 3 Pro Preview (Cloud Code Assist)",
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
-			baseUrl: "https://cloudcode-pa.googleapis.com", 
+			baseUrl: "https://cloudcode-pa.googleapis.com",
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
@@ -4298,22 +3865,19 @@ export const MODELS = {
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
 			baseUrl: "https://cloudcode-pa.googleapis.com",
-
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
 			maxTokens: 65535,
-		} satisfies Model<"google-gemini-cli">,   
-
+		} satisfies Model<"google-gemini-cli">,
 	},
-	"google-vertex": {   
-
+	"google-vertex": {
 		"gemini-1.5-flash": {
 			id: "gemini-1.5-flash",
 			name: "Gemini 1.5 Flash (Vertex)",
@@ -4334,52 +3898,44 @@ export const MODELS = {
 		"gemini-1.5-flash-8b": {
 			id: "gemini-1.5-flash-8b",
 			name: "Gemini 1.5 Flash-8B (Vertex)",
-			api: "google-vertex", 
+			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: { 
-
+			cost: {
 				input: 0.0375,
 				output: 0.15,
 				cacheRead: 0.01,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
 			maxTokens: 8192,
 		} satisfies Model<"google-vertex">,
 		"gemini-1.5-pro": {
 			id: "gemini-1.5-pro",
-			name: "Gemini 1.5 Pro (Vertex)", 
+			name: "Gemini 1.5 Pro (Vertex)",
 			api: "google-vertex",
-			provider: "google-vertex", 
-
-			baseUrl: "https://{location}-aiplatform.googleapis.com",   
-
+			provider: "google-vertex",
+			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 5,
-
 				cacheRead: 0.3125,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 8192,
-		} satisfies Model<"google-vertex">, 
-		"gemini-2.0-flash": { 
-
+		} satisfies Model<"google-vertex">,
+		"gemini-2.0-flash": {
 			id: "gemini-2.0-flash",
 			name: "Gemini 2.0 Flash (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
-			baseUrl: "https://{location}-aiplatform.googleapis.com",  
+			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.15,
@@ -4387,9 +3943,7 @@ export const MODELS = {
 				cacheRead: 0.0375,
 				cacheWrite: 0,
 			},
-
-			contextWindow: 1048576, 
-
+			contextWindow: 1048576,
 			maxTokens: 8192,
 		} satisfies Model<"google-vertex">,
 		"gemini-2.0-flash-lite": {
@@ -4397,63 +3951,54 @@ export const MODELS = {
 			name: "Gemini 2.0 Flash Lite (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
-
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.075,
-				output: 0.3,   
+				output: 0.3,
 				cacheRead: 0.01875,
 				cacheWrite: 0,
 			},
-
-			contextWindow: 1048576, 
+			contextWindow: 1048576,
 			maxTokens: 65536,
-		} satisfies Model<"google-vertex">,   
+		} satisfies Model<"google-vertex">,
 		"gemini-2.5-flash": {
 			id: "gemini-2.5-flash",
 			name: "Gemini 2.5 Flash (Vertex)",
-
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.3, 
+				input: 0.3,
 				output: 2.5,
 				cacheRead: 0.03,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 		"gemini-2.5-flash-lite": {
-
 			id: "gemini-2.5-flash-lite",
 			name: "Gemini 2.5 Flash Lite (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.1,
 				output: 0.4,
 				cacheRead: 0.01,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 		"gemini-2.5-flash-lite-preview-09-2025": {
 			id: "gemini-2.5-flash-lite-preview-09-2025",
-
 			name: "Gemini 2.5 Flash Lite Preview 09-25 (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
@@ -4463,28 +4008,26 @@ export const MODELS = {
 			cost: {
 				input: 0.1,
 				output: 0.4,
-				cacheRead: 0.01,   
-
-				cacheWrite: 0, 
+				cacheRead: 0.01,
+				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 		"gemini-2.5-pro": {
-			id: "gemini-2.5-pro",  
+			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
@@ -4502,59 +4045,50 @@ export const MODELS = {
 				cacheRead: 0.05,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 1048576,
-			maxTokens: 65536,   
+			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 		"gemini-3-pro-preview": {
 			id: "gemini-3-pro-preview",
 			name: "Gemini 3 Pro Preview (Vertex)",
-			api: "google-vertex",  
+			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
-
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 2,
 				output: 12,
 				cacheRead: 0.2,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
-			maxTokens: 64000,   
+			maxTokens: 64000,
 		} satisfies Model<"google-vertex">,
 		"gemini-3.1-pro-preview": {
 			id: "gemini-3.1-pro-preview",
-
 			name: "Gemini 3.1 Pro Preview (Vertex)",
 			api: "google-vertex",
-
 			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
 			reasoning: true,
 			input: ["text", "image"],
-
-			cost: {   
+			cost: {
 				input: 2,
 				output: 12,
-				cacheRead: 0.2,   
+				cacheRead: 0.2,
 				cacheWrite: 0,
-			}, 
-
+			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 		"gemini-3.1-pro-preview-customtools": {
 			id: "gemini-3.1-pro-preview-customtools",
-
 			name: "Gemini 3.1 Pro Preview Custom Tools (Vertex)",
 			api: "google-vertex",
-			provider: "google-vertex", 
+			provider: "google-vertex",
 			baseUrl: "https://{location}-aiplatform.googleapis.com",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
@@ -4562,22 +4096,19 @@ export const MODELS = {
 				cacheRead: 0.2,
 				cacheWrite: 0,
 			},
-
-			contextWindow: 1048576, 
+			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"google-vertex">,
 	},
-	"groq": {   
+	"groq": {
 		"deepseek-r1-distill-llama-70b": {
 			id: "deepseek-r1-distill-llama-70b",
 			name: "DeepSeek R1 Distill Llama 70B",
-
 			api: "openai-completions",
 			provider: "groq",
-			baseUrl: "https://api.groq.com/openai/v1", 
+			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0.75,
 				output: 0.99,
@@ -4588,19 +4119,18 @@ export const MODELS = {
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"gemma2-9b-it": {
-			id: "gemma2-9b-it",  
+			id: "gemma2-9b-it",
 			name: "Gemma 2 9B",
 			api: "openai-completions",
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
-				input: 0.2,   
+				input: 0.2,
 				output: 0.2,
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 8192,
 			maxTokens: 8192,
@@ -4610,9 +4140,7 @@ export const MODELS = {
 			name: "Compound",
 			api: "openai-completions",
 			provider: "groq",
-
 			baseUrl: "https://api.groq.com/openai/v1",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -4622,8 +4150,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-
-			maxTokens: 8192, 
+			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"groq/compound-mini": {
 			id: "groq/compound-mini",
@@ -4632,10 +4159,8 @@ export const MODELS = {
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: true,
-
-			input: ["text"],  
+			input: ["text"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
@@ -4646,24 +4171,22 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"llama-3.1-8b-instant": {
 			id: "llama-3.1-8b-instant",
-			name: "Llama 3.1 8B Instant", 
+			name: "Llama 3.1 8B Instant",
 			api: "openai-completions",
 			provider: "groq",
-			baseUrl: "https://api.groq.com/openai/v1",  
+			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.05,
 				output: 0.08,
 				cacheRead: 0,
-				cacheWrite: 0,   
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 131072,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-		"llama-3.3-70b-versatile": {  
+		"llama-3.3-70b-versatile": {
 			id: "llama-3.3-70b-versatile",
 			name: "Llama 3.3 70B Versatile",
 			api: "openai-completions",
@@ -4673,18 +4196,17 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.59,
-				output: 0.79,   
+				output: 0.79,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
-
 			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
-		"llama3-70b-8192": {   
+		"llama3-70b-8192": {
 			id: "llama3-70b-8192",
 			name: "Llama 3 70B",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
@@ -4693,8 +4215,7 @@ export const MODELS = {
 				input: 0.59,
 				output: 0.79,
 				cacheRead: 0,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
 			contextWindow: 8192,
 			maxTokens: 8192,
@@ -4704,7 +4225,6 @@ export const MODELS = {
 			name: "Llama 3 8B",
 			api: "openai-completions",
 			provider: "groq",
-
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
 			input: ["text"],
@@ -4712,18 +4232,15 @@ export const MODELS = {
 				input: 0.05,
 				output: 0.08,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 8192,   
+			contextWindow: 8192,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"meta-llama/llama-4-maverick-17b-128e-instruct": {
-
 			id: "meta-llama/llama-4-maverick-17b-128e-instruct",
 			name: "Llama 4 Maverick 17B",
-
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
@@ -4736,7 +4253,7 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 8192,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"meta-llama/llama-4-scout-17b-16e-instruct": {
 			id: "meta-llama/llama-4-scout-17b-16e-instruct",
 			name: "Llama 4 Scout 17B",
@@ -4744,26 +4261,25 @@ export const MODELS = {
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0.11,
 				output: 0.34,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"mistral-saba-24b": {
-
 			id: "mistral-saba-24b",
-			name: "Mistral Saba 24B",   
-			api: "openai-completions",   
-			provider: "groq", 
+			name: "Mistral Saba 24B",
+			api: "openai-completions",
+			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 0.79,
 				output: 0.79,
 				cacheRead: 0,
@@ -4771,9 +4287,7 @@ export const MODELS = {
 			},
 			contextWindow: 32768,
 			maxTokens: 32768,
-
 		} satisfies Model<"openai-completions">,
-
 		"moonshotai/kimi-k2-instruct": {
 			id: "moonshotai/kimi-k2-instruct",
 			name: "Kimi K2 Instruct",
@@ -4783,28 +4297,26 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 1, 
-				output: 3,   
-				cacheRead: 0, 
+				input: 1,
+				output: 3,
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 16384,
-
 		} satisfies Model<"openai-completions">,
 		"moonshotai/kimi-k2-instruct-0905": {
-			id: "moonshotai/kimi-k2-instruct-0905",  
+			id: "moonshotai/kimi-k2-instruct-0905",
 			name: "Kimi K2 Instruct 0905",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: false,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 1,
-
 				output: 3,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
@@ -4813,12 +4325,11 @@ export const MODELS = {
 		"openai/gpt-oss-120b": {
 			id: "openai/gpt-oss-120b",
 			name: "GPT OSS 120B",
-
 			api: "openai-completions",
 			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: true,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0.15,
 				output: 0.6,
@@ -4826,10 +4337,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 65536,  
+			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-20b": {
-
 			id: "openai/gpt-oss-20b",
 			name: "GPT OSS 20B",
 			api: "openai-completions",
@@ -4839,33 +4349,29 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.075,
-				output: 0.3,  
+				output: 0.3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 65536,   
-		} satisfies Model<"openai-completions">,  
+			maxTokens: 65536,
+		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-safeguard-20b": {
-
 			id: "openai/gpt-oss-safeguard-20b",
-			name: "Safety GPT OSS 20B", 
+			name: "Safety GPT OSS 20B",
 			api: "openai-completions",
-			provider: "groq",  
+			provider: "groq",
 			baseUrl: "https://api.groq.com/openai/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.075,
-
 				output: 0.3,
-
-				cacheRead: 0.037,  
-				cacheWrite: 0,  
-			},   
+				cacheRead: 0.037,
+				cacheWrite: 0,
+			},
 			contextWindow: 131072,
 			maxTokens: 65536,
-
 		} satisfies Model<"openai-completions">,
 		"qwen-qwq-32b": {
 			id: "qwen-qwq-32b",
@@ -4900,61 +4406,51 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 40960,
-
-		} satisfies Model<"openai-completions">,   
-	}, 
-	"huggingface": {   
+		} satisfies Model<"openai-completions">,
+	},
+	"huggingface": {
 		"MiniMaxAI/MiniMax-M2.1": {
 			id: "MiniMaxAI/MiniMax-M2.1",
-
 			name: "MiniMax-M2.1",
 			api: "openai-completions",
 			provider: "huggingface",
-			baseUrl: "https://router.huggingface.co/v1", 
+			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 204800,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"MiniMaxAI/MiniMax-M2.5": {
-
 			id: "MiniMaxAI/MiniMax-M2.5",
 			name: "MiniMax-M2.5",
 			api: "openai-completions",
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
-
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
-
 				cacheRead: 0.03,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 204800,
 			maxTokens: 131072,
-
 		} satisfies Model<"openai-completions">,
 		"MiniMaxAI/MiniMax-M2.7": {
 			id: "MiniMaxAI/MiniMax-M2.7",
 			name: "MiniMax-M2.7",
 			api: "openai-completions",
-
-			provider: "huggingface",   
+			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
-
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
 			input: ["text"],
@@ -4964,14 +4460,14 @@ export const MODELS = {
 				cacheRead: 0.06,
 				cacheWrite: 0,
 			},
-			contextWindow: 204800,  
+			contextWindow: 204800,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"Qwen/Qwen3-235B-A22B-Thinking-2507": {
-			id: "Qwen/Qwen3-235B-A22B-Thinking-2507", 
+			id: "Qwen/Qwen3-235B-A22B-Thinking-2507",
 			name: "Qwen3-235B-A22B-Thinking-2507",
-			api: "openai-completions", 
-			provider: "huggingface",  
+			api: "openai-completions",
+			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
@@ -4979,20 +4475,17 @@ export const MODELS = {
 			cost: {
 				input: 0.3,
 				output: 3,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-
 		"Qwen/Qwen3-Coder-480B-A35B-Instruct": {
 			id: "Qwen/Qwen3-Coder-480B-A35B-Instruct",
-			name: "Qwen3-Coder-480B-A35B-Instruct", 
+			name: "Qwen3-Coder-480B-A35B-Instruct",
 			api: "openai-completions",
 			provider: "huggingface",
-
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: false,
@@ -5001,7 +4494,7 @@ export const MODELS = {
 				input: 2,
 				output: 2,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 66536,
@@ -5009,7 +4502,6 @@ export const MODELS = {
 		"Qwen/Qwen3-Coder-Next": {
 			id: "Qwen/Qwen3-Coder-Next",
 			name: "Qwen3-Coder-Next",
-
 			api: "openai-completions",
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
@@ -5018,11 +4510,9 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.2,
-
 				output: 1.5,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
@@ -5038,18 +4528,16 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.25,
-				output: 1,   
+				output: 1,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 66536,
 		} satisfies Model<"openai-completions">,
 		"Qwen/Qwen3-Next-80B-A3B-Thinking": {
 			id: "Qwen/Qwen3-Next-80B-A3B-Thinking",
-
-			name: "Qwen3-Next-80B-A3B-Thinking",   
+			name: "Qwen3-Next-80B-A3B-Thinking",
 			api: "openai-completions",
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
@@ -5062,19 +4550,17 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
-			maxTokens: 131072,  
+			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-		"Qwen/Qwen3.5-397B-A17B": {  
-
+		"Qwen/Qwen3.5-397B-A17B": {
 			id: "Qwen/Qwen3.5-397B-A17B",
 			name: "Qwen3.5-397B-A17B",
 			api: "openai-completions",
-			provider: "huggingface",   
+			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.6,
@@ -5093,7 +4579,7 @@ export const MODELS = {
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.1,
 				output: 0.3,
@@ -5107,29 +4593,26 @@ export const MODELS = {
 			id: "deepseek-ai/DeepSeek-R1-0528",
 			name: "DeepSeek-R1-0528",
 			api: "openai-completions",
-			provider: "huggingface",   
+			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 3,
 				output: 5,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 163840,
 			maxTokens: 163840,
 		} satisfies Model<"openai-completions">,
 		"deepseek-ai/DeepSeek-V3.2": {
 			id: "deepseek-ai/DeepSeek-V3.2",
 			name: "DeepSeek-V3.2",
-
 			api: "openai-completions",
-			provider: "huggingface",   
-
-			baseUrl: "https://router.huggingface.co/v1",  
+			provider: "huggingface",
+			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
 			input: ["text"],
@@ -5141,40 +4624,34 @@ export const MODELS = {
 			},
 			contextWindow: 163840,
 			maxTokens: 65536,
-
 		} satisfies Model<"openai-completions">,
 		"moonshotai/Kimi-K2-Instruct": {
 			id: "moonshotai/Kimi-K2-Instruct",
-			name: "Kimi-K2-Instruct", 
+			name: "Kimi-K2-Instruct",
 			api: "openai-completions",
-
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: false,
 			input: ["text"],
-			cost: {   
-				input: 1, 
+			cost: {
+				input: 1,
 				output: 3,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
-
 		"moonshotai/Kimi-K2-Instruct-0905": {
 			id: "moonshotai/Kimi-K2-Instruct-0905",
 			name: "Kimi-K2-Instruct-0905",
 			api: "openai-completions",
-
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
-			reasoning: false,  
+			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 1,
 				output: 3,
@@ -5190,7 +4667,6 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
-
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
 			input: ["text"],
@@ -5198,44 +4674,36 @@ export const MODELS = {
 				input: 0.6,
 				output: 2.5,
 				cacheRead: 0.15,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
-			maxTokens: 262144,   
+			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
 		"moonshotai/Kimi-K2.5": {
 			id: "moonshotai/Kimi-K2.5",
-
 			name: "Kimi-K2.5",
 			api: "openai-completions",
-			provider: "huggingface",  
+			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
 			reasoning: true,
 			input: ["text", "image"],
-
-			cost: { 
+			cost: {
 				input: 0.6,
 				output: 3,
 				cacheRead: 0.1,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
-
-		"moonshotai/Kimi-K2.6": {   
+		"moonshotai/Kimi-K2.6": {
 			id: "moonshotai/Kimi-K2.6",
 			name: "Kimi-K2.6",
 			api: "openai-completions",
-
 			provider: "huggingface",
-
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -5246,12 +4714,11 @@ export const MODELS = {
 			},
 			contextWindow: 262144,
 			maxTokens: 262144,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"zai-org/GLM-4.7": {
 			id: "zai-org/GLM-4.7",
-
 			name: "GLM-4.7",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
@@ -5265,12 +4732,11 @@ export const MODELS = {
 			},
 			contextWindow: 204800,
 			maxTokens: 131072,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"zai-org/GLM-4.7-Flash": {
 			id: "zai-org/GLM-4.7-Flash",
 			name: "GLM-4.7-Flash",
 			api: "openai-completions",
-
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
@@ -5280,7 +4746,6 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
@@ -5293,18 +4758,15 @@ export const MODELS = {
 			provider: "huggingface",
 			baseUrl: "https://router.huggingface.co/v1",
 			compat: {"supportsDeveloperRole":false},
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 1,
 				output: 3.2,
 				cacheRead: 0.2,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 202752,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"zai-org/GLM-5.1": {
@@ -5319,11 +4781,9 @@ export const MODELS = {
 			cost: {
 				input: 1,
 				output: 3.2,
-
 				cacheRead: 0.2,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 202752,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
@@ -5332,42 +4792,37 @@ export const MODELS = {
 		"k2p5": {
 			id: "k2p5",
 			name: "Kimi K2.5",
-
-			api: "anthropic-messages",  
-			provider: "kimi-coding",
-
-			baseUrl: "https://api.kimi.com/coding",   
-			reasoning: true,
-
-			input: ["text", "image"],
-			cost: {
-				input: 0,  
-				output: 0,
-				cacheRead: 0,
-				cacheWrite: 0,
-			},   
-			contextWindow: 262144,
-			maxTokens: 32768,
-		} satisfies Model<"anthropic-messages">,
-
-		"k2p6": {
-			id: "k2p6",
-			name: "Kimi K2.6",
 			api: "anthropic-messages",
-			provider: "kimi-coding",  
+			provider: "kimi-coding",
 			baseUrl: "https://api.kimi.com/coding",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
-				output: 0, 
+				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 32768,
-
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
+		"k2p6": {
+			id: "k2p6",
+			name: "Kimi K2.6",
+			api: "anthropic-messages",
+			provider: "kimi-coding",
+			baseUrl: "https://api.kimi.com/coding",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 262144,
+			maxTokens: 32768,
+		} satisfies Model<"anthropic-messages">,
 		"kimi-k2-thinking": {
 			id: "kimi-k2-thinking",
 			name: "Kimi K2 Thinking",
@@ -5380,24 +4835,21 @@ export const MODELS = {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
 			maxTokens: 32768,
 		} satisfies Model<"anthropic-messages">,
 	},
 	"minimax": {
 		"MiniMax-M2.7": {
-
 			id: "MiniMax-M2.7",
-			name: "MiniMax-M2.7",   
+			name: "MiniMax-M2.7",
 			api: "anthropic-messages",
 			provider: "minimax",
 			baseUrl: "https://api.minimax.io/anthropic",
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
@@ -5405,7 +4857,6 @@ export const MODELS = {
 				cacheWrite: 0.375,
 			},
 			contextWindow: 204800,
-
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
 		"MiniMax-M2.7-highspeed": {
@@ -5413,10 +4864,8 @@ export const MODELS = {
 			name: "MiniMax-M2.7-highspeed",
 			api: "anthropic-messages",
 			provider: "minimax",
-
 			baseUrl: "https://api.minimax.io/anthropic",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.6,
@@ -5430,35 +4879,30 @@ export const MODELS = {
 	},
 	"minimax-cn": {
 		"MiniMax-M2.7": {
-
-			id: "MiniMax-M2.7",   
+			id: "MiniMax-M2.7",
 			name: "MiniMax-M2.7",
 			api: "anthropic-messages",
 			provider: "minimax-cn",
 			baseUrl: "https://api.minimaxi.com/anthropic",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0.3,
 				output: 1.2,
-
 				cacheRead: 0.06,
 				cacheWrite: 0.375,
 			},
 			contextWindow: 204800,
 			maxTokens: 131072,
-
 		} satisfies Model<"anthropic-messages">,
 		"MiniMax-M2.7-highspeed": {
-
-			id: "MiniMax-M2.7-highspeed",  
+			id: "MiniMax-M2.7-highspeed",
 			name: "MiniMax-M2.7-highspeed",
 			api: "anthropic-messages",
-			provider: "minimax-cn",  
+			provider: "minimax-cn",
 			baseUrl: "https://api.minimaxi.com/anthropic",
 			reasoning: true,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0.6,
 				output: 2.4,
@@ -5467,26 +4911,24 @@ export const MODELS = {
 			},
 			contextWindow: 204800,
 			maxTokens: 131072,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 	},
 	"mistral": {
 		"codestral-latest": {
 			id: "codestral-latest",
 			name: "Codestral (latest)",
-			api: "mistral-conversations",  
+			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
-				input: 0.3,   
+				input: 0.3,
 				output: 0.9,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
-
 			maxTokens: 4096,
 		} satisfies Model<"mistral-conversations">,
 		"devstral-2512": {
@@ -5496,7 +4938,7 @@ export const MODELS = {
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 0.4,
 				output: 2,
@@ -5510,7 +4952,7 @@ export const MODELS = {
 			id: "devstral-medium-2507",
 			name: "Devstral Medium",
 			api: "mistral-conversations",
-			provider: "mistral",  
+			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text"],
@@ -5520,8 +4962,7 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,  
-
+			contextWindow: 128000,
 			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
 		"devstral-medium-latest": {
@@ -5530,21 +4971,18 @@ export const MODELS = {
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
-
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
-				input: 0.4,   
+				input: 0.4,
 				output: 2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"mistral-conversations">,
-		"devstral-small-2505": {   
+		"devstral-small-2505": {
 			id: "devstral-small-2505",
 			name: "Devstral Small 2505",
 			api: "mistral-conversations",
@@ -5555,20 +4993,17 @@ export const MODELS = {
 			cost: {
 				input: 0.1,
 				output: 0.3,
-				cacheRead: 0,  
-				cacheWrite: 0,   
+				cacheRead: 0,
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
-
 		"devstral-small-2507": {
-
 			id: "devstral-small-2507",
 			name: "Devstral Small",
 			api: "mistral-conversations",
 			provider: "mistral",
-
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text"],
@@ -5576,19 +5011,17 @@ export const MODELS = {
 				input: 0.1,
 				output: 0.3,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 128000,  
+			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
 		"labs-devstral-small-2512": {
-
 			id: "labs-devstral-small-2512",
 			name: "Devstral Small 2",
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -5596,7 +5029,6 @@ export const MODELS = {
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 256000,
 			maxTokens: 256000,
@@ -5610,32 +5042,29 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 2,  
+				input: 2,
 				output: 5,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"mistral-conversations">,
-		"magistral-small": {  
+		"magistral-small": {
 			id: "magistral-small",
 			name: "Magistral Small",
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.5,
 				output: 1.5,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 128000, 
+			contextWindow: 128000,
 			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
 		"ministral-3b-latest": {
@@ -5644,7 +5073,6 @@ export const MODELS = {
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -5652,29 +5080,27 @@ export const MODELS = {
 				output: 0.04,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
-			maxTokens: 128000,  
+			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
 		"ministral-8b-latest": {
 			id: "ministral-8b-latest",
 			name: "Ministral 8B (latest)",
 			api: "mistral-conversations",
-			provider: "mistral",  
-
+			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.1,
 				output: 0.1,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 128000,
-		} satisfies Model<"mistral-conversations">,  
+		} satisfies Model<"mistral-conversations">,
 		"mistral-large-2411": {
 			id: "mistral-large-2411",
 			name: "Mistral Large 2.1",
@@ -5688,16 +5114,12 @@ export const MODELS = {
 				output: 6,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131072,
-			maxTokens: 16384, 
+			maxTokens: 16384,
 		} satisfies Model<"mistral-conversations">,
-
 		"mistral-large-2512": {
-
 			id: "mistral-large-2512",
-
 			name: "Mistral Large 3",
 			api: "mistral-conversations",
 			provider: "mistral",
@@ -5706,20 +5128,18 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
-
-				output: 1.5,   
-
+				output: 1.5,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144,  
+			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"mistral-conversations">,
 		"mistral-large-latest": {
 			id: "mistral-large-latest",
 			name: "Mistral Large (latest)",
-			api: "mistral-conversations",   
-			provider: "mistral",   
+			api: "mistral-conversations",
+			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text", "image"],
@@ -5728,7 +5148,7 @@ export const MODELS = {
 				output: 1.5,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"mistral-conversations">,
@@ -5736,24 +5156,19 @@ export const MODELS = {
 			id: "mistral-medium-2505",
 			name: "Mistral Medium 3",
 			api: "mistral-conversations",
-
-			provider: "mistral",   
+			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.4,
-
 				output: 2,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"mistral-conversations">,
-
 		"mistral-medium-2508": {
 			id: "mistral-medium-2508",
 			name: "Mistral Medium 3.1",
@@ -5766,17 +5181,15 @@ export const MODELS = {
 				input: 0.4,
 				output: 2,
 				cacheRead: 0,
-				cacheWrite: 0,  
-
+				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 262144,  
+			maxTokens: 262144,
 		} satisfies Model<"mistral-conversations">,
 		"mistral-medium-latest": {
 			id: "mistral-medium-latest",
 			name: "Mistral Medium (latest)",
 			api: "mistral-conversations",
-
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
@@ -5793,7 +5206,7 @@ export const MODELS = {
 		"mistral-nemo": {
 			id: "mistral-nemo",
 			name: "Mistral Nemo",
-			api: "mistral-conversations",  
+			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
@@ -5802,7 +5215,6 @@ export const MODELS = {
 				input: 0.15,
 				output: 0.15,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -5810,11 +5222,9 @@ export const MODELS = {
 		} satisfies Model<"mistral-conversations">,
 		"mistral-small-2506": {
 			id: "mistral-small-2506",
-
 			name: "Mistral Small 3.2",
 			api: "mistral-conversations",
 			provider: "mistral",
-
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text", "image"],
@@ -5823,25 +5233,23 @@ export const MODELS = {
 				output: 0.3,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 128000,
-
 			maxTokens: 16384,
 		} satisfies Model<"mistral-conversations">,
 		"mistral-small-2603": {
 			id: "mistral-small-2603",
 			name: "Mistral Small 4",
 			api: "mistral-conversations",
-			provider: "mistral",   
-			baseUrl: "https://api.mistral.ai",   
+			provider: "mistral",
+			baseUrl: "https://api.mistral.ai",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.15,
 				output: 0.6,
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 256000,
@@ -5851,41 +5259,37 @@ export const MODELS = {
 			name: "Mistral Small (latest)",
 			api: "mistral-conversations",
 			provider: "mistral",
-			baseUrl: "https://api.mistral.ai", 
+			baseUrl: "https://api.mistral.ai",
 			reasoning: true,
-			input: ["text", "image"],  
-			cost: {  
+			input: ["text", "image"],
+			cost: {
 				input: 0.15,
 				output: 0.6,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
-
 			maxTokens: 256000,
 		} satisfies Model<"mistral-conversations">,
 		"open-mistral-7b": {
 			id: "open-mistral-7b",
 			name: "Mistral 7B",
-
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
-			input: ["text"],  
-
+			input: ["text"],
 			cost: {
 				input: 0.25,
 				output: 0.25,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 8000,
 			maxTokens: 8000,
 		} satisfies Model<"mistral-conversations">,
 		"open-mixtral-8x22b": {
-			id: "open-mixtral-8x22b",  
+			id: "open-mixtral-8x22b",
 			name: "Mixtral 8x22B",
 			api: "mistral-conversations",
 			provider: "mistral",
@@ -5901,14 +5305,12 @@ export const MODELS = {
 			contextWindow: 64000,
 			maxTokens: 64000,
 		} satisfies Model<"mistral-conversations">,
-
 		"open-mixtral-8x7b": {
-			id: "open-mixtral-8x7b", 
+			id: "open-mixtral-8x7b",
 			name: "Mixtral 8x7B",
 			api: "mistral-conversations",
 			provider: "mistral",
 			baseUrl: "https://api.mistral.ai",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -5920,10 +5322,8 @@ export const MODELS = {
 			contextWindow: 32000,
 			maxTokens: 32000,
 		} satisfies Model<"mistral-conversations">,
-
 		"pixtral-12b": {
-			id: "pixtral-12b",   
-
+			id: "pixtral-12b",
 			name: "Pixtral 12B",
 			api: "mistral-conversations",
 			provider: "mistral",
@@ -5936,7 +5336,7 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,   
+			contextWindow: 128000,
 			maxTokens: 128000,
 		} satisfies Model<"mistral-conversations">,
 		"pixtral-large-latest": {
@@ -5944,7 +5344,6 @@ export const MODELS = {
 			name: "Pixtral Large (latest)",
 			api: "mistral-conversations",
 			provider: "mistral",
-
 			baseUrl: "https://api.mistral.ai",
 			reasoning: false,
 			input: ["text", "image"],
@@ -5952,7 +5351,6 @@ export const MODELS = {
 				input: 2,
 				output: 6,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -5966,9 +5364,8 @@ export const MODELS = {
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 30,
 				output: 60,
@@ -5985,17 +5382,14 @@ export const MODELS = {
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: false,
-
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 10,
 				output: 30,
-
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
-			contextWindow: 128000, 
-
+			},
+			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"openai-responses">,
 		"gpt-4.1": {
@@ -6004,16 +5398,16 @@ export const MODELS = {
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-			reasoning: false,   
+			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 2,
 				output: 8,
 				cacheRead: 0.5,
 				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
-			maxTokens: 32768,   
+			maxTokens: 32768,
 		} satisfies Model<"openai-responses">,
 		"gpt-4.1-mini": {
 			id: "gpt-4.1-mini",
@@ -6021,62 +5415,52 @@ export const MODELS = {
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.4,
 				output: 1.6,
 				cacheRead: 0.1,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
 			maxTokens: 32768,
 		} satisfies Model<"openai-responses">,
 		"gpt-4.1-nano": {
-			id: "gpt-4.1-nano",  
-			name: "GPT-4.1 nano",  
+			id: "gpt-4.1-nano",
+			name: "GPT-4.1 nano",
 			api: "openai-responses",
-
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.1,
-
 				output: 0.4,
-
 				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
-			contextWindow: 1047576,  
+			contextWindow: 1047576,
 			maxTokens: 32768,
 		} satisfies Model<"openai-responses">,
 		"gpt-4o": {
 			id: "gpt-4o",
 			name: "GPT-4o",
-
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-			reasoning: false, 
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 2.5,
 				output: 10,
 				cacheRead: 1.25,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-responses">,
-		"gpt-4o-2024-05-13": {  
-
+		"gpt-4o-2024-05-13": {
 			id: "gpt-4o-2024-05-13",
 			name: "GPT-4o (2024-05-13)",
 			api: "openai-responses",
@@ -6085,7 +5469,6 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 5,
 				output: 15,
 				cacheRead: 0,
@@ -6099,14 +5482,12 @@ export const MODELS = {
 			name: "GPT-4o (2024-08-06)",
 			api: "openai-responses",
 			provider: "openai",
-
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 2.5,
 				output: 10,
-
 				cacheRead: 1.25,
 				cacheWrite: 0,
 			},
@@ -6119,8 +5500,7 @@ export const MODELS = {
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 2.5,
@@ -6134,12 +5514,11 @@ export const MODELS = {
 		"gpt-4o-mini": {
 			id: "gpt-4o-mini",
 			name: "GPT-4o mini",
-			api: "openai-responses", 
+			api: "openai-responses",
 			provider: "openai",
-			baseUrl: "https://api.openai.com/v1",   
+			baseUrl: "https://api.openai.com/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.15,
 				output: 0.6,
@@ -6147,27 +5526,25 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 16384,   
-		} satisfies Model<"openai-responses">,  
+			maxTokens: 16384,
+		} satisfies Model<"openai-responses">,
 		"gpt-5": {
 			id: "gpt-5",
-
 			name: "GPT-5",
 			api: "openai-responses",
 			provider: "openai",
-
 			baseUrl: "https://api.openai.com/v1",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-				output: 10,   
-				cacheRead: 0.125,   
+				output: 10,
+				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,  
+		} satisfies Model<"openai-responses">,
 		"gpt-5-chat-latest": {
 			id: "gpt-5-chat-latest",
 			name: "GPT-5 Chat Latest",
@@ -6179,32 +5556,30 @@ export const MODELS = {
 			cost: {
 				input: 1.25,
 				output: 10,
-				cacheRead: 0.125,   
+				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 16384,   
+			maxTokens: 16384,
 		} satisfies Model<"openai-responses">,
 		"gpt-5-codex": {
 			id: "gpt-5-codex",
 			name: "GPT-5-Codex",
 			api: "openai-responses",
 			provider: "openai",
-
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-		"gpt-5-mini": {  
+		"gpt-5-mini": {
 			id: "gpt-5-mini",
 			name: "GPT-5 Mini",
 			api: "openai-responses",
@@ -6225,20 +5600,16 @@ export const MODELS = {
 			id: "gpt-5-nano",
 			name: "GPT-5 Nano",
 			api: "openai-responses",
-
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.05,
 				output: 0.4,
-
 				cacheRead: 0.005,
-
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
@@ -6251,11 +5622,9 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 15,
 				output: 120,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
@@ -6271,12 +5640,10 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-
-				output: 10,  
+				output: 10,
 				cacheRead: 0.13,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
@@ -6285,14 +5652,12 @@ export const MODELS = {
 			name: "GPT-5.1 Chat",
 			api: "openai-responses",
 			provider: "openai",
-
-			baseUrl: "https://api.openai.com/v1", 
+			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
@@ -6302,16 +5667,14 @@ export const MODELS = {
 		"gpt-5.1-codex": {
 			id: "gpt-5.1-codex",
 			name: "GPT-5.1 Codex",
-			api: "openai-responses",  
+			api: "openai-responses",
 			provider: "openai",
-			baseUrl: "https://api.openai.com/v1",  
+			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
@@ -6328,18 +5691,15 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-			maxTokens: 128000, 
-
+			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.1-codex-mini": {
 			id: "gpt-5.1-codex-mini",
-
 			name: "GPT-5.1 Codex mini",
 			api: "openai-responses",
 			provider: "openai",
@@ -6354,18 +5714,17 @@ export const MODELS = {
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,   
+		} satisfies Model<"openai-responses">,
 		"gpt-5.2": {
 			id: "gpt-5.2",
 			name: "GPT-5.2",
-			api: "openai-responses",   
-			provider: "openai",   
+			api: "openai-responses",
+			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.75,
-
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
@@ -6377,59 +5736,53 @@ export const MODELS = {
 			id: "gpt-5.2-chat-latest",
 			name: "GPT-5.2 Chat",
 			api: "openai-responses",
-
 			provider: "openai",
-			baseUrl: "https://api.openai.com/v1", 
+			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
-
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.2-codex": {
-			id: "gpt-5.2-codex",   
+			id: "gpt-5.2-codex",
 			name: "GPT-5.2 Codex",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000,   
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-		"gpt-5.2-pro": { 
+		"gpt-5.2-pro": {
 			id: "gpt-5.2-pro",
 			name: "GPT-5.2 Pro",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 21,
 				output: 168,
-
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5.3-chat-latest": {
 			id: "gpt-5.3-chat-latest",
 			name: "GPT-5.3 Chat (latest)",
@@ -6438,7 +5791,6 @@ export const MODELS = {
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.75,
 				output: 14,
@@ -6446,10 +5798,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 16384,   
+			maxTokens: 16384,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.3-codex": {
-
 			id: "gpt-5.3-codex",
 			name: "GPT-5.3 Codex",
 			api: "openai-responses",
@@ -6466,18 +5817,16 @@ export const MODELS = {
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5.3-codex-spark": {
 			id: "gpt-5.3-codex-spark",
-			name: "GPT-5.3 Codex Spark",   
+			name: "GPT-5.3 Codex Spark",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 1.75, 
+				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
@@ -6486,8 +5835,8 @@ export const MODELS = {
 			maxTokens: 32000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.4": {
-			id: "gpt-5.4", 
-			name: "GPT-5.4",  
+			id: "gpt-5.4",
+			name: "GPT-5.4",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
@@ -6498,39 +5847,36 @@ export const MODELS = {
 				output: 15,
 				cacheRead: 0.25,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 272000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.4-mini": {
 			id: "gpt-5.4-mini",
-			name: "GPT-5.4 mini", 
+			name: "GPT-5.4 mini",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
-				input: 0.75,  
-
+				input: 0.75,
 				output: 4.5,
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-			maxTokens: 128000,   
-		} satisfies Model<"openai-responses">,  
+			maxTokens: 128000,
+		} satisfies Model<"openai-responses">,
 		"gpt-5.4-nano": {
 			id: "gpt-5.4-nano",
-			name: "GPT-5.4 nano",   
-			api: "openai-responses", 
+			name: "GPT-5.4 nano",
+			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.2,
 				output: 1.25,
 				cacheRead: 0.02,
@@ -6539,10 +5885,9 @@ export const MODELS = {
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5.4-pro": {
 			id: "gpt-5.4-pro",
-			name: "GPT-5.4 Pro",   
+			name: "GPT-5.4 Pro",
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
@@ -6551,9 +5896,9 @@ export const MODELS = {
 			cost: {
 				input: 30,
 				output: 180,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1050000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
@@ -6566,12 +5911,10 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 15,
 				output: 60,
-
-				cacheRead: 7.5, 
-				cacheWrite: 0, 
+				cacheRead: 7.5,
+				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
@@ -6580,10 +5923,8 @@ export const MODELS = {
 			id: "o1-pro",
 			name: "o1-pro",
 			api: "openai-responses",
-
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -6594,12 +5935,11 @@ export const MODELS = {
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
-		} satisfies Model<"openai-responses">,  
+		} satisfies Model<"openai-responses">,
 		"o3": {
 			id: "o3",
-
 			name: "o3",
-			api: "openai-responses",   
+			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
@@ -6613,8 +5953,8 @@ export const MODELS = {
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"openai-responses">,
-		"o3-deep-research": {  
-			id: "o3-deep-research",  
+		"o3-deep-research": {
+			id: "o3-deep-research",
 			name: "o3-deep-research",
 			api: "openai-responses",
 			provider: "openai",
@@ -6625,26 +5965,24 @@ export const MODELS = {
 				input: 10,
 				output: 40,
 				cacheRead: 2.5,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
 			maxTokens: 100000,
-		} satisfies Model<"openai-responses">, 
+		} satisfies Model<"openai-responses">,
 		"o3-mini": {
 			id: "o3-mini",
 			name: "o3-mini",
 			api: "openai-responses",
-
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 1.1,
 				output: 4.4,
 				cacheRead: 0.55,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
@@ -6658,12 +5996,12 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 20,   
+				input: 20,
 				output: 80,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 200000,  
+			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"openai-responses">,
 		"o4-mini": {
@@ -6671,24 +6009,21 @@ export const MODELS = {
 			name: "o4-mini",
 			api: "openai-responses",
 			provider: "openai",
-			baseUrl: "https://api.openai.com/v1",  
+			baseUrl: "https://api.openai.com/v1",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 1.1,
 				output: 4.4,
 				cacheRead: 0.28,
-				cacheWrite: 0,   
-
+				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
 			maxTokens: 100000,
-		} satisfies Model<"openai-responses">,  
+		} satisfies Model<"openai-responses">,
 		"o4-mini-deep-research": {
 			id: "o4-mini-deep-research",
 			name: "o4-mini-deep-research",
-
 			api: "openai-responses",
 			provider: "openai",
 			baseUrl: "https://api.openai.com/v1",
@@ -6697,9 +6032,8 @@ export const MODELS = {
 			cost: {
 				input: 2,
 				output: 8,
-				cacheRead: 0.5, 
+				cacheRead: 0.5,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
@@ -6707,9 +6041,8 @@ export const MODELS = {
 	},
 	"openai-codex": {
 		"gpt-5.1": {
-			id: "gpt-5.1",  
+			id: "gpt-5.1",
 			name: "GPT-5.1",
-
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
@@ -6721,25 +6054,21 @@ export const MODELS = {
 				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
-			contextWindow: 272000,   
+			contextWindow: 272000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-codex-responses">,
 		"gpt-5.1-codex-max": {
-
 			id: "gpt-5.1-codex-max",
 			name: "GPT-5.1 Codex Max",
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
-
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-
 				input: 1.25,
 				output: 10,
-				cacheRead: 0.125,   
+				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
 			contextWindow: 272000,
@@ -6747,24 +6076,20 @@ export const MODELS = {
 		} satisfies Model<"openai-codex-responses">,
 		"gpt-5.1-codex-mini": {
 			id: "gpt-5.1-codex-mini",
-			name: "GPT-5.1 Codex Mini",  
+			name: "GPT-5.1 Codex Mini",
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
-
 				input: 0.25,
 				output: 2,
-
 				cacheRead: 0.025,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-
 			contextWindow: 272000,
-
-			maxTokens: 128000,  
+			maxTokens: 128000,
 		} satisfies Model<"openai-codex-responses">,
 		"gpt-5.2": {
 			id: "gpt-5.2",
@@ -6772,31 +6097,28 @@ export const MODELS = {
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 272000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-codex-responses">,   
+		} satisfies Model<"openai-codex-responses">,
 		"gpt-5.2-codex": {
 			id: "gpt-5.2-codex",
 			name: "GPT-5.2 Codex",
-
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 1.75,   
+				input: 1.75,
 				output: 14,
-
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
@@ -6807,9 +6129,8 @@ export const MODELS = {
 			id: "gpt-5.3-codex",
 			name: "GPT-5.3 Codex",
 			api: "openai-codex-responses",
-
 			provider: "openai-codex",
-			baseUrl: "https://chatgpt.com/backend-api", 
+			baseUrl: "https://chatgpt.com/backend-api",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -6817,7 +6138,7 @@ export const MODELS = {
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 272000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-codex-responses">,
@@ -6832,9 +6153,8 @@ export const MODELS = {
 			cost: {
 				input: 0,
 				output: 0,
-
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 128000,
@@ -6842,17 +6162,14 @@ export const MODELS = {
 		"gpt-5.4": {
 			id: "gpt-5.4",
 			name: "GPT-5.4",
-
 			api: "openai-codex-responses",
-			provider: "openai-codex", 
+			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2.5,
-
 				output: 15,
-
 				cacheRead: 0.25,
 				cacheWrite: 0,
 			},
@@ -6861,59 +6178,51 @@ export const MODELS = {
 		} satisfies Model<"openai-codex-responses">,
 		"gpt-5.4-mini": {
 			id: "gpt-5.4-mini",
-
 			name: "GPT-5.4 Mini",
 			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: "https://chatgpt.com/backend-api",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.75,
 				output: 4.5,
 				cacheRead: 0.075,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 272000,
-
 			maxTokens: 128000,
 		} satisfies Model<"openai-codex-responses">,
-	}, 
-
+	},
 	"opencode": {
-		"big-pickle": { 
+		"big-pickle": {
 			id: "big-pickle",
-			name: "Big Pickle", 
+			name: "Big Pickle",
 			api: "anthropic-messages",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0,
-				output: 0,  
+				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,  
-
+				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
-			maxTokens: 128000, 
+			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-3-5-haiku": {
 			id: "claude-3-5-haiku",
-			name: "Claude Haiku 3.5", 
+			name: "Claude Haiku 3.5",
 			api: "anthropic-messages",
-
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.8,
-				output: 4, 
+				output: 4,
 				cacheRead: 0.08,
 				cacheWrite: 1,
 			},
@@ -6926,8 +6235,8 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
-			reasoning: true,  
-			input: ["text", "image"],  
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 1,
 				output: 5,
@@ -6954,58 +6263,52 @@ export const MODELS = {
 			contextWindow: 200000,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
-
 		"claude-opus-4-5": {
 			id: "claude-opus-4-5",
 			name: "Claude Opus 4.5",
-			api: "anthropic-messages",   
-			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen",
-			reasoning: true,
-			input: ["text", "image"],
-			cost: {
-				input: 5,
-				output: 25,
-				cacheRead: 0.5,
-				cacheWrite: 6.25,
-			}, 
-			contextWindow: 200000,
-			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,
-		"claude-opus-4-6": {  
-			id: "claude-opus-4-6",
-
-			name: "Claude Opus 4.6",  
-			api: "anthropic-messages",  
-			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen",
-			reasoning: true,
-			input: ["text", "image"],
-			cost: {
-				input: 5,
-				output: 25,
-
-				cacheRead: 0.5,
-				cacheWrite: 6.25,
-			},
-			contextWindow: 1000000,
-
-			maxTokens: 128000,
-		} satisfies Model<"anthropic-messages">,
-		"claude-opus-4-7": {
-			id: "claude-opus-4-7",
-
-			name: "Claude Opus 4.7", 
 			api: "anthropic-messages",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 5,
 				output: 25,
-				cacheRead: 0.5,   
+				cacheRead: 0.5,
+				cacheWrite: 6.25,
+			},
+			contextWindow: 200000,
+			maxTokens: 64000,
+		} satisfies Model<"anthropic-messages">,
+		"claude-opus-4-6": {
+			id: "claude-opus-4-6",
+			name: "Claude Opus 4.6",
+			api: "anthropic-messages",
+			provider: "opencode",
+			baseUrl: "https://opencode.ai/zen",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 5,
+				output: 25,
+				cacheRead: 0.5,
+				cacheWrite: 6.25,
+			},
+			contextWindow: 1000000,
+			maxTokens: 128000,
+		} satisfies Model<"anthropic-messages">,
+		"claude-opus-4-7": {
+			id: "claude-opus-4-7",
+			name: "Claude Opus 4.7",
+			api: "anthropic-messages",
+			provider: "opencode",
+			baseUrl: "https://opencode.ai/zen",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 5,
+				output: 25,
+				cacheRead: 0.5,
 				cacheWrite: 6.25,
 			},
 			contextWindow: 1000000,
@@ -7014,9 +6317,8 @@ export const MODELS = {
 		"claude-sonnet-4": {
 			id: "claude-sonnet-4",
 			name: "Claude Sonnet 4",
-
 			api: "anthropic-messages",
-			provider: "opencode",   
+			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
 			reasoning: true,
 			input: ["text", "image"],
@@ -7025,23 +6327,21 @@ export const MODELS = {
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-
 			},
-			contextWindow: 200000, 
+			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4-5": {
 			id: "claude-sonnet-4-5",
-			name: "Claude Sonnet 4.5", 
+			name: "Claude Sonnet 4.5",
 			api: "anthropic-messages",
-			provider: "opencode",   
+			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
-
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
@@ -7050,8 +6350,7 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"claude-sonnet-4-6": {
 			id: "claude-sonnet-4-6",
-			name: "Claude Sonnet 4.6",  
-
+			name: "Claude Sonnet 4.6",
 			api: "anthropic-messages",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen",
@@ -7069,12 +6368,11 @@ export const MODELS = {
 		"gemini-3-flash": {
 			id: "gemini-3-flash",
 			name: "Gemini 3 Flash",
-			api: "google-generative-ai",   
+			api: "google-generative-ai",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.5,
 				output: 3,
@@ -7082,10 +6380,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-			maxTokens: 65536,  
-
+			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
-		"gemini-3.1-pro": { 
+		"gemini-3.1-pro": {
 			id: "gemini-3.1-pro",
 			name: "Gemini 3.1 Pro Preview",
 			api: "google-generative-ai",
@@ -7100,20 +6397,15 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-
 			maxTokens: 65536,
 		} satisfies Model<"google-generative-ai">,
 		"glm-5": {
-
 			id: "glm-5",
-
 			name: "GLM-5",
-
 			api: "openai-completions",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 1,
@@ -7124,16 +6416,12 @@ export const MODELS = {
 			contextWindow: 204800,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-
 		"glm-5.1": {
-
 			id: "glm-5.1",
 			name: "GLM-5.1",
 			api: "openai-completions",
-
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -7149,17 +6437,15 @@ export const MODELS = {
 			id: "gpt-5",
 			name: "GPT-5",
 			api: "openai-responses",
-
 			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen/v1", 
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 1.07, 
-				output: 8.5,  
+				input: 1.07,
+				output: 8.5,
 				cacheRead: 0.107,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
@@ -7167,102 +6453,91 @@ export const MODELS = {
 		"gpt-5-codex": {
 			id: "gpt-5-codex",
 			name: "GPT-5 Codex",
-
-			api: "openai-responses", 
-
+			api: "openai-responses",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-			reasoning: true,   
-			input: ["text", "image"], 
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 1.07,
 				output: 8.5,
-				cacheRead: 0.107,  
+				cacheRead: 0.107,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5-nano": {
 			id: "gpt-5-nano",
 			name: "GPT-5 Nano",
 			api: "openai-responses",
-			provider: "opencode",   
+			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0,
 				output: 0,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,  
+		} satisfies Model<"openai-responses">,
 		"gpt-5.1": {
 			id: "gpt-5.1",
 			name: "GPT-5.1",
 			api: "openai-responses",
-			provider: "opencode",   
-			baseUrl: "https://opencode.ai/zen/v1", 
+			provider: "opencode",
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 1.07,
-
 				output: 8.5,
 				cacheRead: 0.107,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.1-codex": {
-			id: "gpt-5.1-codex", 
+			id: "gpt-5.1-codex",
 			name: "GPT-5.1 Codex",
 			api: "openai-responses",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.07,
-
 				output: 8.5,
 				cacheRead: 0.107,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000, 
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-		"gpt-5.1-codex-max": {  
+		"gpt-5.1-codex-max": {
 			id: "gpt-5.1-codex-max",
 			name: "GPT-5.1 Codex Max",
 			api: "openai-responses",
 			provider: "opencode",
-
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-				output: 10, 
-				cacheRead: 0.125,   
+				output: 10,
+				cacheRead: 0.125,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000, 
-			maxTokens: 128000,   
+			contextWindow: 400000,
+			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
 		"gpt-5.1-codex-mini": {
-
 			id: "gpt-5.1-codex-mini",
-			name: "GPT-5.1 Codex Mini", 
+			name: "GPT-5.1 Codex Mini",
 			api: "openai-responses",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
@@ -7272,26 +6547,23 @@ export const MODELS = {
 				input: 0.25,
 				output: 2,
 				cacheRead: 0.025,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-responses">,
 		"gpt-5.2": {
 			id: "gpt-5.2",
 			name: "GPT-5.2",
 			api: "openai-responses",
-
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.75,
-				output: 14, 
-				cacheRead: 0.175,  
+				output: 14,
+				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
@@ -7305,7 +6577,6 @@ export const MODELS = {
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.75,
 				output: 14,
@@ -7314,18 +6585,15 @@ export const MODELS = {
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-responses">,
 		"gpt-5.3-codex": {
 			id: "gpt-5.3-codex",
-
 			name: "GPT-5.3 Codex",
 			api: "openai-responses",
 			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen/v1",  
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.75,
 				output: 14,
@@ -7333,36 +6601,31 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5.4": {
 			id: "gpt-5.4",
 			name: "GPT-5.4",
 			api: "openai-responses",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 2.5,
 				output: 15,
 				cacheRead: 0.25,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 272000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-responses">,  
+		} satisfies Model<"openai-responses">,
 		"gpt-5.4-mini": {
 			id: "gpt-5.4-mini",
 			name: "GPT-5.4 Mini",
-
-			api: "openai-responses",  
+			api: "openai-responses",
 			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen/v1",  
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -7373,15 +6636,13 @@ export const MODELS = {
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-responses">,
 		"gpt-5.4-nano": {
-
 			id: "gpt-5.4-nano",
 			name: "GPT-5.4 Nano",
 			api: "openai-responses",
 			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen/v1", 
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -7391,19 +6652,15 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"openai-responses">,
-
 		"gpt-5.4-pro": {
-
 			id: "gpt-5.4-pro",
 			name: "GPT-5.4 Pro",
 			api: "openai-responses",
-			provider: "opencode",  
+			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 30,
@@ -7418,22 +6675,19 @@ export const MODELS = {
 			id: "kimi-k2.5",
 			name: "Kimi K2.5",
 			api: "openai-completions",
-			provider: "opencode", 
+			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.6,
-
 				output: 3,
 				cacheRead: 0.08,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"kimi-k2.6": {
 			id: "kimi-k2.6",
 			name: "Kimi K2.6",
@@ -7444,27 +6698,25 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.95,
-				output: 4, 
+				output: 4,
 				cacheRead: 0.16,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
 			maxTokens: 65536,
-
 		} satisfies Model<"openai-completions">,
 		"minimax-m2.5": {
-			id: "minimax-m2.5",  
+			id: "minimax-m2.5",
 			name: "MiniMax M2.5",
 			api: "openai-completions",
-			provider: "opencode",  
-			baseUrl: "https://opencode.ai/zen/v1",   
+			provider: "opencode",
+			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
-				cacheRead: 0.06,  
+				cacheRead: 0.06,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
@@ -7475,16 +6727,15 @@ export const MODELS = {
 			name: "MiniMax M2.5 Free",
 			api: "anthropic-messages",
 			provider: "opencode",
-			baseUrl: "https://opencode.ai/zen",  
+			baseUrl: "https://opencode.ai/zen",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0,
-				output: 0, 
-				cacheRead: 0,   
+				output: 0,
+				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 204800,
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
@@ -7508,65 +6759,57 @@ export const MODELS = {
 		"nemotron-3-super-free": {
 			id: "nemotron-3-super-free",
 			name: "Nemotron 3 Super Free",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0,
-				output: 0,   
+				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 204800,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"qwen3.5-plus": {
 			id: "qwen3.5-plus",
-
-			name: "Qwen3.5 Plus",  
+			name: "Qwen3.5 Plus",
 			api: "openai-completions",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
-
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.2,
 				output: 1.2,
-
 				cacheRead: 0.02,
 				cacheWrite: 0.25,
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
-
 		} satisfies Model<"openai-completions">,
 		"qwen3.6-plus": {
-
 			id: "qwen3.6-plus",
 			name: "Qwen3.6 Plus",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "opencode",
 			baseUrl: "https://opencode.ai/zen/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0.5,
-				output: 3,   
+				output: 3,
 				cacheRead: 0.05,
 				cacheWrite: 0.625,
-			}, 
-			contextWindow: 262144,   
+			},
+			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 	},
 	"opencode-go": {
-
-		"glm-5": {  
+		"glm-5": {
 			id: "glm-5",
 			name: "GLM-5",
 			api: "openai-completions",
@@ -7584,18 +6827,17 @@ export const MODELS = {
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"glm-5.1": {
-			id: "glm-5.1", 
+			id: "glm-5.1",
 			name: "GLM-5.1",
 			api: "openai-completions",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go/v1",
 			reasoning: true,
-
-			input: ["text"],  
-			cost: {  
-				input: 1.4, 
+			input: ["text"],
+			cost: {
+				input: 1.4,
 				output: 4.4,
-				cacheRead: 0.26,  
+				cacheRead: 0.26,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
@@ -7618,15 +6860,12 @@ export const MODELS = {
 			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-
 		"kimi-k2.6": {
-			id: "kimi-k2.6", 
+			id: "kimi-k2.6",
 			name: "Kimi K2.6 (3x limits)",
-
 			api: "openai-completions",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -7637,11 +6876,10 @@ export const MODELS = {
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
-
 		} satisfies Model<"openai-completions">,
 		"mimo-v2-omni": {
 			id: "mimo-v2-omni",
-			name: "MiMo V2 Omni",   
+			name: "MiMo V2 Omni",
 			api: "openai-completions",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go/v1",
@@ -7651,18 +6889,16 @@ export const MODELS = {
 				input: 0.4,
 				output: 2,
 				cacheRead: 0.08,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 262144, 
+			contextWindow: 262144,
 			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
 		"mimo-v2-pro": {
-			id: "mimo-v2-pro",  
+			id: "mimo-v2-pro",
 			name: "MiMo V2 Pro",
 			api: "openai-completions",
 			provider: "opencode-go",
-
 			baseUrl: "https://opencode.ai/zen/go/v1",
 			reasoning: true,
 			input: ["text"],
@@ -7671,7 +6907,6 @@ export const MODELS = {
 				output: 3,
 				cacheRead: 0.2,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1048576,
 			maxTokens: 64000,
@@ -7679,68 +6914,59 @@ export const MODELS = {
 		"minimax-m2.5": {
 			id: "minimax-m2.5",
 			name: "MiniMax M2.5",
-
 			api: "openai-completions",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go/v1",
-
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.3,
 				output: 1.2,
-
 				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
-			maxTokens: 65536,   
+			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"minimax-m2.7": {
 			id: "minimax-m2.7",
 			name: "MiniMax M2.7",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go",
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 0.3,
-				output: 1.2,   
+				output: 1.2,
 				cacheRead: 0.06,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
 			maxTokens: 131072,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"qwen3.5-plus": {
 			id: "qwen3.5-plus",
 			name: "Qwen3.5 Plus",
-
 			api: "openai-completions",
 			provider: "opencode-go",
 			baseUrl: "https://opencode.ai/zen/go/v1",
-			reasoning: true,   
-
-			input: ["text", "image"],  
+			reasoning: true,
+			input: ["text", "image"],
 			cost: {
 				input: 0.2,
-
 				output: 1.2,
 				cacheRead: 0.02,
-				cacheWrite: 0.25,  
-			}, 
+				cacheWrite: 0.25,
+			},
 			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"qwen3.6-plus": {
 			id: "qwen3.6-plus",
-
 			name: "Qwen3.6 Plus",
 			api: "openai-completions",
 			provider: "opencode-go",
-
 			baseUrl: "https://opencode.ai/zen/go/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -7748,15 +6974,14 @@ export const MODELS = {
 				input: 0.5,
 				output: 3,
 				cacheRead: 0.05,
-				cacheWrite: 0.625,   
-			},  
+				cacheWrite: 0.625,
+			},
 			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 	},
 	"openrouter": {
 		"ai21/jamba-large-1.7": {
-
 			id: "ai21/jamba-large-1.7",
 			name: "AI21: Jamba Large 1.7",
 			api: "openai-completions",
@@ -7765,21 +6990,20 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 2,  
+				input: 2,
 				output: 8,
 				cacheRead: 0,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 256000,
-
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"alibaba/tongyi-deepresearch-30b-a3b": {
 			id: "alibaba/tongyi-deepresearch-30b-a3b",
 			name: "Tongyi DeepResearch 30B A3B",
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1", 
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -7787,16 +7011,16 @@ export const MODELS = {
 				output: 0.44999999999999996,
 				cacheRead: 0.09,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-		"allenai/olmo-3.1-32b-instruct": { 
+		"allenai/olmo-3.1-32b-instruct": {
 			id: "allenai/olmo-3.1-32b-instruct",
 			name: "AllenAI: Olmo 3.1 32B Instruct",
 			api: "openai-completions",
-			provider: "openrouter", 
-			baseUrl: "https://openrouter.ai/api/v1",  
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -7826,37 +7050,35 @@ export const MODELS = {
 			maxTokens: 65535,
 		} satisfies Model<"openai-completions">,
 		"amazon/nova-lite-v1": {
-			id: "amazon/nova-lite-v1",  
+			id: "amazon/nova-lite-v1",
 			name: "Amazon: Nova Lite 1.0",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.06,
 				output: 0.24,
 				cacheRead: 0,
-				cacheWrite: 0, 
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 300000,
 			maxTokens: 5120,
-
 		} satisfies Model<"openai-completions">,
 		"amazon/nova-micro-v1": {
 			id: "amazon/nova-micro-v1",
 			name: "Amazon: Nova Micro 1.0",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.035,
 				output: 0.14,
-				cacheRead: 0,  
-				cacheWrite: 0, 
+				cacheRead: 0,
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 5120,
@@ -7866,7 +7088,6 @@ export const MODELS = {
 			name: "Amazon: Nova Premier 1.0",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
@@ -7874,17 +7095,14 @@ export const MODELS = {
 				input: 2.5,
 				output: 12.5,
 				cacheRead: 0.625,
-
 				cacheWrite: 0,
 			},
-
 			contextWindow: 1000000,
 			maxTokens: 32000,
-		} satisfies Model<"openai-completions">,   
-
+		} satisfies Model<"openai-completions">,
 		"amazon/nova-pro-v1": {
 			id: "amazon/nova-pro-v1",
-			name: "Amazon: Nova Pro 1.0",  
+			name: "Amazon: Nova Pro 1.0",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -7894,10 +7112,8 @@ export const MODELS = {
 				input: 0.7999999999999999,
 				output: 3.1999999999999997,
 				cacheRead: 0,
-
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
-
 			contextWindow: 300000,
 			maxTokens: 5120,
 		} satisfies Model<"openai-completions">,
@@ -7905,7 +7121,6 @@ export const MODELS = {
 			id: "anthropic/claude-3-haiku",
 			name: "Anthropic: Claude 3 Haiku",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -7913,25 +7128,20 @@ export const MODELS = {
 			cost: {
 				input: 0.25,
 				output: 1.25,
-
-				cacheRead: 0.03,   
-
+				cacheRead: 0.03,
 				cacheWrite: 0.3,
 			},
-			contextWindow: 200000,  
-			maxTokens: 4096, 
+			contextWindow: 200000,
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"anthropic/claude-3.5-haiku": {
-
 			id: "anthropic/claude-3.5-haiku",
 			name: "Anthropic: Claude 3.5 Haiku",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.7999999999999999,
 				output: 4,
@@ -7949,17 +7159,16 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
-			contextWindow: 200000,   
+			},
+			contextWindow: 200000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"anthropic/claude-3.7-sonnet:thinking": {
-
 			id: "anthropic/claude-3.7-sonnet:thinking",
 			name: "Anthropic: Claude 3.7 Sonnet (thinking)",
 			api: "openai-completions",
@@ -7969,52 +7178,48 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-				output: 15,   
+				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
-		"anthropic/claude-haiku-4.5": { 
+		"anthropic/claude-haiku-4.5": {
 			id: "anthropic/claude-haiku-4.5",
 			name: "Anthropic: Claude Haiku 4.5",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
-
 				input: 1,
 				output: 5,
 				cacheRead: 0.09999999999999999,
 				cacheWrite: 1.25,
 			},
 			contextWindow: 200000,
-
-			maxTokens: 64000,   
+			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
-		"anthropic/claude-opus-4": { 
+		"anthropic/claude-opus-4": {
 			id: "anthropic/claude-opus-4",
 			name: "Anthropic: Claude Opus 4",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 15,
 				output: 75,
 				cacheRead: 1.5,
 				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
-			maxTokens: 32000, 
+			maxTokens: 32000,
 		} satisfies Model<"openai-completions">,
-		"anthropic/claude-opus-4.1": {  
+		"anthropic/claude-opus-4.1": {
 			id: "anthropic/claude-opus-4.1",
 			name: "Anthropic: Claude Opus 4.1",
 			api: "openai-completions",
@@ -8023,11 +7228,10 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 15,
-				output: 75,   
+				output: 75,
 				cacheRead: 1.5,
-				cacheWrite: 18.75, 
+				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
 			maxTokens: 32000,
@@ -8035,7 +7239,6 @@ export const MODELS = {
 		"anthropic/claude-opus-4.5": {
 			id: "anthropic/claude-opus-4.5",
 			name: "Anthropic: Claude Opus 4.5",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -8044,14 +7247,12 @@ export const MODELS = {
 			cost: {
 				input: 5,
 				output: 25,
-
 				cacheRead: 0.5,
-
 				cacheWrite: 6.25,
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"anthropic/claude-opus-4.6": {
 			id: "anthropic/claude-opus-4.6",
 			name: "Anthropic: Claude Opus 4.6",
@@ -8061,20 +7262,19 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
-				input: 5, 
+				input: 5,
 				output: 25,
-				cacheRead: 0.5,  
+				cacheRead: 0.5,
 				cacheWrite: 6.25,
-			},  
+			},
 			contextWindow: 1000000,
-			maxTokens: 128000, 
-		} satisfies Model<"openai-completions">,  
+			maxTokens: 128000,
+		} satisfies Model<"openai-completions">,
 		"anthropic/claude-opus-4.6-fast": {
-			id: "anthropic/claude-opus-4.6-fast", 
+			id: "anthropic/claude-opus-4.6-fast",
 			name: "Anthropic: Claude Opus 4.6 (Fast)",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -8082,7 +7282,6 @@ export const MODELS = {
 				input: 30,
 				output: 150,
 				cacheRead: 3,
-
 				cacheWrite: 37.5,
 			},
 			contextWindow: 1000000,
@@ -8094,19 +7293,16 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 5,
-
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
 			},
 			contextWindow: 1000000,
-
-			maxTokens: 128000,   
+			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"anthropic/claude-sonnet-4": {
 			id: "anthropic/claude-sonnet-4",
@@ -8115,35 +7311,29 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
-				cacheRead: 0.3,  
-
+				cacheRead: 0.3,
 				cacheWrite: 3.75,
 			},
-
 			contextWindow: 1000000,
 			maxTokens: 64000,
-
 		} satisfies Model<"openai-completions">,
 		"anthropic/claude-sonnet-4.5": {
 			id: "anthropic/claude-sonnet-4.5",
 			name: "Anthropic: Claude Sonnet 4.5",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
-				cacheWrite: 3.75, 
+				cacheWrite: 3.75,
 			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
@@ -8158,24 +7348,19 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"arcee-ai/trinity-large-preview:free": {
-
 			id: "arcee-ai/trinity-large-preview:free",
-
 			name: "Arcee AI: Trinity Large Preview (free)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -8185,38 +7370,33 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131000,
-
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
 		"arcee-ai/trinity-large-thinking": {
 			id: "arcee-ai/trinity-large-thinking",
 			name: "Arcee AI: Trinity Large Thinking",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.22,
 				output: 0.85,
-
 				cacheRead: 0.06,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
-		"arcee-ai/trinity-mini": {  
+		"arcee-ai/trinity-mini": {
 			id: "arcee-ai/trinity-mini",
 			name: "Arcee AI: Trinity Mini",
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0.045,
 				output: 0.15,
@@ -8224,12 +7404,10 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 131072,   
-		} satisfies Model<"openai-completions">, 
-
+			maxTokens: 131072,
+		} satisfies Model<"openai-completions">,
 		"arcee-ai/virtuoso-large": {
 			id: "arcee-ai/virtuoso-large",
-
 			name: "Arcee AI: Virtuoso Large",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -8238,7 +7416,6 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.75,
-
 				output: 1.2,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -8246,24 +7423,21 @@ export const MODELS = {
 			contextWindow: 131072,
 			maxTokens: 64000,
 		} satisfies Model<"openai-completions">,
-
 		"auto": {
-
 			id: "auto",
-			name: "Auto", 
+			name: "Auto",
 			api: "openai-completions",
-			provider: "openrouter",  
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-
 			maxTokens: 30000,
 		} satisfies Model<"openai-completions">,
 		"baidu/ernie-4.5-21b-a3b": {
@@ -8271,13 +7445,11 @@ export const MODELS = {
 			name: "Baidu: ERNIE 4.5 21B A3B",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
-
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0.07,
-
 				output: 0.28,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -8285,20 +7457,18 @@ export const MODELS = {
 			contextWindow: 120000,
 			maxTokens: 8000,
 		} satisfies Model<"openai-completions">,
-
 		"baidu/ernie-4.5-vl-28b-a3b": {
 			id: "baidu/ernie-4.5-vl-28b-a3b",
 			name: "Baidu: ERNIE 4.5 VL 28B A3B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.14,  
+				input: 0.14,
 				output: 0.56,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 30000,
@@ -8308,15 +7478,13 @@ export const MODELS = {
 			id: "bytedance-seed/seed-1.6",
 			name: "ByteDance Seed: Seed 1.6",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
-
 				input: 0.25,
-				output: 2,  
+				output: 2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -8338,7 +7506,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 32768,   
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"bytedance-seed/seed-2.0-lite": {
 			id: "bytedance-seed/seed-2.0-lite",
@@ -8346,21 +7514,18 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.25,
 				output: 2,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 262144,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"bytedance-seed/seed-2.0-mini": {
-
 			id: "bytedance-seed/seed-2.0-mini",
 			name: "ByteDance Seed: Seed-2.0-Mini",
 			api: "openai-completions",
@@ -8371,27 +7536,24 @@ export const MODELS = {
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.39999999999999997,
-				cacheRead: 0,  
-
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"cohere/command-r-08-2024": {
-			id: "cohere/command-r-08-2024", 
+			id: "cohere/command-r-08-2024",
 			name: "Cohere: Command R (08-2024)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.15,
 				output: 0.6,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -8409,13 +7571,12 @@ export const MODELS = {
 				input: 2.5,
 				output: 10,
 				cacheRead: 0,
-				cacheWrite: 0,  
-
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4000,
-		} satisfies Model<"openai-completions">,   
-		"deepseek/deepseek-chat": {  
+		} satisfies Model<"openai-completions">,
+		"deepseek/deepseek-chat": {
 			id: "deepseek/deepseek-chat",
 			name: "DeepSeek: DeepSeek V3",
 			api: "openai-completions",
@@ -8432,12 +7593,10 @@ export const MODELS = {
 			contextWindow: 163840,
 			maxTokens: 163840,
 		} satisfies Model<"openai-completions">,
-
 		"deepseek/deepseek-chat-v3-0324": {
 			id: "deepseek/deepseek-chat-v3-0324",
 			name: "DeepSeek: DeepSeek V3 0324",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -8445,28 +7604,24 @@ export const MODELS = {
 			cost: {
 				input: 0.19999999999999998,
 				output: 0.77,
-				cacheRead: 0.135,   
+				cacheRead: 0.135,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 163840,
-
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"deepseek/deepseek-chat-v3.1": {
 			id: "deepseek/deepseek-chat-v3.1",
 			name: "DeepSeek: DeepSeek V3.1",
-
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.15,
 				output: 0.75,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 32768,
@@ -8488,7 +7643,6 @@ export const MODELS = {
 			},
 			contextWindow: 64000,
 			maxTokens: 16000,
-
 		} satisfies Model<"openai-completions">,
 		"deepseek/deepseek-r1-0528": {
 			id: "deepseek/deepseek-r1-0528",
@@ -8508,70 +7662,63 @@ export const MODELS = {
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"deepseek/deepseek-v3.1-terminus": {
-			id: "deepseek/deepseek-v3.1-terminus",  
-			name: "DeepSeek: DeepSeek V3.1 Terminus",   
+			id: "deepseek/deepseek-v3.1-terminus",
+			name: "DeepSeek: DeepSeek V3.1 Terminus",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.21,   
+				input: 0.21,
 				output: 0.7899999999999999,
-				cacheRead: 0.1300000002,   
-
+				cacheRead: 0.1300000002,
 				cacheWrite: 0,
 			},
 			contextWindow: 163840,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"deepseek/deepseek-v3.2": {
-
 			id: "deepseek/deepseek-v3.2",
 			name: "DeepSeek: DeepSeek V3.2",
-			api: "openai-completions",   
-			provider: "openrouter",   
+			api: "openai-completions",
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 0.252,
-				output: 0.378,  
+				output: 0.378,
 				cacheRead: 0.0252,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131072,
-			maxTokens: 32768,  
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"deepseek/deepseek-v3.2-exp": {
 			id: "deepseek/deepseek-v3.2-exp",
 			name: "DeepSeek: DeepSeek V3.2 Exp",
-			api: "openai-completions",   
-
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.27,
-				output: 0.41,  
+				output: 0.41,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 163840,
 			maxTokens: 65536,
-		} satisfies Model<"openai-completions">, 
+		} satisfies Model<"openai-completions">,
 		"essentialai/rnj-1-instruct": {
 			id: "essentialai/rnj-1-instruct",
-
-			name: "EssentialAI: Rnj 1 Instruct",   
+			name: "EssentialAI: Rnj 1 Instruct",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,   
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.15,
@@ -8587,14 +7734,14 @@ export const MODELS = {
 			name: "Google: Gemini 2.0 Flash",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.39999999999999997,
 				cacheRead: 0.024999999999999998,
-				cacheWrite: 0.08333333333333334, 
+				cacheWrite: 0.08333333333333334,
 			},
 			contextWindow: 1048576,
 			maxTokens: 8192,
@@ -8602,17 +7749,15 @@ export const MODELS = {
 		"google/gemini-2.0-flash-lite-001": {
 			id: "google/gemini-2.0-flash-lite-001",
 			name: "Google: Gemini 2.0 Flash Lite",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.075,
 				output: 0.3,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
@@ -8620,50 +7765,26 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"google/gemini-2.5-flash": {
 			id: "google/gemini-2.5-flash",
-
-			name: "Google: Gemini 2.5 Flash",   
+			name: "Google: Gemini 2.5 Flash",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.3,
-				output: 2.5,  
-				cacheRead: 0.03,  
-
+				output: 2.5,
+				cacheRead: 0.03,
 				cacheWrite: 0.08333333333333334,
 			},
-
 			contextWindow: 1048576,
 			maxTokens: 65535,
-
 		} satisfies Model<"openai-completions">,
 		"google/gemini-2.5-flash-lite": {
 			id: "google/gemini-2.5-flash-lite",
 			name: "Google: Gemini 2.5 Flash Lite",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,
-			input: ["text", "image"],  
-			cost: {
-				input: 0.09999999999999999,
-				output: 0.39999999999999997,   
-				cacheRead: 0.01,   
-				cacheWrite: 0.08333333333333334,
-			},
-			contextWindow: 1048576,
-			maxTokens: 65535,
-		} satisfies Model<"openai-completions">,  
-		"google/gemini-2.5-flash-lite-preview-09-2025": {
-
-			id: "google/gemini-2.5-flash-lite-preview-09-2025",
-			name: "Google: Gemini 2.5 Flash Lite Preview 09-2025",
-			api: "openai-completions",   
-
-			provider: "openrouter", 
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -8672,8 +7793,24 @@ export const MODELS = {
 				output: 0.39999999999999997,
 				cacheRead: 0.01,
 				cacheWrite: 0.08333333333333334,
-
-			},   
+			},
+			contextWindow: 1048576,
+			maxTokens: 65535,
+		} satisfies Model<"openai-completions">,
+		"google/gemini-2.5-flash-lite-preview-09-2025": {
+			id: "google/gemini-2.5-flash-lite-preview-09-2025",
+			name: "Google: Gemini 2.5 Flash Lite Preview 09-2025",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 0.09999999999999999,
+				output: 0.39999999999999997,
+				cacheRead: 0.01,
+				cacheWrite: 0.08333333333333334,
+			},
 			contextWindow: 1048576,
 			maxTokens: 65535,
 		} satisfies Model<"openai-completions">,
@@ -8683,12 +7820,10 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0.375,
@@ -8701,12 +7836,11 @@ export const MODELS = {
 			name: "Google: Gemini 2.5 Pro Preview 06-05",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0.375,
@@ -8715,20 +7849,17 @@ export const MODELS = {
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"google/gemini-2.5-pro-preview-05-06": {
-			id: "google/gemini-2.5-pro-preview-05-06",  
+			id: "google/gemini-2.5-pro-preview-05-06",
 			name: "Google: Gemini 2.5 Pro Preview 05-06",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
-
-				input: 1.25,  
+			cost: {
+				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
-
 				cacheWrite: 0.375,
 			},
 			contextWindow: 1048576,
@@ -8738,73 +7869,64 @@ export const MODELS = {
 			id: "google/gemini-3-flash-preview",
 			name: "Google: Gemini 3 Flash Preview",
 			api: "openai-completions",
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
 				output: 3,
 				cacheRead: 0.049999999999999996,
-
-				cacheWrite: 0.08333333333333334, 
-			},  
-			contextWindow: 1048576,   
-			maxTokens: 65536,
-		} satisfies Model<"openai-completions">,
-		"google/gemini-3.1-flash-lite-preview": {
-			id: "google/gemini-3.1-flash-lite-preview",
-			name: "Google: Gemini 3.1 Flash Lite Preview",  
-			api: "openai-completions",
-
-			provider: "openrouter",
-
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,
-			input: ["text", "image"],
-			cost: {
-				input: 0.25,   
-				output: 1.5,
-				cacheRead: 0.024999999999999998,  
-				cacheWrite: 0.08333333333333334,   
+				cacheWrite: 0.08333333333333334,
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-
+		"google/gemini-3.1-flash-lite-preview": {
+			id: "google/gemini-3.1-flash-lite-preview",
+			name: "Google: Gemini 3.1 Flash Lite Preview",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 0.25,
+				output: 1.5,
+				cacheRead: 0.024999999999999998,
+				cacheWrite: 0.08333333333333334,
+			},
+			contextWindow: 1048576,
+			maxTokens: 65536,
+		} satisfies Model<"openai-completions">,
 		"google/gemini-3.1-pro-preview": {
 			id: "google/gemini-3.1-pro-preview",
 			name: "Google: Gemini 3.1 Pro Preview",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 2,
 				output: 12,
-
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0.375,
 			},
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-		"google/gemini-3.1-pro-preview-customtools": { 
+		"google/gemini-3.1-pro-preview-customtools": {
 			id: "google/gemini-3.1-pro-preview-customtools",
 			name: "Google: Gemini 3.1 Pro Preview Custom Tools",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
 				output: 12,
-
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0.375,
 			},
@@ -8815,7 +7937,7 @@ export const MODELS = {
 			id: "google/gemma-4-26b-a4b-it",
 			name: "Google: Gemma 4 26B A4B ",
 			api: "openai-completions",
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -8824,75 +7946,64 @@ export const MODELS = {
 				output: 0.35,
 				cacheRead: 0.04,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 262144,
-			maxTokens: 262144, 
-
+			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
 		"google/gemma-4-26b-a4b-it:free": {
 			id: "google/gemma-4-26b-a4b-it:free",
-
 			name: "Google: Gemma 4 26B A4B  (free)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
-
+			cost: {
 				input: 0,
-
 				output: 0,
-
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
-			maxTokens: 32768,   
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"google/gemma-4-31b-it": {
 			id: "google/gemma-4-31b-it",
 			name: "Google: Gemma 4 31B",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.13,
 				output: 0.38,
-				cacheRead: 0.019999999499999997, 
+				cacheRead: 0.019999999499999997,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 4096,  
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"google/gemma-4-31b-it:free": {
 			id: "google/gemma-4-31b-it:free",
-			name: "Google: Gemma 4 31B (free)",   
+			name: "Google: Gemma 4 31B (free)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"inception/mercury-2": {
 			id: "inception/mercury-2",
-			name: "Inception: Mercury 2",  
-
+			name: "Inception: Mercury 2",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -8907,27 +8018,25 @@ export const MODELS = {
 			contextWindow: 128000,
 			maxTokens: 50000,
 		} satisfies Model<"openai-completions">,
-		"inclusionai/ling-2.6-flash:free": {  
+		"inclusionai/ling-2.6-flash:free": {
 			id: "inclusionai/ling-2.6-flash:free",
 			name: "inclusionAI: Ling-2.6-flash (free)",
 			api: "openai-completions",
-			provider: "openrouter",  
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
-				input: 0,  
+				input: 0,
 				output: 0,
 				cacheRead: 0,
-				cacheWrite: 0,   
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 262144,
 			maxTokens: 32768,
-
 		} satisfies Model<"openai-completions">,
 		"kwaipilot/kat-coder-pro-v2": {
 			id: "kwaipilot/kat-coder-pro-v2",
-
 			name: "Kwaipilot: KAT-Coder-Pro V2",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -8939,26 +8048,21 @@ export const MODELS = {
 				output: 1.2,
 				cacheRead: 0.06,
 				cacheWrite: 0,
-			}, 
-
+			},
 			contextWindow: 256000,
-			maxTokens: 80000,   
+			maxTokens: 80000,
 		} satisfies Model<"openai-completions">,
 		"meta-llama/llama-3-8b-instruct": {
 			id: "meta-llama/llama-3-8b-instruct",
-
 			name: "Meta: Llama 3 8B Instruct",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.03,
 				output: 0.04,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -8966,19 +8070,18 @@ export const MODELS = {
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
 		"meta-llama/llama-3.1-70b-instruct": {
-			id: "meta-llama/llama-3.1-70b-instruct",  
-			name: "Meta: Llama 3.1 70B Instruct",   
+			id: "meta-llama/llama-3.1-70b-instruct",
+			name: "Meta: Llama 3.1 70B Instruct",
 			api: "openai-completions",
-
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 0.39999999999999997,  
+				input: 0.39999999999999997,
 				output: 0.39999999999999997,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 4096,
@@ -8986,33 +8089,29 @@ export const MODELS = {
 		"meta-llama/llama-3.1-8b-instruct": {
 			id: "meta-llama/llama-3.1-8b-instruct",
 			name: "Meta: Llama 3.1 8B Instruct",
-
-			api: "openai-completions",
-			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,
-			input: ["text"], 
-			cost: {
-
-				input: 0.02,
-				output: 0.049999999999999996,
-				cacheRead: 0,
-
-				cacheWrite: 0,
-			},
-			contextWindow: 16384, 
-			maxTokens: 16384,
-		} satisfies Model<"openai-completions">,
-		"meta-llama/llama-3.3-70b-instruct": {
-			id: "meta-llama/llama-3.3-70b-instruct",
-			name: "Meta: Llama 3.3 70B Instruct",   
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
+				input: 0.02,
+				output: 0.049999999999999996,
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 16384,
+			maxTokens: 16384,
+		} satisfies Model<"openai-completions">,
+		"meta-llama/llama-3.3-70b-instruct": {
+			id: "meta-llama/llama-3.3-70b-instruct",
+			name: "Meta: Llama 3.3 70B Instruct",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text"],
+			cost: {
 				input: 0.12,
 				output: 0.38,
 				cacheRead: 0,
@@ -9024,27 +8123,24 @@ export const MODELS = {
 		"meta-llama/llama-3.3-70b-instruct:free": {
 			id: "meta-llama/llama-3.3-70b-instruct:free",
 			name: "Meta: Llama 3.3 70B Instruct (free)",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 0,
 				output: 0,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 65536,
-			maxTokens: 4096, 
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"meta-llama/llama-4-scout": {
 			id: "meta-llama/llama-4-scout",
-
 			name: "Meta: Llama 4 Scout",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -9052,31 +8148,26 @@ export const MODELS = {
 			cost: {
 				input: 0.08,
 				output: 0.3,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 327680, 
-
+			contextWindow: 327680,
 			maxTokens: 16384,
-
 		} satisfies Model<"openai-completions">,
 		"minimax/minimax-m1": {
 			id: "minimax/minimax-m1",
 			name: "MiniMax: MiniMax M1",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.39999999999999997,
 				output: 2.2,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-			}, 
-
+			},
 			contextWindow: 1000000,
 			maxTokens: 40000,
 		} satisfies Model<"openai-completions">,
@@ -9095,9 +8186,8 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 196608,
-
 			maxTokens: 196608,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"minimax/minimax-m2.1": {
 			id: "minimax/minimax-m2.1",
 			name: "MiniMax: MiniMax M2.1",
@@ -9107,45 +8197,39 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0.29,
 				output: 0.95,
 				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 196608,
 			maxTokens: 196608,
 		} satisfies Model<"openai-completions">,
-
 		"minimax/minimax-m2.5": {
 			id: "minimax/minimax-m2.5",
 			name: "MiniMax: MiniMax M2.5",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
-				input: 0.15,   
+				input: 0.15,
 				output: 1.2,
 				cacheRead: 0.075,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 196608,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"minimax/minimax-m2.5:free": {
-			id: "minimax/minimax-m2.5:free", 
+			id: "minimax/minimax-m2.5:free",
 			name: "MiniMax: MiniMax M2.5 (free)",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 0,
 				output: 0,
@@ -9153,10 +8237,10 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 196608,
-			maxTokens: 8192, 
+			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"minimax/minimax-m2.7": {
-			id: "minimax/minimax-m2.7",   
+			id: "minimax/minimax-m2.7",
 			name: "MiniMax: MiniMax M2.7",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -9167,33 +8251,26 @@ export const MODELS = {
 				input: 0.3,
 				output: 1.2,
 				cacheRead: 0.059,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 196608,
-
 			maxTokens: 4096,
-
 		} satisfies Model<"openai-completions">,
 		"mistralai/codestral-2508": {
-
 			id: "mistralai/codestral-2508",
-
 			name: "Mistral: Codestral 2508",
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 0.3,
 				output: 0.8999999999999999,
 				cacheRead: 0.03,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 256000,
-
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/devstral-2512": {
@@ -9205,7 +8282,6 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.39999999999999997,
 				output: 2,
 				cacheRead: 0.04,
@@ -9214,14 +8290,13 @@ export const MODELS = {
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"mistralai/devstral-medium": {  
+		"mistralai/devstral-medium": {
 			id: "mistralai/devstral-medium",
 			name: "Mistral: Devstral Medium",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.39999999999999997,
@@ -9249,15 +8324,14 @@ export const MODELS = {
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"mistralai/ministral-14b-2512": {  
+		"mistralai/ministral-14b-2512": {
 			id: "mistralai/ministral-14b-2512",
 			name: "Mistral: Ministral 3 14B 2512",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text", "image"],   
-
+			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
 				output: 0.19999999999999998,
@@ -9266,24 +8340,21 @@ export const MODELS = {
 			},
 			contextWindow: 262144,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"mistralai/ministral-3b-2512": {
 			id: "mistralai/ministral-3b-2512",
-
-			name: "Mistral: Ministral 3 3B 2512", 
+			name: "Mistral: Ministral 3 3B 2512",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.09999999999999999,
-
 				cacheRead: 0.01,
-				cacheWrite: 0,  
-
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
@@ -9292,19 +8363,18 @@ export const MODELS = {
 			name: "Mistral: Ministral 3 8B 2512",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
-			reasoning: false, 
-			input: ["text", "image"], 
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text", "image"],
 			cost: {
 				input: 0.15,
 				output: 0.15,
 				cacheRead: 0.015,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 262144,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-large": {
 			id: "mistralai/mistral-large",
 			name: "Mistral Large",
@@ -9319,8 +8389,8 @@ export const MODELS = {
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000, 
-			maxTokens: 4096,  
+			contextWindow: 128000,
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-large-2407": {
 			id: "mistralai/mistral-large-2407",
@@ -9334,46 +8404,42 @@ export const MODELS = {
 				input: 2,
 				output: 6,
 				cacheRead: 0.19999999999999998,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 4096,   
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-large-2411": {
-			id: "mistralai/mistral-large-2411", 
+			id: "mistralai/mistral-large-2411",
 			name: "Mistral Large 2411",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 2,
 				output: 6,
-				cacheRead: 0.19999999999999998,  
+				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 4096,   
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-large-2512": {
-
 			id: "mistralai/mistral-large-2512",
-			name: "Mistral: Mistral Large 3 2512", 
+			name: "Mistral: Mistral Large 3 2512",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0.5,
 				output: 1.5,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
@@ -9389,21 +8455,20 @@ export const MODELS = {
 				input: 0.39999999999999997,
 				output: 2,
 				cacheRead: 0.04,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-medium-3.1": {
 			id: "mistralai/mistral-medium-3.1",
-			name: "Mistral: Mistral Medium 3.1",   
+			name: "Mistral: Mistral Medium 3.1",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
-			cost: { 
+			cost: {
 				input: 0.39999999999999997,
 				output: 2,
 				cacheRead: 0.04,
@@ -9412,7 +8477,6 @@ export const MODELS = {
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
 		"mistralai/mistral-nemo": {
 			id: "mistralai/mistral-nemo",
 			name: "Mistral: Mistral Nemo",
@@ -9426,143 +8490,64 @@ export const MODELS = {
 				output: 0.04,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
-			contextWindow: 131072, 
+			},
+			contextWindow: 131072,
 			maxTokens: 16384,
-
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-saba": {
 			id: "mistralai/mistral-saba",
 			name: "Mistral: Saba",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 0.19999999999999998,   
+				input: 0.19999999999999998,
 				output: 0.6,
-				cacheRead: 0.02,  
+				cacheRead: 0.02,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 32768,
-			maxTokens: 4096, 
-
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-small-2603": {
 			id: "mistralai/mistral-small-2603",
 			name: "Mistral: Mistral Small 4",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
-			cost: { 
+			cost: {
 				input: 0.15,
-				output: 0.6,  
+				output: 0.6,
 				cacheRead: 0.015,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"mistralai/mistral-small-3.2-24b-instruct": {
 			id: "mistralai/mistral-small-3.2-24b-instruct",
-			name: "Mistral: Mistral Small 3.2 24B",  
+			name: "Mistral: Mistral Small 3.2 24B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false, 
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.075,
 				output: 0.19999999999999998,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"mistralai/mistral-small-creative": { 
+		"mistralai/mistral-small-creative": {
 			id: "mistralai/mistral-small-creative",
-			name: "Mistral: Mistral Small Creative",   
-			api: "openai-completions",
-			provider: "openrouter",  
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,  
-			input: ["text"],
-			cost: {
-				input: 0.09999999999999999,  
-				output: 0.3,
-
-				cacheRead: 0.01,
-				cacheWrite: 0,
-			},
-			contextWindow: 32768,
-			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,
-		"mistralai/mixtral-8x22b-instruct": {
-			id: "mistralai/mixtral-8x22b-instruct",  
-			name: "Mistral: Mixtral 8x22B Instruct",
-			api: "openai-completions",  
-			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,   
-			input: ["text"],
-			cost: {
-
-				input: 2,
-				output: 6,
-				cacheRead: 0.19999999999999998,
-				cacheWrite: 0,
-			},
-
-			contextWindow: 65536,
-			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,
-		"mistralai/mixtral-8x7b-instruct": {
-			id: "mistralai/mixtral-8x7b-instruct",
-			name: "Mistral: Mixtral 8x7B Instruct", 
-
-			api: "openai-completions",
-			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false, 
-			input: ["text"],   
-			cost: {
-				input: 0.54,
-
-				output: 0.54,
-				cacheRead: 0,
-				cacheWrite: 0,
-			},   
-			contextWindow: 32768,
-			maxTokens: 16384,
-		} satisfies Model<"openai-completions">,
-		"mistralai/pixtral-large-2411": {
-			id: "mistralai/pixtral-large-2411",
-			name: "Mistral: Pixtral Large 2411",
-			api: "openai-completions",
-			provider: "openrouter",   
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,
-			input: ["text", "image"],
-			cost: {
-				input: 2,
-				output: 6,
-				cacheRead: 0.19999999999999998,
-				cacheWrite: 0,
-
-			},
-			contextWindow: 131072,
-			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,
-		"mistralai/voxtral-small-24b-2507": {
-			id: "mistralai/voxtral-small-24b-2507",
-			name: "Mistral: Voxtral Small 24B 2507",
-
+			name: "Mistral: Mistral Small Creative",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -9571,38 +8556,102 @@ export const MODELS = {
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.3,
-
+				cacheRead: 0.01,
+				cacheWrite: 0,
+			},
+			contextWindow: 32768,
+			maxTokens: 4096,
+		} satisfies Model<"openai-completions">,
+		"mistralai/mixtral-8x22b-instruct": {
+			id: "mistralai/mixtral-8x22b-instruct",
+			name: "Mistral: Mixtral 8x22B Instruct",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text"],
+			cost: {
+				input: 2,
+				output: 6,
+				cacheRead: 0.19999999999999998,
+				cacheWrite: 0,
+			},
+			contextWindow: 65536,
+			maxTokens: 4096,
+		} satisfies Model<"openai-completions">,
+		"mistralai/mixtral-8x7b-instruct": {
+			id: "mistralai/mixtral-8x7b-instruct",
+			name: "Mistral: Mixtral 8x7B Instruct",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text"],
+			cost: {
+				input: 0.54,
+				output: 0.54,
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 32768,
+			maxTokens: 16384,
+		} satisfies Model<"openai-completions">,
+		"mistralai/pixtral-large-2411": {
+			id: "mistralai/pixtral-large-2411",
+			name: "Mistral: Pixtral Large 2411",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text", "image"],
+			cost: {
+				input: 2,
+				output: 6,
+				cacheRead: 0.19999999999999998,
+				cacheWrite: 0,
+			},
+			contextWindow: 131072,
+			maxTokens: 4096,
+		} satisfies Model<"openai-completions">,
+		"mistralai/voxtral-small-24b-2507": {
+			id: "mistralai/voxtral-small-24b-2507",
+			name: "Mistral: Voxtral Small 24B 2507",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
+			input: ["text"],
+			cost: {
+				input: 0.09999999999999999,
+				output: 0.3,
 				cacheRead: 0.01,
 				cacheWrite: 0,
 			},
 			contextWindow: 32000,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
-		"moonshotai/kimi-k2": { 
+		"moonshotai/kimi-k2": {
 			id: "moonshotai/kimi-k2",
 			name: "MoonshotAI: Kimi K2 0711",
 			api: "openai-completions",
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
-				input: 0.5700000000000001,  
+				input: 0.5700000000000001,
 				output: 2.3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"moonshotai/kimi-k2-0905": {
 			id: "moonshotai/kimi-k2-0905",
 			name: "MoonshotAI: Kimi K2 0905",
 			api: "openai-completions",
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
@@ -9613,7 +8662,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 262144,  
+			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
 		"moonshotai/kimi-k2-thinking": {
 			id: "moonshotai/kimi-k2-thinking",
@@ -9621,32 +8670,31 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.6,
 				output: 2.5,
 				cacheRead: 0.15,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
 		"moonshotai/kimi-k2.5": {
-			id: "moonshotai/kimi-k2.5", 
+			id: "moonshotai/kimi-k2.5",
 			name: "MoonshotAI: Kimi K2.5",
-			api: "openai-completions",  
-			provider: "openrouter",   
+			api: "openai-completions",
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 0.41,
 				output: 2.06,
 				cacheRead: 0.07,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
@@ -9654,7 +8702,6 @@ export const MODELS = {
 			id: "moonshotai/kimi-k2.6",
 			name: "MoonshotAI: Kimi K2.6",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -9665,12 +8712,9 @@ export const MODELS = {
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262144,
-
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
-
 		"nex-agi/deepseek-v3.1-nex-n1": {
 			id: "nex-agi/deepseek-v3.1-nex-n1",
 			name: "Nex AGI: DeepSeek V3.1 Nex N1",
@@ -9678,9 +8722,8 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
-
 				input: 0.135,
 				output: 0.5,
 				cacheRead: 0,
@@ -9698,11 +8741,10 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 1.2, 
-
+				input: 1.2,
 				output: 1.2,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 16384,
@@ -9717,21 +8759,20 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.09999999999999999,
-
 				output: 0.39999999999999997,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072,   
+			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"nvidia/nemotron-3-nano-30b-a3b": {   
+		"nvidia/nemotron-3-nano-30b-a3b": {
 			id: "nvidia/nemotron-3-nano-30b-a3b",
 			name: "NVIDIA: Nemotron 3 Nano 30B A3B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.049999999999999996,
@@ -9739,18 +8780,17 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144,   
+			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"nvidia/nemotron-3-nano-30b-a3b:free": {
 			id: "nvidia/nemotron-3-nano-30b-a3b:free",
-			name: "NVIDIA: Nemotron 3 Nano 30B A3B (free)", 
+			name: "NVIDIA: Nemotron 3 Nano 30B A3B (free)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0,
 				output: 0,
@@ -9758,7 +8798,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
-			maxTokens: 4096,   
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"nvidia/nemotron-3-super-120b-a12b": {
 			id: "nvidia/nemotron-3-super-120b-a12b",
@@ -9770,13 +8810,11 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.09,
-				output: 0.44999999999999996, 
+				output: 0.44999999999999996,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"nvidia/nemotron-3-super-120b-a12b:free": {
@@ -9787,7 +8825,6 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0,
 				output: 0,
@@ -9803,7 +8840,7 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
@@ -9813,7 +8850,7 @@ export const MODELS = {
 			},
 			contextWindow: 128000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"nvidia/nemotron-nano-9b-v2": {
 			id: "nvidia/nemotron-nano-9b-v2",
 			name: "NVIDIA: Nemotron Nano 9B V2",
@@ -9823,10 +8860,9 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.04,   
+				input: 0.04,
 				output: 0.16,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
@@ -9845,32 +8881,28 @@ export const MODELS = {
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 128000,
-
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-3.5-turbo": {
-			id: "openai/gpt-3.5-turbo",   
+			id: "openai/gpt-3.5-turbo",
 			name: "OpenAI: GPT-3.5 Turbo",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 0.5,
 				output: 1.5,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 16385,  
+			contextWindow: 16385,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
 		"openai/gpt-3.5-turbo-0613": {
-
 			id: "openai/gpt-3.5-turbo-0613",
 			name: "OpenAI: GPT-3.5 Turbo (older v0613)",
 			api: "openai-completions",
@@ -9890,19 +8922,17 @@ export const MODELS = {
 		"openai/gpt-3.5-turbo-16k": {
 			id: "openai/gpt-3.5-turbo-16k",
 			name: "OpenAI: GPT-3.5 Turbo 16k",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 3,
 				output: 4,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 16385,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
@@ -9910,12 +8940,12 @@ export const MODELS = {
 			id: "openai/gpt-4",
 			name: "OpenAI: GPT-4",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 30,   
+				input: 30,
 				output: 60,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -9923,7 +8953,7 @@ export const MODELS = {
 			contextWindow: 8191,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"openai/gpt-4-0314": { 
+		"openai/gpt-4-0314": {
 			id: "openai/gpt-4-0314",
 			name: "OpenAI: GPT-4 (older v0314)",
 			api: "openai-completions",
@@ -9932,12 +8962,10 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 30,
-				output: 60,  
+				output: 60,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 8191,
 			maxTokens: 4096,
@@ -9945,7 +8973,6 @@ export const MODELS = {
 		"openai/gpt-4-1106-preview": {
 			id: "openai/gpt-4-1106-preview",
 			name: "OpenAI: GPT-4 Turbo (older v1106)",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -9953,7 +8980,7 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 10,
-				output: 30,   
+				output: 30,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -9966,7 +8993,7 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 10,
@@ -9978,13 +9005,13 @@ export const MODELS = {
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-4-turbo-preview": {
-			id: "openai/gpt-4-turbo-preview",  
+			id: "openai/gpt-4-turbo-preview",
 			name: "OpenAI: GPT-4 Turbo Preview",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 10,
 				output: 30,
@@ -9995,37 +9022,32 @@ export const MODELS = {
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-4.1": {
-
 			id: "openai/gpt-4.1",
-
 			name: "OpenAI: GPT-4.1",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 2,
-
 				output: 8,
 				cacheRead: 0.5,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1047576,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-4.1-mini": {
 			id: "openai/gpt-4.1-mini",
-			name: "OpenAI: GPT-4.1 Mini",  
+			name: "OpenAI: GPT-4.1 Mini",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: { 
-				input: 0.39999999999999997,   
+			cost: {
+				input: 0.39999999999999997,
 				output: 1.5999999999999999,
 				cacheRead: 0.09999999999999999,
 				cacheWrite: 0,
@@ -10044,7 +9066,7 @@ export const MODELS = {
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.39999999999999997,
-				cacheRead: 0.024999999999999998,   
+				cacheRead: 0.024999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
@@ -10055,19 +9077,17 @@ export const MODELS = {
 			name: "OpenAI: GPT-4o",
 			api: "openai-completions",
 			provider: "openrouter",
-
-			baseUrl: "https://openrouter.ai/api/v1", 
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-				input: 2.5,  
+				input: 2.5,
 				output: 10,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
-
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-4o-2024-05-13": {
 			id: "openai/gpt-4o-2024-05-13",
@@ -10076,14 +9096,12 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 5,
 				output: 15,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
@@ -10096,17 +9114,15 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 2.5,
-				output: 10,  
-
+				output: 10,
 				cacheRead: 1.25,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
-			maxTokens: 16384, 
-		} satisfies Model<"openai-completions">,  
+			maxTokens: 16384,
+		} satisfies Model<"openai-completions">,
 		"openai/gpt-4o-2024-11-20": {
 			id: "openai/gpt-4o-2024-11-20",
 			name: "OpenAI: GPT-4o (2024-11-20)",
@@ -10116,20 +9132,20 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-				input: 2.5,   
+				input: 2.5,
 				output: 10,
 				cacheRead: 1.25,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
-		} satisfies Model<"openai-completions">,  
-		"openai/gpt-4o-audio-preview": { 
+		} satisfies Model<"openai-completions">,
+		"openai/gpt-4o-audio-preview": {
 			id: "openai/gpt-4o-audio-preview",
 			name: "OpenAI: GPT-4o Audio",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1", 
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -10141,16 +9157,13 @@ export const MODELS = {
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
-
 		"openai/gpt-4o-mini": {
-
 			id: "openai/gpt-4o-mini",
 			name: "OpenAI: GPT-4o-mini",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.15,
@@ -10168,21 +9181,19 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 0.15,
 				output: 0.6,
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5": {
-
-			id: "openai/gpt-5",  
-			name: "OpenAI: GPT-5", 
+			id: "openai/gpt-5",
+			name: "OpenAI: GPT-5",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -10192,25 +9203,21 @@ export const MODELS = {
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
-
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5-codex": {
-
-			id: "openai/gpt-5-codex",  
+			id: "openai/gpt-5-codex",
 			name: "OpenAI: GPT-5 Codex",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
@@ -10219,12 +9226,10 @@ export const MODELS = {
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5-image": {
-
 			id: "openai/gpt-5-image",
 			name: "OpenAI: GPT-5 Image",
 			api: "openai-completions",
-			provider: "openrouter", 
-
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -10251,18 +9256,15 @@ export const MODELS = {
 				cacheRead: 0.25,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000,  
-
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
-
 		"openai/gpt-5-mini": {
 			id: "openai/gpt-5-mini",
 			name: "OpenAI: GPT-5 Mini",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -10272,7 +9274,6 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5-nano": {
@@ -10284,7 +9285,7 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.049999999999999996,   
+				input: 0.049999999999999996,
 				output: 0.39999999999999997,
 				cacheRead: 0.01,
 				cacheWrite: 0,
@@ -10299,9 +9300,8 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
-
 				input: 15,
 				output: 120,
 				cacheRead: 0,
@@ -10309,7 +9309,6 @@ export const MODELS = {
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.1": {
 			id: "openai/gpt-5.1",
@@ -10322,22 +9321,20 @@ export const MODELS = {
 			cost: {
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.13,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.1-chat": {
 			id: "openai/gpt-5.1-chat",
 			name: "OpenAI: GPT-5.1 Chat",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false, 
+			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.25,
 				output: 10,
@@ -10354,7 +9351,6 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
@@ -10375,13 +9371,12 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
-				output: 10,   
+				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
-			maxTokens: 128000,  
+			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.1-codex-mini": {
 			id: "openai/gpt-5.1-codex-mini",
@@ -10394,25 +9389,22 @@ export const MODELS = {
 			cost: {
 				input: 0.25,
 				output: 2,
-				cacheRead: 0.03,  
+				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
-			maxTokens: 128000, 
+			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
-
 		"openai/gpt-5.2": {
 			id: "openai/gpt-5.2",
 			name: "OpenAI: GPT-5.2",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.75,
-
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
@@ -10420,11 +9412,10 @@ export const MODELS = {
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
-		"openai/gpt-5.2-chat": {  
+		"openai/gpt-5.2-chat": {
 			id: "openai/gpt-5.2-chat",
 			name: "OpenAI: GPT-5.2 Chat",
-			api: "openai-completions",  
-
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -10434,15 +9425,14 @@ export const MODELS = {
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 128000,
 			maxTokens: 32000,
 		} satisfies Model<"openai-completions">,
-
 		"openai/gpt-5.2-codex": {
 			id: "openai/gpt-5.2-codex",
 			name: "OpenAI: GPT-5.2-Codex",
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -10450,15 +9440,14 @@ export const MODELS = {
 			cost: {
 				input: 1.75,
 				output: 14,
-
 				cacheRead: 0.175,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.2-pro": {
-			id: "openai/gpt-5.2-pro",  
+			id: "openai/gpt-5.2-pro",
 			name: "OpenAI: GPT-5.2 Pro",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -10469,25 +9458,22 @@ export const MODELS = {
 				input: 21,
 				output: 168,
 				cacheRead: 0,
-
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.3-chat": {
 			id: "openai/gpt-5.3-chat",
-
 			name: "OpenAI: GPT-5.3 Chat",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {  
-				input: 1.75,  
-				output: 14,  
+			cost: {
+				input: 1.75,
+				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
@@ -10496,21 +9482,19 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.3-codex": {
 			id: "openai/gpt-5.3-codex",
-			name: "OpenAI: GPT-5.3-Codex",  
+			name: "OpenAI: GPT-5.3-Codex",
 			api: "openai-completions",
-			provider: "openrouter",  
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1.75,
-
-				output: 14,   
-				cacheRead: 0.175,   
+				output: 14,
+				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000, 
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.4": {
@@ -10525,7 +9509,6 @@ export const MODELS = {
 				input: 2.5,
 				output: 15,
 				cacheRead: 0.25,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1050000,
@@ -10537,57 +9520,48 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.75,
-
 				output: 4.5,
-
-				cacheRead: 0.075,   
-				cacheWrite: 0,  
+				cacheRead: 0.075,
+				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
-
-		"openai/gpt-5.4-nano": {   
+		"openai/gpt-5.4-nano": {
 			id: "openai/gpt-5.4-nano",
-
 			name: "OpenAI: GPT-5.4 Nano",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.19999999999999998,   
+				input: 0.19999999999999998,
 				output: 1.25,
 				cacheRead: 0.02,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
-
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-5.4-pro": {
 			id: "openai/gpt-5.4-pro",
 			name: "OpenAI: GPT-5.4 Pro",
-
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 30, 
-				output: 180,  
-				cacheRead: 0,   
+				input: 30,
+				output: 180,
+				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
-
+			},
 			contextWindow: 1050000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
@@ -10599,14 +9573,12 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-
-			cost: {   
+			cost: {
 				input: 2.5,
 				output: 10,
-
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
@@ -10622,16 +9594,15 @@ export const MODELS = {
 				input: 0.6,
 				output: 2.4,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-120b": {
-
 			id: "openai/gpt-oss-120b",
 			name: "OpenAI: gpt-oss-120b",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -10644,17 +9615,16 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-120b:free": {
-			id: "openai/gpt-oss-120b:free",  
+			id: "openai/gpt-oss-120b:free",
 			name: "OpenAI: gpt-oss-120b (free)",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
@@ -10663,10 +9633,9 @@ export const MODELS = {
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-		"openai/gpt-oss-20b": {   
+		"openai/gpt-oss-20b": {
 			id: "openai/gpt-oss-20b",
 			name: "OpenAI: gpt-oss-20b",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -10677,18 +9646,18 @@ export const MODELS = {
 				output: 0.14,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-20b:free": {
 			id: "openai/gpt-oss-20b:free",
-			name: "OpenAI: gpt-oss-20b (free)", 
+			name: "OpenAI: gpt-oss-20b (free)",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0,
 				output: 0,
@@ -10697,8 +9666,7 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 8192,
-		} satisfies Model<"openai-completions">,   
-
+		} satisfies Model<"openai-completions">,
 		"openai/gpt-oss-safeguard-20b": {
 			id: "openai/gpt-oss-safeguard-20b",
 			name: "OpenAI: gpt-oss-safeguard-20b",
@@ -10707,26 +9675,22 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
-
 				input: 0.075,
 				output: 0.3,
-				cacheRead: 0.037,   
+				cacheRead: 0.037,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072,  
+			contextWindow: 131072,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"openai/o1": {
 			id: "openai/o1",
 			name: "OpenAI: o1",
-
 			api: "openai-completions",
 			provider: "openrouter",
-
-			baseUrl: "https://openrouter.ai/api/v1",  
-			reasoning: true,  
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 15,
@@ -10735,15 +9699,14 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-			maxTokens: 100000,   
+			maxTokens: 100000,
 		} satisfies Model<"openai-completions">,
 		"openai/o3": {
 			id: "openai/o3",
 			name: "OpenAI: o3",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
-
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -10751,18 +9714,16 @@ export const MODELS = {
 				output: 8,
 				cacheRead: 0.5,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"openai/o3-deep-research": {
 			id: "openai/o3-deep-research",
 			name: "OpenAI: o3 Deep Research",
 			api: "openai-completions",
-
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -10775,19 +9736,18 @@ export const MODELS = {
 			maxTokens: 100000,
 		} satisfies Model<"openai-completions">,
 		"openai/o3-mini": {
-
 			id: "openai/o3-mini",
 			name: "OpenAI: o3 Mini",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1.1,
 				output: 4.4,
 				cacheRead: 0.55,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
@@ -10795,25 +9755,24 @@ export const MODELS = {
 		"openai/o3-mini-high": {
 			id: "openai/o3-mini-high",
 			name: "OpenAI: o3 Mini High",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
-			reasoning: true, 
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1.1,
-				output: 4.4,   
+				output: 4.4,
 				cacheRead: 0.55,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-			maxTokens: 100000,   
+			maxTokens: 100000,
 		} satisfies Model<"openai-completions">,
 		"openai/o3-pro": {
 			id: "openai/o3-pro",
 			name: "OpenAI: o3 Pro",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -10821,56 +9780,17 @@ export const MODELS = {
 			cost: {
 				input: 20,
 				output: 80,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"openai-completions">,
-		"openai/o4-mini": {   
+		"openai/o4-mini": {
 			id: "openai/o4-mini",
 			name: "OpenAI: o4 Mini",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,
-			input: ["text", "image"],
-			cost: {
-				input: 1.1,
-				output: 4.4,
-
-				cacheRead: 0.275, 
-				cacheWrite: 0,
-			},
-			contextWindow: 200000,
-			maxTokens: 100000,
-		} satisfies Model<"openai-completions">,
-		"openai/o4-mini-deep-research": {   
-			id: "openai/o4-mini-deep-research",
-			name: "OpenAI: o4 Mini Deep Research",
-
-			api: "openai-completions",
-			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
-			reasoning: true, 
-			input: ["text", "image"],   
-			cost: { 
-				input: 2,  
-				output: 8,
-				cacheRead: 0.5,
-				cacheWrite: 0,
-			},   
-
-			contextWindow: 200000,
-			maxTokens: 100000,
-		} satisfies Model<"openai-completions">,
-		"openai/o4-mini-high": {
-			id: "openai/o4-mini-high",
-			name: "OpenAI: o4 Mini High",   
-			api: "openai-completions",
-			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
@@ -10882,9 +9802,43 @@ export const MODELS = {
 			},
 			contextWindow: 200000,
 			maxTokens: 100000,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
+		"openai/o4-mini-deep-research": {
+			id: "openai/o4-mini-deep-research",
+			name: "OpenAI: o4 Mini Deep Research",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 2,
+				output: 8,
+				cacheRead: 0.5,
+				cacheWrite: 0,
+			},
+			contextWindow: 200000,
+			maxTokens: 100000,
+		} satisfies Model<"openai-completions">,
+		"openai/o4-mini-high": {
+			id: "openai/o4-mini-high",
+			name: "OpenAI: o4 Mini High",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 1.1,
+				output: 4.4,
+				cacheRead: 0.275,
+				cacheWrite: 0,
+			},
+			contextWindow: 200000,
+			maxTokens: 100000,
+		} satisfies Model<"openai-completions">,
 		"openrouter/auto": {
-			id: "openrouter/auto",   
+			id: "openrouter/auto",
 			name: "Auto Router",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -10893,8 +9847,7 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: -1000000,
-
-				output: -1000000, 
+				output: -1000000,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -10909,39 +9862,32 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-				input: 0,   
+				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">, 
+		} satisfies Model<"openai-completions">,
 		"prime-intellect/intellect-3": {
 			id: "prime-intellect/intellect-3",
-
-			name: "Prime Intellect: INTELLECT-3",  
+			name: "Prime Intellect: INTELLECT-3",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0.19999999999999998,
-
 				output: 1.1,
-
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 131072,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-
 		"qwen/qwen-2.5-72b-instruct": {
 			id: "qwen/qwen-2.5-72b-instruct",
 			name: "Qwen2.5 72B Instruct",
@@ -10952,26 +9898,22 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.12,
-				output: 0.39, 
-
+				output: 0.39,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 32768,
-			maxTokens: 16384,  
+			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen-2.5-7b-instruct": {
 			id: "qwen/qwen-2.5-7b-instruct",
 			name: "Qwen: Qwen2.5 7B Instruct",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-
-			cost: { 
-
+			cost: {
 				input: 0.04,
 				output: 0.09999999999999999,
 				cacheRead: 0,
@@ -10996,18 +9938,16 @@ export const MODELS = {
 			},
 			contextWindow: 32768,
 			maxTokens: 8192,
-
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen-plus": {
 			id: "qwen/qwen-plus",
 			name: "Qwen: Qwen-Plus",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.26,
 				output: 0.78,
 				cacheRead: 0.052000000000000005,
@@ -11016,20 +9956,18 @@ export const MODELS = {
 			contextWindow: 1000000,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
-
 		"qwen/qwen-plus-2025-07-28": {
 			id: "qwen/qwen-plus-2025-07-28",
 			name: "Qwen: Qwen Plus 0728",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: false,   
+			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 0.26, 
+				input: 0.26,
 				output: 0.78,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0.325,
 			},
 			contextWindow: 1000000,
@@ -11040,39 +9978,33 @@ export const MODELS = {
 			name: "Qwen: Qwen Plus 0728 (thinking)",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text"],
-
-			cost: {  
-
+			cost: {
 				input: 0.26,
 				output: 0.78,
-
 				cacheRead: 0,
 				cacheWrite: 0.325,
 			},
 			contextWindow: 1000000,
-			maxTokens: 32768,   
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen-turbo": {
-
 			id: "qwen/qwen-turbo",
 			name: "Qwen: Qwen-Turbo",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.0325,
-				output: 0.13,   
+				output: 0.13,
 				cacheRead: 0.006500000000000001,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072,   
+			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen-vl-max": {
@@ -11080,24 +10012,22 @@ export const MODELS = {
 			name: "Qwen: Qwen VL Max",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
-
-				input: 0.52,   
+			cost: {
+				input: 0.52,
 				output: 2.08,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-14b": {
-			id: "qwen/qwen3-14b",  
+			id: "qwen/qwen3-14b",
 			name: "Qwen: Qwen3 14B",
-			api: "openai-completions",   
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -11106,42 +10036,36 @@ export const MODELS = {
 				input: 0.06,
 				output: 0.24,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 40960,
 			maxTokens: 40960,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-235b-a22b": {
-
 			id: "qwen/qwen3-235b-a22b",
-
 			name: "Qwen: Qwen3 235B A22B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0.45499999999999996,
 				output: 1.8199999999999998,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-235b-a22b-2507": { 
+		"qwen/qwen3-235b-a22b-2507": {
 			id: "qwen/qwen3-235b-a22b-2507",
 			name: "Qwen: Qwen3 235B A22B Instruct 2507",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
 				input: 0.071,
 				output: 0.09999999999999999,
@@ -11149,7 +10073,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 4096,  
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-235b-a22b-thinking-2507": {
 			id: "qwen/qwen3-235b-a22b-thinking-2507",
@@ -11157,28 +10081,25 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,   
-
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.13,
 				output: 0.6,
-
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144,   
+			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-30b-a3b": {   
+		"qwen/qwen3-30b-a3b": {
 			id: "qwen/qwen3-30b-a3b",
 			name: "Qwen: Qwen3 30B A3B",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 0.08,
 				output: 0.28,
@@ -11195,23 +10116,20 @@ export const MODELS = {
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.09,
-				output: 0.3,  
+				output: 0.3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 262144,
 		} satisfies Model<"openai-completions">,
-
 		"qwen/qwen3-30b-a3b-thinking-2507": {
-
 			id: "qwen/qwen3-30b-a3b-thinking-2507",
-			name: "Qwen: Qwen3 30B A3B Thinking 2507",  
+			name: "Qwen: Qwen3 30B A3B Thinking 2507",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -11220,14 +10138,12 @@ export const MODELS = {
 				input: 0.08,
 				output: 0.39999999999999997,
 				cacheRead: 0.08,
-
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-32b": {
-
 			id: "qwen/qwen3-32b",
 			name: "Qwen: Qwen3 32B",
 			api: "openai-completions",
@@ -11238,39 +10154,34 @@ export const MODELS = {
 			cost: {
 				input: 0.08,
 				output: 0.24,
-
 				cacheRead: 0.04,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 40960,  
-			maxTokens: 40960, 
-		} satisfies Model<"openai-completions">,  
-
+			contextWindow: 40960,
+			maxTokens: 40960,
+		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-8b": {
 			id: "qwen/qwen3-8b",
 			name: "Qwen: Qwen3 8B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 0.049999999999999996,
 				output: 0.39999999999999997,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 40960,
-			maxTokens: 8192, 
+			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
-
 		"qwen/qwen3-coder": {
 			id: "qwen/qwen3-coder",
 			name: "Qwen: Qwen3 Coder 480B A35B",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
@@ -11278,9 +10189,7 @@ export const MODELS = {
 				input: 0.22,
 				output: 1,
 				cacheRead: 0.022,
-
 				cacheWrite: 0,
-
 			},
 			contextWindow: 262144,
 			maxTokens: 4096,
@@ -11290,13 +10199,13 @@ export const MODELS = {
 			name: "Qwen: Qwen3 Coder 30B A3B Instruct",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.07,
 				output: 0.27,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 160000,
@@ -11305,7 +10214,7 @@ export const MODELS = {
 		"qwen/qwen3-coder-flash": {
 			id: "qwen/qwen3-coder-flash",
 			name: "Qwen: Qwen3 Coder Flash",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -11314,7 +10223,6 @@ export const MODELS = {
 				input: 0.195,
 				output: 0.975,
 				cacheRead: 0.039,
-
 				cacheWrite: 0.24375,
 			},
 			contextWindow: 1000000,
@@ -11345,50 +10253,43 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-
-			cost: {  
-				input: 0.65,   
-
+			cost: {
+				input: 0.65,
 				output: 3.25,
-				cacheRead: 0.13, 
+				cacheRead: 0.13,
 				cacheWrite: 0.8125,
 			},
 			contextWindow: 1000000,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-coder:free": {   
+		"qwen/qwen3-coder:free": {
 			id: "qwen/qwen3-coder:free",
 			name: "Qwen: Qwen3 Coder 480B A35B (free)",
-			api: "openai-completions", 
-
-			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,
-
-			input: ["text"],
-			cost: {
-				input: 0,
-				output: 0, 
-				cacheRead: 0,
-
-				cacheWrite: 0,
-			}, 
-			contextWindow: 262000,
-			maxTokens: 262000,  
-		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-max": {   
-			id: "qwen/qwen3-max",
-			name: "Qwen: Qwen3 Max",  
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
+			input: ["text"],
+			cost: {
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+			},
+			contextWindow: 262000,
+			maxTokens: 262000,
+		} satisfies Model<"openai-completions">,
+		"qwen/qwen3-max": {
+			id: "qwen/qwen3-max",
+			name: "Qwen: Qwen3 Max",
+			api: "openai-completions",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.78,
 				output: 3.9,
-
 				cacheRead: 0.156,
 				cacheWrite: 0.975,
 			},
@@ -11397,12 +10298,10 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-max-thinking": {
 			id: "qwen/qwen3-max-thinking",
-			name: "Qwen: Qwen3 Max Thinking",  
-
+			name: "Qwen: Qwen3 Max Thinking",
 			api: "openai-completions",
-
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1", 
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -11413,22 +10312,21 @@ export const MODELS = {
 			},
 			contextWindow: 262144,
 			maxTokens: 32768,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-next-80b-a3b-instruct": {
 			id: "qwen/qwen3-next-80b-a3b-instruct",
 			name: "Qwen: Qwen3 Next 80B A3B Instruct",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 0.09,
 				output: 1.1,
 				cacheRead: 0,
-				cacheWrite: 0, 
-			}, 
+				cacheWrite: 0,
+			},
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
@@ -11436,10 +10334,9 @@ export const MODELS = {
 			id: "qwen/qwen3-next-80b-a3b-instruct:free",
 			name: "Qwen: Qwen3 Next 80B A3B Instruct (free)",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false, 
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0,
@@ -11447,21 +10344,19 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144, 
+			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-next-80b-a3b-thinking": {
 			id: "qwen/qwen3-next-80b-a3b-thinking",
 			name: "Qwen: Qwen3 Next 80B A3B Thinking",
 			api: "openai-completions",
-			provider: "openrouter",  
-
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text"],  
-			cost: { 
+			input: ["text"],
+			cost: {
 				input: 0.0975,
-
 				output: 0.78,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -11470,7 +10365,6 @@ export const MODELS = {
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-vl-235b-a22b-instruct": {
-
 			id: "qwen/qwen3-vl-235b-a22b-instruct",
 			name: "Qwen: Qwen3 VL 235B A22B Instruct",
 			api: "openai-completions",
@@ -11478,28 +10372,22 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.19999999999999998,
-
 				output: 0.88,
-
 				cacheRead: 0.11,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 4096, 
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-vl-235b-a22b-thinking": {   
-
+		"qwen/qwen3-vl-235b-a22b-thinking": {
 			id: "qwen/qwen3-vl-235b-a22b-thinking",
 			name: "Qwen: Qwen3 VL 235B A22B Thinking",
-
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.26,
@@ -11507,28 +10395,27 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072,  
+			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-vl-30b-a3b-instruct": {
 			id: "qwen/qwen3-vl-30b-a3b-instruct",
-			name: "Qwen: Qwen3 VL 30B A3B Instruct",  
+			name: "Qwen: Qwen3 VL 30B A3B Instruct",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: false, 
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.13,
-				output: 0.52, 
+				output: 0.52,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3-vl-30b-a3b-thinking": {  
+		"qwen/qwen3-vl-30b-a3b-thinking": {
 			id: "qwen/qwen3-vl-30b-a3b-thinking",
 			name: "Qwen: Qwen3 VL 30B A3B Thinking",
 			api: "openai-completions",
@@ -11536,7 +10423,7 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.13,
 				output: 1.56,
 				cacheRead: 0,
@@ -11547,38 +10434,34 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-vl-32b-instruct": {
 			id: "qwen/qwen3-vl-32b-instruct",
-
 			name: "Qwen: Qwen3 VL 32B Instruct",
 			api: "openai-completions",
-			provider: "openrouter", 
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.10400000000000001,
 				output: 0.41600000000000004,
 				cacheRead: 0,
-
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 131072,
-			maxTokens: 32768,   
+			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3-vl-8b-instruct": {
 			id: "qwen/qwen3-vl-8b-instruct",
 			name: "Qwen: Qwen3 VL 8B Instruct",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0.08,
-				output: 0.5,   
+				output: 0.5,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 32768,
@@ -11595,47 +10478,41 @@ export const MODELS = {
 				input: 0.117,
 				output: 1.365,
 				cacheRead: 0,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
-
 			contextWindow: 131072,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3.5-122b-a10b": {  
+		"qwen/qwen3.5-122b-a10b": {
 			id: "qwen/qwen3.5-122b-a10b",
-			name: "Qwen: Qwen3.5-122B-A10B", 
-			api: "openai-completions",  
+			name: "Qwen: Qwen3.5-122B-A10B",
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.26,
 				output: 2.08,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3.5-27b": {
 			id: "qwen/qwen3.5-27b",
 			name: "Qwen: Qwen3.5-27B",
 			api: "openai-completions",
-
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",   
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.195,
 				output: 1.56,
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
@@ -11650,18 +10527,16 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.1625,
-
-				output: 1.3, 
+				output: 1.3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144,   
+			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-
-		"qwen/qwen3.5-397b-a17b": { 
+		"qwen/qwen3.5-397b-a17b": {
 			id: "qwen/qwen3.5-397b-a17b",
-			name: "Qwen: Qwen3.5 397B A17B",   
+			name: "Qwen: Qwen3.5 397B A17B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -11671,19 +10546,18 @@ export const MODELS = {
 				input: 0.39,
 				output: 2.34,
 				cacheRead: 0.195,
-				cacheWrite: 0, 
-			}, 
+				cacheWrite: 0,
+			},
 			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwen3.5-9b": {   
-
+		"qwen/qwen3.5-9b": {
 			id: "qwen/qwen3.5-9b",
 			name: "Qwen: Qwen3.5-9B",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.09999999999999999,
@@ -11694,23 +10568,22 @@ export const MODELS = {
 			contextWindow: 262144,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
-		"qwen/qwen3.5-flash-02-23": {  
+		"qwen/qwen3.5-flash-02-23": {
 			id: "qwen/qwen3.5-flash-02-23",
-			name: "Qwen: Qwen3.5-Flash",  
+			name: "Qwen: Qwen3.5-Flash",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 0.065,
 				output: 0.26,
 				cacheRead: 0,
 				cacheWrite: 0.08125,
-			}, 
+			},
 			contextWindow: 1000000,
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"qwen/qwen3.5-plus-02-15": {
 			id: "qwen/qwen3.5-plus-02-15",
@@ -11718,11 +10591,11 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.26,
-				output: 1.56, 
+				output: 1.56,
 				cacheRead: 0,
 				cacheWrite: 0.325,
 			},
@@ -11732,23 +10605,21 @@ export const MODELS = {
 		"qwen/qwen3.6-plus": {
 			id: "qwen/qwen3.6-plus",
 			name: "Qwen: Qwen3.6 Plus",
-			api: "openai-completions",  
-
+			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.325,
 				output: 1.95,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0.40625,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-		"qwen/qwq-32b": { 
+		"qwen/qwq-32b": {
 			id: "qwen/qwq-32b",
 			name: "Qwen: QwQ 32B",
 			api: "openai-completions",
@@ -11765,47 +10636,42 @@ export const MODELS = {
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-
 		"rekaai/reka-edge": {
 			id: "rekaai/reka-edge",
 			name: "Reka Edge",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.09999999999999999,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 16384,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
-		"relace/relace-search": { 
-
+		"relace/relace-search": {
 			id: "relace/relace-search",
 			name: "Relace: Relace Search",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
-
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 1,
-				output: 3,   
+				output: 3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 256000,   
+			contextWindow: 256000,
 			maxTokens: 128000,
 		} satisfies Model<"openai-completions">,
 		"sao10k/l3-euryale-70b": {
 			id: "sao10k/l3-euryale-70b",
-
 			name: "Sao10k: Llama 3 Euryale 70B v2.1",
 			api: "openai-completions",
 			provider: "openrouter",
@@ -11817,47 +10683,42 @@ export const MODELS = {
 				output: 1.48,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 8192,
 			maxTokens: 8192,
-
 		} satisfies Model<"openai-completions">,
 		"sao10k/l3.1-euryale-70b": {
 			id: "sao10k/l3.1-euryale-70b",
-			name: "Sao10K: Llama 3.1 Euryale 70B v2.2",   
-
-			api: "openai-completions",   
-			provider: "openrouter",   
+			name: "Sao10K: Llama 3.1 Euryale 70B v2.2",
+			api: "openai-completions",
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.85,
 				output: 0.85,
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 16384,  
-		} satisfies Model<"openai-completions">, 
+			maxTokens: 16384,
+		} satisfies Model<"openai-completions">,
 		"stepfun/step-3.5-flash": {
 			id: "stepfun/step-3.5-flash",
 			name: "StepFun: Step 3.5 Flash",
 			api: "openai-completions",
-			provider: "openrouter",   
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.09999999999999999, 
-				output: 0.3,   
+				input: 0.09999999999999999,
+				output: 0.3,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"thedrummer/rocinante-12b": {
@@ -11866,23 +10727,21 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-			reasoning: false,   
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.16999999999999998,
 				output: 0.43,
-
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 32768, 
+			contextWindow: 32768,
 			maxTokens: 32768,
 		} satisfies Model<"openai-completions">,
 		"thedrummer/unslopnemo-12b": {
 			id: "thedrummer/unslopnemo-12b",
 			name: "TheDrummer: UnslopNemo 12B",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -11900,7 +10759,6 @@ export const MODELS = {
 			id: "tngtech/deepseek-r1t2-chimera",
 			name: "TNG: DeepSeek R1T2 Chimera",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -11920,29 +10778,25 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: true,  
+			reasoning: true,
 			input: ["text"],
-			cost: { 
-
+			cost: {
 				input: 0.15,
 				output: 0.6,
-				cacheRead: 0.015,  
+				cacheRead: 0.015,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"x-ai/grok-3": {
 			id: "x-ai/grok-3",
 			name: "xAI: Grok 3",
-
-			api: "openai-completions",   
-			provider: "openrouter", 
+			api: "openai-completions",
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 3,
 				output: 15,
@@ -11951,12 +10805,11 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 4096,
-
 		} satisfies Model<"openai-completions">,
 		"x-ai/grok-3-beta": {
 			id: "x-ai/grok-3-beta",
 			name: "xAI: Grok 3 Beta",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
@@ -11964,48 +10817,44 @@ export const MODELS = {
 			cost: {
 				input: 3,
 				output: 15,
-				cacheRead: 0.75, 
+				cacheRead: 0.75,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"x-ai/grok-3-mini": {
-			id: "x-ai/grok-3-mini", 
-			name: "xAI: Grok 3 Mini", 
+			id: "x-ai/grok-3-mini",
+			name: "xAI: Grok 3 Mini",
 			api: "openai-completions",
-			provider: "openrouter",  
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.3,
-
-				output: 0.5,   
-				cacheRead: 0.075, 
-
+				output: 0.5,
+				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 4096,   
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"x-ai/grok-3-mini-beta": {
 			id: "x-ai/grok-3-mini-beta",
 			name: "xAI: Grok 3 Mini Beta",
 			api: "openai-completions",
 			provider: "openrouter",
-
-			baseUrl: "https://openrouter.ai/api/v1",  
+			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.3,
-				output: 0.5,   
+				output: 0.5,
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
-
-			contextWindow: 131072,   
+			contextWindow: 131072,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"x-ai/grok-4": {
@@ -12017,9 +10866,7 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.75,
 				cacheWrite: 0,
@@ -12030,15 +10877,13 @@ export const MODELS = {
 		"x-ai/grok-4-fast": {
 			id: "x-ai/grok-4-fast",
 			name: "xAI: Grok 4 Fast",
-			api: "openai-completions",  
-			provider: "openrouter", 
+			api: "openai-completions",
+			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
-
 				output: 0.5,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
@@ -12054,7 +10899,7 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 0.19999999999999998,
 				output: 0.5,
 				cacheRead: 0.049999999999999996,
@@ -12069,36 +10914,29 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 6,  
-				cacheRead: 0.19999999999999998,  
+				output: 6,
+				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-
 			maxTokens: 4096,
-
 		} satisfies Model<"openai-completions">,
 		"x-ai/grok-code-fast-1": {
 			id: "x-ai/grok-code-fast-1",
 			name: "xAI: Grok Code Fast 1",
-
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0.19999999999999998,
-				output: 1.5, 
+				output: 1.5,
 				cacheRead: 0.02,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
@@ -12107,7 +10945,6 @@ export const MODELS = {
 		"xiaomi/mimo-v2-flash": {
 			id: "xiaomi/mimo-v2-flash",
 			name: "Xiaomi: MiMo-V2-Flash",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -12116,22 +10953,20 @@ export const MODELS = {
 			cost: {
 				input: 0.09,
 				output: 0.29,
-				cacheRead: 0.045,  
+				cacheRead: 0.045,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
 		"xiaomi/mimo-v2-omni": {
-
 			id: "xiaomi/mimo-v2-omni",
 			name: "Xiaomi: MiMo-V2-Omni",
-
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0.39999999999999997,
 				output: 2,
@@ -12139,15 +10974,12 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 65536,
 		} satisfies Model<"openai-completions">,
-
-		"xiaomi/mimo-v2-pro": { 
+		"xiaomi/mimo-v2-pro": {
 			id: "xiaomi/mimo-v2-pro",
-
 			name: "Xiaomi: MiMo-V2-Pro",
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -12156,23 +10988,21 @@ export const MODELS = {
 				input: 1,
 				output: 3,
 				cacheRead: 0.19999999999999998,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-
 			contextWindow: 1048576,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"z-ai/glm-4-32b": {
 			id: "z-ai/glm-4-32b",
 			name: "Z.ai: GLM 4 32B ",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
-				input: 0.09999999999999999,   
+				input: 0.09999999999999999,
 				output: 0.09999999999999999,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -12185,28 +11015,25 @@ export const MODELS = {
 			name: "Z.ai: GLM 4.5",
 			api: "openai-completions",
 			provider: "openrouter",
-			baseUrl: "https://openrouter.ai/api/v1",  
-			reasoning: true, 
+			baseUrl: "https://openrouter.ai/api/v1",
+			reasoning: true,
 			input: ["text"],
-			cost: { 
-
+			cost: {
 				input: 0.6,
-				output: 2.2,  
+				output: 2.2,
 				cacheRead: 0.11,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 98304,
 		} satisfies Model<"openai-completions">,
-		"z-ai/glm-4.5-air": { 
+		"z-ai/glm-4.5-air": {
 			id: "z-ai/glm-4.5-air",
 			name: "Z.ai: GLM 4.5 Air",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.13,
@@ -12216,9 +11043,8 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 98304,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"z-ai/glm-4.5-air:free": {
-
 			id: "z-ai/glm-4.5-air:free",
 			name: "Z.ai: GLM 4.5 Air (free)",
 			api: "openai-completions",
@@ -12226,13 +11052,11 @@ export const MODELS = {
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0,
 				output: 0,
-
 				cacheRead: 0,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 96000,
@@ -12240,19 +11064,16 @@ export const MODELS = {
 		"z-ai/glm-4.5v": {
 			id: "z-ai/glm-4.5v",
 			name: "Z.ai: GLM 4.5V",
-
 			api: "openai-completions",
-
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0.6,
 				output: 1.7999999999999998,
 				cacheRead: 0.11,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 65536,
 			maxTokens: 16384,
@@ -12260,33 +11081,27 @@ export const MODELS = {
 		"z-ai/glm-4.6": {
 			id: "z-ai/glm-4.6",
 			name: "Z.ai: GLM 4.6",
-
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.39,
 				output: 1.9,
-				cacheRead: 0,  
+				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 204800,
 			maxTokens: 204800,
-		} satisfies Model<"openai-completions">,  
+		} satisfies Model<"openai-completions">,
 		"z-ai/glm-4.6v": {
 			id: "z-ai/glm-4.6v",
-
 			name: "Z.ai: GLM 4.6V",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.3,
@@ -12299,7 +11114,7 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"z-ai/glm-4.7": {
 			id: "z-ai/glm-4.7",
-			name: "Z.ai: GLM 4.7",  
+			name: "Z.ai: GLM 4.7",
 			api: "openai-completions",
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
@@ -12308,18 +11123,16 @@ export const MODELS = {
 			cost: {
 				input: 0.38,
 				output: 1.74,
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 202752,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"z-ai/glm-4.7-flash": {
-
 			id: "z-ai/glm-4.7-flash",
 			name: "Z.ai: GLM 4.7 Flash",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
@@ -12330,26 +11143,21 @@ export const MODELS = {
 				cacheRead: 0.0100000002,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 202752,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"z-ai/glm-5": {
 			id: "z-ai/glm-5",
 			name: "Z.ai: GLM 5",
-
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
-			reasoning: true, 
-
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.6,
 				output: 1.9,
-				cacheRead: 0.119,  
+				cacheRead: 0.119,
 				cacheWrite: 0,
 			},
 			contextWindow: 202752,
@@ -12360,7 +11168,6 @@ export const MODELS = {
 			name: "Z.ai: GLM 5 Turbo",
 			api: "openai-completions",
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text"],
@@ -12370,26 +11177,22 @@ export const MODELS = {
 				cacheRead: 0.24,
 				cacheWrite: 0,
 			},
-			contextWindow: 202752, 
+			contextWindow: 202752,
 			maxTokens: 131072,
-
 		} satisfies Model<"openai-completions">,
 		"z-ai/glm-5.1": {
 			id: "z-ai/glm-5.1",
 			name: "Z.ai: GLM 5.1",
 			api: "openai-completions",
-
 			provider: "openrouter",
 			baseUrl: "https://openrouter.ai/api/v1",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1.0499999999999998,
-
 				output: 3.5,
 				cacheRead: 0.5249999999999999,
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
 			contextWindow: 202752,
 			maxTokens: 65535,
@@ -12409,15 +11212,12 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 202752,
-
-			maxTokens: 131072, 
+			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-	},   
+	},
 	"vercel-ai-gateway": {
-
 		"alibaba/qwen-3-14b": {
 			id: "alibaba/qwen-3-14b",
-
 			name: "Qwen3-14B",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -12427,7 +11227,6 @@ export const MODELS = {
 			cost: {
 				input: 0.12,
 				output: 0.24,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -12440,40 +11239,34 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.6,
 				output: 1.2,
 				cacheRead: 0.6,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
 			contextWindow: 131000,
-
 			maxTokens: 40000,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen-3-30b": {
 			id: "alibaba/qwen-3-30b",
 			name: "Qwen3-30B-A3B",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.08,
 				output: 0.29,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 40960,
-			maxTokens: 16384,   
+			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
-
 		"alibaba/qwen-3-32b": {
 			id: "alibaba/qwen-3-32b",
 			name: "Qwen 3 32B",
@@ -12488,23 +11281,21 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,   
+			contextWindow: 128000,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen-3.6-max-preview": {
 			id: "alibaba/qwen-3.6-max-preview",
 			name: "Qwen 3.6 Max Preview",
-			api: "anthropic-messages",   
-			provider: "vercel-ai-gateway",  
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 1.3,
 				output: 7.8,
 				cacheRead: 0.26,
-
 				cacheWrite: 1.625,
 			},
 			contextWindow: 240000,
@@ -12513,13 +11304,12 @@ export const MODELS = {
 		"alibaba/qwen3-235b-a22b-thinking": {
 			id: "alibaba/qwen3-235b-a22b-thinking",
 			name: "Qwen3 235B A22B Thinking 2507",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.22999999999999998,
 				output: 2.3,
 				cacheRead: 0.19999999999999998,
@@ -12529,7 +11319,6 @@ export const MODELS = {
 			maxTokens: 262114,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-coder": {
-
 			id: "alibaba/qwen3-coder",
 			name: "Qwen3 Coder 480B A35B Instruct",
 			api: "anthropic-messages",
@@ -12538,11 +11327,10 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 1.5,
 				output: 7.5,
 				cacheRead: 0.3,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 262144,
 			maxTokens: 65536,
@@ -12552,8 +11340,7 @@ export const MODELS = {
 			name: "Qwen 3 Coder 30B A3B Instruct",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
-			baseUrl: "https://ai-gateway.vercel.sh",  
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -12568,7 +11355,6 @@ export const MODELS = {
 		"alibaba/qwen3-coder-next": {
 			id: "alibaba/qwen3-coder-next",
 			name: "Qwen3 Coder Next",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -12576,11 +11362,11 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.5,
-				output: 1.2, 
+				output: 1.2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 256000, 
+			contextWindow: 256000,
 			maxTokens: 256000,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-coder-plus": {
@@ -12593,25 +11379,21 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 1,
-				output: 5, 
+				output: 5,
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
 			maxTokens: 65536,
-
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-max": {
 			id: "alibaba/qwen3-max",
 			name: "Qwen3 Max",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
 				input: 1.2,
 				output: 6,
@@ -12620,7 +11402,6 @@ export const MODELS = {
 			},
 			contextWindow: 262144,
 			maxTokens: 32768,
-
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-max-preview": {
 			id: "alibaba/qwen3-max-preview",
@@ -12633,35 +11414,31 @@ export const MODELS = {
 			cost: {
 				input: 1.2,
 				output: 6,
-				cacheRead: 0.24, 
+				cacheRead: 0.24,
 				cacheWrite: 0,
 			},
 			contextWindow: 262144,
-
 			maxTokens: 32768,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-max-thinking": {
 			id: "alibaba/qwen3-max-thinking",
-
-			name: "Qwen 3 Max Thinking",  
-			api: "anthropic-messages", 
+			name: "Qwen 3 Max Thinking",
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 1.2,
 				output: 6,
 				cacheRead: 0.24,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 65536,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3-vl-thinking": {
 			id: "alibaba/qwen3-vl-thinking",
-
 			name: "Qwen3 VL 235B A22B Thinking",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -12679,28 +11456,25 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3.5-flash": {
 			id: "alibaba/qwen3.5-flash",
-			name: "Qwen 3.5 Flash",   
-
+			name: "Qwen 3.5 Flash",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.09999999999999999,
-
 				output: 0.39999999999999997,
 				cacheRead: 0.001,
 				cacheWrite: 0.125,
 			},
-			contextWindow: 1000000,   
+			contextWindow: 1000000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"alibaba/qwen3.5-plus": {
 			id: "alibaba/qwen3.5-plus",
 			name: "Qwen 3.5 Plus",
-			api: "anthropic-messages",   
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
@@ -12725,47 +11499,41 @@ export const MODELS = {
 			cost: {
 				input: 0.5,
 				output: 3,
-
 				cacheRead: 0.09999999999999999,
 				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
-
-			maxTokens: 64000, 
+			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-3-haiku": {
-			id: "anthropic/claude-3-haiku",   
+			id: "anthropic/claude-3-haiku",
 			name: "Claude 3 Haiku",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-				input: 0.25, 
+				input: 0.25,
 				output: 1.25,
-
 				cacheRead: 0.03,
 				cacheWrite: 0.3,
-			},   
+			},
 			contextWindow: 200000,
 			maxTokens: 4096,
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-3.5-haiku": {
 			id: "anthropic/claude-3.5-haiku",
 			name: "Claude 3.5 Haiku",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.7999999999999999,
 				output: 4,
-
-				cacheRead: 0.08,   
+				cacheRead: 0.08,
 				cacheWrite: 1,
 			},
 			contextWindow: 200000,
@@ -12774,7 +11542,6 @@ export const MODELS = {
 		"anthropic/claude-3.7-sonnet": {
 			id: "anthropic/claude-3.7-sonnet",
 			name: "Claude 3.7 Sonnet",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -12794,22 +11561,20 @@ export const MODELS = {
 			name: "Claude Haiku 4.5",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 1,
 				output: 5,
-
 				cacheRead: 0.09999999999999999,
-				cacheWrite: 1.25,   
+				cacheWrite: 1.25,
 			},
 			contextWindow: 200000,
 			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,   
-		"anthropic/claude-opus-4": { 
+		} satisfies Model<"anthropic-messages">,
+		"anthropic/claude-opus-4": {
 			id: "anthropic/claude-opus-4",
-
 			name: "Claude Opus 4",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -12819,11 +11584,11 @@ export const MODELS = {
 			cost: {
 				input: 15,
 				output: 75,
-				cacheRead: 1.5, 
-				cacheWrite: 18.75,   
+				cacheRead: 1.5,
+				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
-			maxTokens: 32000, 
+			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-opus-4.1": {
 			id: "anthropic/claude-opus-4.1",
@@ -12831,19 +11596,16 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 15,
-
 				output: 75,
 				cacheRead: 1.5,
 				cacheWrite: 18.75,
 			},
 			contextWindow: 200000,
-
-			maxTokens: 32000,  
+			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-opus-4.5": {
 			id: "anthropic/claude-opus-4.5",
@@ -12865,15 +11627,12 @@ export const MODELS = {
 		"anthropic/claude-opus-4.6": {
 			id: "anthropic/claude-opus-4.6",
 			name: "Claude Opus 4.6",
-
-			api: "anthropic-messages",  
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-
 				input: 5,
 				output: 25,
 				cacheRead: 0.5,
@@ -12885,7 +11644,6 @@ export const MODELS = {
 		"anthropic/claude-opus-4.7": {
 			id: "anthropic/claude-opus-4.7",
 			name: "Claude Opus 4.7",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -12907,34 +11665,28 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
+			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-sonnet-4.5": {
 			id: "anthropic/claude-sonnet-4.5",
-
 			name: "Claude Sonnet 4.5",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.3,
-
 				cacheWrite: 3.75,
 			},
 			contextWindow: 1000000,
@@ -12942,7 +11694,6 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"anthropic/claude-sonnet-4.6": {
 			id: "anthropic/claude-sonnet-4.6",
-
 			name: "Claude Sonnet 4.6",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -12950,13 +11701,10 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 3,
-
-				output: 15,  
+				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
@@ -12966,9 +11714,7 @@ export const MODELS = {
 			name: "Trinity Large Preview",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -12984,14 +11730,12 @@ export const MODELS = {
 			id: "arcee-ai/trinity-large-thinking",
 			name: "Trinity Large Thinking",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
-
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.25,   
-
+				input: 0.25,
 				output: 0.8999999999999999,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -13003,28 +11747,24 @@ export const MODELS = {
 			id: "bytedance/seed-1.6",
 			name: "Seed 1.6",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.25,
 				output: 2,
 				cacheRead: 0.049999999999999996,
-
-				cacheWrite: 0, 
-			},   
-			contextWindow: 256000, 
-			maxTokens: 32000, 
+				cacheWrite: 0,
+			},
+			contextWindow: 256000,
+			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
 		"cohere/command-a": {
 			id: "cohere/command-a",
-
-			name: "Command A",   
+			name: "Command A",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
@@ -13034,61 +11774,50 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 256000,   
+			contextWindow: 256000,
 			maxTokens: 8000,
-
 		} satisfies Model<"anthropic-messages">,
 		"deepseek/deepseek-r1": {
 			id: "deepseek/deepseek-r1",
 			name: "DeepSeek-R1",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
-			reasoning: true,   
-
+			baseUrl: "https://ai-gateway.vercel.sh",
+			reasoning: true,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 1.35,
 				output: 5.4,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"deepseek/deepseek-v3": {
 			id: "deepseek/deepseek-v3",
 			name: "DeepSeek V3 0324",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.77,
-				output: 0.77,  
+				output: 0.77,
 				cacheRead: 0,
 				cacheWrite: 0,
-
-			},   
-			contextWindow: 163840,   
-
+			},
+			contextWindow: 163840,
 			maxTokens: 16384,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"deepseek/deepseek-v3.1": {
 			id: "deepseek/deepseek-v3.1",
-
 			name: "DeepSeek-V3.1",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway", 
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.56,
@@ -13096,38 +11825,32 @@ export const MODELS = {
 				cacheRead: 0.28,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 163840,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"deepseek/deepseek-v3.1-terminus": {
 			id: "deepseek/deepseek-v3.1-terminus",
-			name: "DeepSeek V3.1 Terminus",  
-
+			name: "DeepSeek V3.1 Terminus",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
-
 				input: 0.27,
-
 				output: 1,
 				cacheRead: 0.135,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 65536,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"deepseek/deepseek-v3.2": {
 			id: "deepseek/deepseek-v3.2",
 			name: "DeepSeek V3.2",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh", 
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -13136,7 +11859,6 @@ export const MODELS = {
 				cacheRead: 0.028,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 8000,
 		} satisfies Model<"anthropic-messages">,
@@ -13148,7 +11870,7 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.28,
 				output: 0.42,
 				cacheRead: 0.028,
@@ -13160,12 +11882,11 @@ export const MODELS = {
 		"google/gemini-2.0-flash": {
 			id: "google/gemini-2.0-flash",
 			name: "Gemini 2.0 Flash",
-			api: "anthropic-messages",  
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
-			input: ["text", "image"],  
-
+			input: ["text", "image"],
 			cost: {
 				input: 0.15,
 				output: 0.6,
@@ -13175,7 +11896,7 @@ export const MODELS = {
 			contextWindow: 1048576,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
-		"google/gemini-2.0-flash-lite": {   
+		"google/gemini-2.0-flash-lite": {
 			id: "google/gemini-2.0-flash-lite",
 			name: "Gemini 2.0 Flash Lite",
 			api: "anthropic-messages",
@@ -13183,16 +11904,14 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
-
 				input: 0.075,
-				output: 0.3,   
+				output: 0.3,
 				cacheRead: 0.02,
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
-			maxTokens: 8192,   
+			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"google/gemini-2.5-flash": {
 			id: "google/gemini-2.5-flash",
@@ -13206,8 +11925,8 @@ export const MODELS = {
 				input: 0.3,
 				output: 2.5,
 				cacheRead: 0.03,
-				cacheWrite: 0,   
-			},  
+				cacheWrite: 0,
+			},
 			contextWindow: 1000000,
 			maxTokens: 65536,
 		} satisfies Model<"anthropic-messages">,
@@ -13233,20 +11952,17 @@ export const MODELS = {
 			name: "Gemini 2.5 Pro",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
-
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 1048576,
-			maxTokens: 65536,  
+			maxTokens: 65536,
 		} satisfies Model<"anthropic-messages">,
 		"google/gemini-3-flash": {
 			id: "google/gemini-3-flash",
@@ -13258,7 +11974,7 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.5,
-				output: 3,  
+				output: 3,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
 			},
@@ -13272,7 +11988,7 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 2,
 				output: 12,
@@ -13281,33 +11997,30 @@ export const MODELS = {
 			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"google/gemini-3.1-flash-lite-preview": {
 			id: "google/gemini-3.1-flash-lite-preview",
 			name: "Gemini 3.1 Flash Lite Preview",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
+			cost: {
 				input: 0.25,
 				output: 1.5,
 				cacheRead: 0.03,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1000000,
 			maxTokens: 65000,
-		} satisfies Model<"anthropic-messages">, 
-
+		} satisfies Model<"anthropic-messages">,
 		"google/gemini-3.1-pro-preview": {
 			id: "google/gemini-3.1-pro-preview",
-			name: "Gemini 3.1 Pro Preview",   
+			name: "Gemini 3.1 Pro Preview",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh", 
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -13322,49 +12035,45 @@ export const MODELS = {
 		"google/gemma-4-26b-a4b-it": {
 			id: "google/gemma-4-26b-a4b-it",
 			name: "Gemma 4 26B A4B IT",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.13,
 				output: 0.39999999999999997,
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 262144,  
+			contextWindow: 262144,
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
 		"google/gemma-4-31b-it": {
 			id: "google/gemma-4-31b-it",
 			name: "Gemma 4 31B IT",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 0.14,
 				output: 0.39999999999999997,
 				cacheRead: 0,
 				cacheWrite: 0,
-			},   
-			contextWindow: 262144,   
-			maxTokens: 131072, 
+			},
+			contextWindow: 262144,
+			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
-		"inception/mercury-2": {  
+		"inception/mercury-2": {
 			id: "inception/mercury-2",
 			name: "Mercury 2",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
 				input: 0.25,
 				output: 0.75,
@@ -13375,18 +12084,14 @@ export const MODELS = {
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"inception/mercury-coder-small": {
-
 			id: "inception/mercury-coder-small",
-
 			name: "Mercury Coder Small Beta",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
-
 				input: 0.25,
 				output: 1,
 				cacheRead: 0,
@@ -13397,7 +12102,6 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"kwaipilot/kat-coder-pro-v2": {
 			id: "kwaipilot/kat-coder-pro-v2",
-
 			name: "Kat Coder Pro V2",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -13405,10 +12109,8 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0.3,
 				output: 1.2,
-
 				cacheRead: 0.06,
 				cacheWrite: 0,
 			},
@@ -13417,43 +12119,39 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"meituan/longcat-flash-chat": {
 			id: "meituan/longcat-flash-chat",
-			name: "LongCat Flash Chat",  
+			name: "LongCat Flash Chat",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh", 
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 0,
 				output: 0,
-				cacheRead: 0,   
-				cacheWrite: 0,  
+				cacheRead: 0,
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
-		"meta/llama-3.1-70b": {   
+		"meta/llama-3.1-70b": {
 			id: "meta/llama-3.1-70b",
 			name: "Llama 3.1 70B Instruct",
-
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.72,
 				output: 0.72,
-
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,  
+			contextWindow: 128000,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
-		"meta/llama-3.1-8b": { 
-
+		"meta/llama-3.1-8b": {
 			id: "meta/llama-3.1-8b",
 			name: "Llama 3.1 8B Instruct",
 			api: "anthropic-messages",
@@ -13463,20 +12161,18 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.22,
-				output: 0.22,  
+				output: 0.22,
 				cacheRead: 0,
-				cacheWrite: 0,  
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 128000,
 			maxTokens: 8192,
-
 		} satisfies Model<"anthropic-messages">,
 		"meta/llama-3.2-11b": {
 			id: "meta/llama-3.2-11b",
 			name: "Llama 3.2 11B Vision Instruct",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
@@ -13484,7 +12180,6 @@ export const MODELS = {
 				input: 0.16,
 				output: 0.16,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -13501,7 +12196,6 @@ export const MODELS = {
 			cost: {
 				input: 0.72,
 				output: 0.72,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -13517,7 +12211,6 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
 				input: 0.72,
 				output: 0.72,
 				cacheRead: 0,
@@ -13528,36 +12221,32 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"meta/llama-4-maverick": {
 			id: "meta/llama-4-maverick",
-			name: "Llama 4 Maverick 17B Instruct",  
+			name: "Llama 4 Maverick 17B Instruct",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",  
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-				input: 0.24, 
-
+				input: 0.24,
 				output: 0.9700000000000001,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
-
-		"meta/llama-4-scout": {   
+		"meta/llama-4-scout": {
 			id: "meta/llama-4-scout",
-			name: "Llama 4 Scout 17B Instruct", 
+			name: "Llama 4 Scout 17B Instruct",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.16999999999999998,
-				output: 0.66,  
+				output: 0.66,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -13565,21 +12254,18 @@ export const MODELS = {
 			maxTokens: 8192,
 		} satisfies Model<"anthropic-messages">,
 		"minimax/minimax-m2": {
-			id: "minimax/minimax-m2",   
-
+			id: "minimax/minimax-m2",
 			name: "MiniMax M2",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
-				input: 0.3,   
+				input: 0.3,
 				output: 1.2,
 				cacheRead: 0.03,
-				cacheWrite: 0.375, 
+				cacheWrite: 0.375,
 			},
 			contextWindow: 205000,
 			maxTokens: 205000,
@@ -13608,24 +12294,19 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
-
 			cost: {
 				input: 0.3,
 				output: 2.4,
 				cacheRead: 0.03,
-
 				cacheWrite: 0.375,
 			},
-
 			contextWindow: 204800,
 			maxTokens: 131072,
-
 		} satisfies Model<"anthropic-messages">,
 		"minimax/minimax-m2.5": {
 			id: "minimax/minimax-m2.5",
-			name: "MiniMax M2.5", 
+			name: "MiniMax M2.5",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -13633,41 +12314,34 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0.3,
-
 				output: 1.2,
-
-				cacheRead: 0.03,  
-				cacheWrite: 0.375,
-			},  
-
-			contextWindow: 204800,
-			maxTokens: 131000,
-		} satisfies Model<"anthropic-messages">,
-		"minimax/minimax-m2.5-highspeed": {
-			id: "minimax/minimax-m2.5-highspeed",
-			name: "MiniMax M2.5 High Speed",
-
-			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
-			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,
-			input: ["text"],
-			cost: {
-				input: 0.6,
-				output: 2.4,
-
 				cacheRead: 0.03,
 				cacheWrite: 0.375,
 			},
 			contextWindow: 204800,
 			maxTokens: 131000,
 		} satisfies Model<"anthropic-messages">,
-
+		"minimax/minimax-m2.5-highspeed": {
+			id: "minimax/minimax-m2.5-highspeed",
+			name: "MiniMax M2.5 High Speed",
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
+			baseUrl: "https://ai-gateway.vercel.sh",
+			reasoning: true,
+			input: ["text"],
+			cost: {
+				input: 0.6,
+				output: 2.4,
+				cacheRead: 0.03,
+				cacheWrite: 0.375,
+			},
+			contextWindow: 204800,
+			maxTokens: 131000,
+		} satisfies Model<"anthropic-messages">,
 		"minimax/minimax-m2.7": {
 			id: "minimax/minimax-m2.7",
 			name: "Minimax M2.7",
-
-			api: "anthropic-messages",  
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
@@ -13676,39 +12350,34 @@ export const MODELS = {
 				input: 0.3,
 				output: 1.2,
 				cacheRead: 0.06,
-
 				cacheWrite: 0.375,
-			},  
+			},
 			contextWindow: 204800,
 			maxTokens: 131000,
-		} satisfies Model<"anthropic-messages">, 
+		} satisfies Model<"anthropic-messages">,
 		"minimax/minimax-m2.7-highspeed": {
 			id: "minimax/minimax-m2.7-highspeed",
 			name: "MiniMax M2.7 High Speed",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 0.6,
-				output: 2.4,   
-				cacheRead: 0.06,  
+				output: 2.4,
+				cacheRead: 0.06,
 				cacheWrite: 0.375,
 			},
-			contextWindow: 204800,  
+			contextWindow: 204800,
 			maxTokens: 131100,
-
 		} satisfies Model<"anthropic-messages">,
 		"mistral/codestral": {
 			id: "mistral/codestral",
 			name: "Mistral Codestral",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -13724,77 +12393,66 @@ export const MODELS = {
 			id: "mistral/devstral-2",
 			name: "Devstral 2",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway", 
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: false,   
+			reasoning: false,
 			input: ["text"],
-
 			cost: {
-
 				input: 0.39999999999999997,
-				output: 2,  
+				output: 2,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 256000,
-		} satisfies Model<"anthropic-messages">,  
-
+		} satisfies Model<"anthropic-messages">,
 		"mistral/devstral-small": {
-			id: "mistral/devstral-small",   
-			name: "Devstral Small 1.1",  
+			id: "mistral/devstral-small",
+			name: "Devstral Small 1.1",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
-
 			cost: {
-
 				input: 0.09999999999999999,
 				output: 0.3,
-				cacheRead: 0,   
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
 		"mistral/devstral-small-2": {
-
 			id: "mistral/devstral-small-2",
-			name: "Devstral Small 2", 
-			api: "anthropic-messages",  
+			name: "Devstral Small 2",
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 0.09999999999999999,
-				output: 0.3,  
+				output: 0.3,
 				cacheRead: 0,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 256000,
 			maxTokens: 256000,
 		} satisfies Model<"anthropic-messages">,
-
-		"mistral/ministral-3b": {  
+		"mistral/ministral-3b": {
 			id: "mistral/ministral-3b",
 			name: "Ministral 3B",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: false,   
-
-			input: ["text"], 
-
+			reasoning: false,
+			input: ["text"],
 			cost: {
 				input: 0.09999999999999999,
 				output: 0.09999999999999999,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 128000,
 			maxTokens: 4000,
@@ -13805,7 +12463,6 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -13816,11 +12473,10 @@ export const MODELS = {
 			},
 			contextWindow: 128000,
 			maxTokens: 4000,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"mistral/mistral-medium": {
 			id: "mistral/mistral-medium",
 			name: "Mistral Medium 3.1",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -13828,16 +12484,13 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.39999999999999997,
-
 				output: 2,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 64000,
 		} satisfies Model<"anthropic-messages">,
-
 		"mistral/mistral-small": {
 			id: "mistral/mistral-small",
 			name: "Mistral Small",
@@ -13846,10 +12499,9 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 0.09999999999999999,
 				output: 0.3,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -13862,18 +12514,14 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
-
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.15,
-
 				output: 0.15,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 128000,
 			maxTokens: 4000,
 		} satisfies Model<"anthropic-messages">,
@@ -13882,7 +12530,7 @@ export const MODELS = {
 			name: "Pixtral Large",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",  
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -13897,10 +12545,9 @@ export const MODELS = {
 		"moonshotai/kimi-k2": {
 			id: "moonshotai/kimi-k2",
 			name: "Kimi K2 Instruct",
-			api: "anthropic-messages",   
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -13910,7 +12557,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 131072, 
+			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
 		"moonshotai/kimi-k2-0905": {
 			id: "moonshotai/kimi-k2-0905",
@@ -13928,25 +12575,23 @@ export const MODELS = {
 			},
 			contextWindow: 256000,
 			maxTokens: 128000,
-		} satisfies Model<"anthropic-messages">, 
+		} satisfies Model<"anthropic-messages">,
 		"moonshotai/kimi-k2-thinking": {
 			id: "moonshotai/kimi-k2-thinking",
 			name: "Kimi K2 Thinking",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,   
-			input: ["text"], 
-			cost: {   
-
-				input: 0.6,   
+			reasoning: true,
+			input: ["text"],
+			cost: {
+				input: 0.6,
 				output: 2.5,
-				cacheRead: 0.15,   
+				cacheRead: 0.15,
 				cacheWrite: 0,
-
-			},   
+			},
 			contextWindow: 262114,
-			maxTokens: 262114,   
+			maxTokens: 262114,
 		} satisfies Model<"anthropic-messages">,
 		"moonshotai/kimi-k2-thinking-turbo": {
 			id: "moonshotai/kimi-k2-thinking-turbo",
@@ -13954,9 +12599,7 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 1.15,
@@ -13964,14 +12607,12 @@ export const MODELS = {
 				cacheRead: 0.15,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 262114,
 			maxTokens: 262114,
 		} satisfies Model<"anthropic-messages">,
 		"moonshotai/kimi-k2-turbo": {
 			id: "moonshotai/kimi-k2-turbo",
-			name: "Kimi K2 Turbo",  
-
+			name: "Kimi K2 Turbo",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -13981,34 +12622,30 @@ export const MODELS = {
 				input: 1.15,
 				output: 8,
 				cacheRead: 0.15,
-
 				cacheWrite: 0,
 			},
-			contextWindow: 256000,   
-
+			contextWindow: 256000,
 			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
 		"moonshotai/kimi-k2.5": {
 			id: "moonshotai/kimi-k2.5",
 			name: "Kimi K2.5",
-			api: "anthropic-messages", 
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
-
 				input: 0.6,
 				output: 3,
 				cacheRead: 0.09999999999999999,
 				cacheWrite: 0,
 			},
 			contextWindow: 262114,
-			maxTokens: 262114,   
+			maxTokens: 262114,
 		} satisfies Model<"anthropic-messages">,
-
 		"moonshotai/kimi-k2.6": {
-			id: "moonshotai/kimi-k2.6",   
+			id: "moonshotai/kimi-k2.6",
 			name: "Kimi K2.6",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -14016,78 +12653,71 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.95,  
+				input: 0.95,
 				output: 4,
 				cacheRead: 0.16,
 				cacheWrite: 0,
 			},
-			contextWindow: 262000,  
+			contextWindow: 262000,
 			maxTokens: 262000,
 		} satisfies Model<"anthropic-messages">,
 		"nvidia/nemotron-nano-12b-v2-vl": {
 			id: "nvidia/nemotron-nano-12b-v2-vl",
 			name: "Nvidia Nemotron Nano 12B V2 VL",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway", 
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
 				output: 0.6,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 131072,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"nvidia/nemotron-nano-9b-v2": {
 			id: "nvidia/nemotron-nano-9b-v2",
 			name: "Nvidia Nemotron Nano 9B V2",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",  
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text"], 
+			input: ["text"],
 			cost: {
 				input: 0.06,
-
 				output: 0.22999999999999998,
-				cacheRead: 0, 
+				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-4-turbo": {
-			id: "openai/gpt-4-turbo",  
+			id: "openai/gpt-4-turbo",
 			name: "GPT-4 Turbo",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 10,
 				output: 30,
 				cacheRead: 0,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 4096,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-4.1": {
-
 			id: "openai/gpt-4.1",
 			name: "GPT-4.1",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
-			baseUrl: "https://ai-gateway.vercel.sh",   
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -14097,11 +12727,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 1047576,
-
-			maxTokens: 32768, 
+			maxTokens: 32768,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-4.1-mini": {
-
 			id: "openai/gpt-4.1-mini",
 			name: "GPT-4.1 mini",
 			api: "anthropic-messages",
@@ -14109,9 +12737,8 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
-				input: 0.39999999999999997,   
+				input: 0.39999999999999997,
 				output: 1.5999999999999999,
 				cacheRead: 0.09999999999999999,
 				cacheWrite: 0,
@@ -14122,45 +12749,34 @@ export const MODELS = {
 		"openai/gpt-4.1-nano": {
 			id: "openai/gpt-4.1-nano",
 			name: "GPT-4.1 nano",
-
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.09999999999999999,
-
 				output: 0.39999999999999997,
 				cacheRead: 0.024999999999999998,
 				cacheWrite: 0,
 			},
-			contextWindow: 1047576,   
-			maxTokens: 32768,   
+			contextWindow: 1047576,
+			maxTokens: 32768,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-4o": {
 			id: "openai/gpt-4o",
-			name: "GPT-4o",   
+			name: "GPT-4o",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: false, 
-
+			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 2.5,
-
 				output: 10,
 				cacheRead: 1.25,
 				cacheWrite: 0,
-
-			},   
+			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
@@ -14168,30 +12784,25 @@ export const MODELS = {
 			id: "openai/gpt-4o-mini",
 			name: "GPT-4o mini",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
-				input: 0.15, 
+				input: 0.15,
 				output: 0.6,
 				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 16384,   
+			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
-
 		"openai/gpt-5": {
 			id: "openai/gpt-5",
 			name: "GPT-5",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
@@ -14203,40 +12814,37 @@ export const MODELS = {
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
-		"openai/gpt-5-chat": { 
+		"openai/gpt-5-chat": {
 			id: "openai/gpt-5-chat",
 			name: "GPT 5 Chat",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 1.25,   
+				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
-		"openai/gpt-5-codex": {   
-
+		"openai/gpt-5-codex": {
 			id: "openai/gpt-5-codex",
 			name: "GPT-5-Codex",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
-
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
@@ -14249,11 +12857,10 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 0.25,  
-				output: 2,   
+				input: 0.25,
+				output: 2,
 				cacheRead: 0.024999999999999998,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
@@ -14268,13 +12875,12 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.049999999999999996,
-
 				output: 0.39999999999999997,
 				cacheRead: 0.005,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-			maxTokens: 128000, 
+			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5-pro": {
 			id: "openai/gpt-5-pro",
@@ -14283,7 +12889,7 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 15,
 				output: 120,
@@ -14291,9 +12897,9 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-			maxTokens: 272000,   
+			maxTokens: 272000,
 		} satisfies Model<"anthropic-messages">,
-		"openai/gpt-5.1-codex": {   
+		"openai/gpt-5.1-codex": {
 			id: "openai/gpt-5.1-codex",
 			name: "GPT-5.1-Codex",
 			api: "anthropic-messages",
@@ -14301,53 +12907,44 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.25,
 				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.1-codex-max": {
 			id: "openai/gpt-5.1-codex-max",
-
 			name: "GPT 5.1 Codex Max",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
-				input: 1.25,  
-
+			cost: {
+				input: 1.25,
 				output: 10,
-				cacheRead: 0.125,   
+				cacheRead: 0.125,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.1-codex-mini": {
-
 			id: "openai/gpt-5.1-codex-mini",
 			name: "GPT 5.1 Codex Mini",
 			api: "anthropic-messages",
-
-			provider: "vercel-ai-gateway",   
-
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.25,
-
 				output: 2,
-				cacheRead: 0.024999999999999998,  
+				cacheRead: 0.024999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
@@ -14355,14 +12952,11 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.1-instant": {
 			id: "openai/gpt-5.1-instant",
-			name: "GPT-5.1 Instant",   
+			name: "GPT-5.1 Instant",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.25,
@@ -14377,7 +12971,7 @@ export const MODELS = {
 			id: "openai/gpt-5.1-thinking",
 			name: "GPT 5.1 Thinking",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway", 
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
@@ -14391,34 +12985,12 @@ export const MODELS = {
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.2": {
-
 			id: "openai/gpt-5.2",
-			name: "GPT 5.2",   
+			name: "GPT 5.2",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"],   
-			cost: {
-
-				input: 1.75,   
-				output: 14,
-				cacheRead: 0.175,
-				cacheWrite: 0,
-
-			},
-
-			contextWindow: 400000,
-			maxTokens: 128000,  
-		} satisfies Model<"anthropic-messages">,
-		"openai/gpt-5.2-chat": {
-			id: "openai/gpt-5.2-chat",
-			name: "GPT 5.2 Chat",
-			api: "anthropic-messages", 
-			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 1.75,
@@ -14426,61 +12998,71 @@ export const MODELS = {
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,  
+			contextWindow: 400000,
+			maxTokens: 128000,
+		} satisfies Model<"anthropic-messages">,
+		"openai/gpt-5.2-chat": {
+			id: "openai/gpt-5.2-chat",
+			name: "GPT 5.2 Chat",
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
+			baseUrl: "https://ai-gateway.vercel.sh",
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
+				input: 1.75,
+				output: 14,
+				cacheRead: 0.175,
+				cacheWrite: 0,
+			},
+			contextWindow: 128000,
 			maxTokens: 16384,
-
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.2-codex": {
 			id: "openai/gpt-5.2-codex",
 			name: "GPT 5.2 Codex",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"], 
-			cost: { 
+			input: ["text", "image"],
+			cost: {
 				input: 1.75,
-				output: 14,  
+				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 400000,
 			maxTokens: 128000,
-		} satisfies Model<"anthropic-messages">,   
+		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.2-pro": {
 			id: "openai/gpt-5.2-pro",
 			name: "GPT 5.2 ",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: {
 				input: 21,
 				output: 168,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
-			contextWindow: 400000,   
-
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.3-chat": {
 			id: "openai/gpt-5.3-chat",
-			name: "GPT-5.3 Chat",  
-			api: "anthropic-messages",  
-			provider: "vercel-ai-gateway", 
+			name: "GPT-5.3 Chat",
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,  
-			input: ["text", "image"],  
-			cost: {   
+			reasoning: true,
+			input: ["text", "image"],
+			cost: {
 				input: 1.75,
-				output: 14,   
+				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
@@ -14488,7 +13070,6 @@ export const MODELS = {
 			maxTokens: 16384,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.3-codex": {
-
 			id: "openai/gpt-5.3-codex",
 			name: "GPT 5.3 Codex",
 			api: "anthropic-messages",
@@ -14496,33 +13077,31 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 1.75,
 				output: 14,
 				cacheRead: 0.175,
 				cacheWrite: 0,
 			},
-			contextWindow: 400000,  
+			contextWindow: 400000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
-
 		"openai/gpt-5.4": {
 			id: "openai/gpt-5.4",
 			name: "GPT 5.4",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 2.5,   
+				input: 2.5,
 				output: 15,
 				cacheRead: 0.25,
 				cacheWrite: 0,
 			},
 			contextWindow: 1050000,
-			maxTokens: 128000,  
+			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.4-mini": {
 			id: "openai/gpt-5.4-mini",
@@ -14530,41 +13109,32 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,   
-
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.75,
-				output: 4.5,   
-
-				cacheRead: 0.075,  
+				output: 4.5,
+				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
-
 		"openai/gpt-5.4-nano": {
-			id: "openai/gpt-5.4-nano",  
-
-			name: "GPT 5.4 Nano", 
-			api: "anthropic-messages", 
-
+			id: "openai/gpt-5.4-nano",
+			name: "GPT 5.4 Nano",
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {   
+			cost: {
 				input: 0.19999999999999998,
 				output: 1.25,
 				cacheRead: 0.02,
 				cacheWrite: 0,
-
 			},
-
 			contextWindow: 400000,
-
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/gpt-5.4-pro": {
@@ -14578,7 +13148,6 @@ export const MODELS = {
 			cost: {
 				input: 30,
 				output: 180,
-
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -14593,7 +13162,7 @@ export const MODELS = {
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.049999999999999996,
 				output: 0.19999999999999998,
 				cacheRead: 0,
@@ -14605,12 +13174,10 @@ export const MODELS = {
 		"openai/gpt-oss-safeguard-20b": {
 			id: "openai/gpt-oss-safeguard-20b",
 			name: "GPT OSS Safeguard 20B",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.075,
@@ -14623,15 +13190,14 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"openai/o1": {
 			id: "openai/o1",
-			name: "o1", 
+			name: "o1",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { 
-				input: 15,   
-
+			cost: {
+				input: 15,
 				output: 60,
 				cacheRead: 7.5,
 				cacheWrite: 0,
@@ -14645,28 +13211,25 @@ export const MODELS = {
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-
 				output: 8,
 				cacheRead: 0.5,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
 		"openai/o3-deep-research": {
 			id: "openai/o3-deep-research",
 			name: "o3-deep-research",
-			api: "anthropic-messages",   
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: {
 				input: 10,
 				output: 40,
@@ -14674,16 +13237,13 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-			maxTokens: 100000,  
+			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
-		"openai/o3-mini": {   
-
+		"openai/o3-mini": {
 			id: "openai/o3-mini",
-
-			name: "o3-mini",   
-
-			api: "anthropic-messages",   
-			provider: "vercel-ai-gateway", 
+			name: "o3-mini",
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text"],
@@ -14691,9 +13251,8 @@ export const MODELS = {
 				input: 1.1,
 				output: 4.4,
 				cacheRead: 0.55,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
@@ -14701,14 +13260,12 @@ export const MODELS = {
 			id: "openai/o3-pro",
 			name: "o3 Pro",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 20,
-
 				output: 80,
 				cacheRead: 0,
 				cacheWrite: 0,
@@ -14716,39 +13273,32 @@ export const MODELS = {
 			contextWindow: 200000,
 			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
-
 		"openai/o4-mini": {
 			id: "openai/o4-mini",
 			name: "o4-mini",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
-				input: 1.1,   
+			cost: {
+				input: 1.1,
 				output: 4.4,
 				cacheRead: 0.275,
-
-				cacheWrite: 0, 
+				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
-
 			maxTokens: 100000,
 		} satisfies Model<"anthropic-messages">,
 		"perplexity/sonar": {
 			id: "perplexity/sonar",
-			name: "Sonar",  
+			name: "Sonar",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0,
 				output: 0,
 				cacheRead: 0,
@@ -14758,67 +13308,58 @@ export const MODELS = {
 			maxTokens: 8000,
 		} satisfies Model<"anthropic-messages">,
 		"perplexity/sonar-pro": {
-			id: "perplexity/sonar-pro",  
+			id: "perplexity/sonar-pro",
 			name: "Sonar Pro",
-			api: "anthropic-messages",  
-			provider: "vercel-ai-gateway",  
+			api: "anthropic-messages",
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0,
-				output: 0, 
+				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 8000,
-
 		} satisfies Model<"anthropic-messages">,
-		"prime-intellect/intellect-3": {   
+		"prime-intellect/intellect-3": {
 			id: "prime-intellect/intellect-3",
 			name: "INTELLECT 3",
-
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
-
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.19999999999999998,  
+				input: 0.19999999999999998,
 				output: 1.1,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 131072, 
+			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
-
 		"xai/grok-3": {
 			id: "xai/grok-3",
 			name: "Grok 3 Beta",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh", 
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 3,
 				output: 15,
 				cacheRead: 0.75,
-				cacheWrite: 0,  
-
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
-
 		"xai/grok-3-fast": {
 			id: "xai/grok-3-fast",
-
 			name: "Grok 3 Fast Beta",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -14833,12 +13374,12 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 131072,
-		} satisfies Model<"anthropic-messages">,  
+		} satisfies Model<"anthropic-messages">,
 		"xai/grok-3-mini": {
 			id: "xai/grok-3-mini",
-			name: "Grok 3 Mini Beta", 
+			name: "Grok 3 Mini Beta",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text"],
@@ -14847,20 +13388,17 @@ export const MODELS = {
 				output: 0.5,
 				cacheRead: 0.075,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-3-mini-fast": {
-			id: "xai/grok-3-mini-fast",   
+			id: "xai/grok-3-mini-fast",
 			name: "Grok 3 Mini Fast Beta",
-
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 0.6,
@@ -14868,10 +13406,9 @@ export const MODELS = {
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072,   
+			contextWindow: 131072,
 			maxTokens: 131072,
 		} satisfies Model<"anthropic-messages">,
-
 		"xai/grok-4": {
 			id: "xai/grok-4",
 			name: "Grok 4",
@@ -14896,13 +13433,13 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
 				output: 0.5,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 2000000,
 			maxTokens: 256000,
 		} satisfies Model<"anthropic-messages">,
@@ -14911,26 +13448,25 @@ export const MODELS = {
 			name: "Grok 4 Fast Reasoning",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",  
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
 				output: 0.5,
 				cacheRead: 0.049999999999999996,
-				cacheWrite: 0,  
+				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-
 			maxTokens: 256000,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.1-fast-non-reasoning": {
 			id: "xai/grok-4.1-fast-non-reasoning",
 			name: "Grok 4.1 Fast Non-Reasoning",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",   
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 0.19999999999999998,
@@ -14939,39 +13475,34 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-			maxTokens: 30000, 
-		} satisfies Model<"anthropic-messages">,   
+			maxTokens: 30000,
+		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.1-fast-reasoning": {
 			id: "xai/grok-4.1-fast-reasoning",
-
-			name: "Grok 4.1 Fast Reasoning", 
+			name: "Grok 4.1 Fast Reasoning",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.19999999999999998,
-				output: 0.5,  
+				output: 0.5,
 				cacheRead: 0.049999999999999996,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 2000000,
 			maxTokens: 30000,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.20-multi-agent": {
 			id: "xai/grok-4.20-multi-agent",
 			name: "Grok 4.20 Multi-Agent",
-
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway", 
-
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
-			cost: {  
+			cost: {
 				input: 2,
 				output: 6,
 				cacheRead: 0.19999999999999998,
@@ -14982,7 +13513,7 @@ export const MODELS = {
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.20-multi-agent-beta": {
 			id: "xai/grok-4.20-multi-agent-beta",
-			name: "Grok 4.20 Multi Agent Beta",  
+			name: "Grok 4.20 Multi Agent Beta",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -14990,13 +13521,12 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 6, 
-				cacheRead: 0.19999999999999998, 
-
+				output: 6,
+				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-			maxTokens: 2000000,   
+			maxTokens: 2000000,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.20-non-reasoning": {
 			id: "xai/grok-4.20-non-reasoning",
@@ -15009,39 +13539,34 @@ export const MODELS = {
 			cost: {
 				input: 2,
 				output: 6,
-
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
-
 			},
-
 			contextWindow: 2000000,
 			maxTokens: 2000000,
 		} satisfies Model<"anthropic-messages">,
-		"xai/grok-4.20-non-reasoning-beta": {   
+		"xai/grok-4.20-non-reasoning-beta": {
 			id: "xai/grok-4.20-non-reasoning-beta",
 			name: "Grok 4.20 Beta Non-Reasoning",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",   
-			reasoning: false,   
+			baseUrl: "https://ai-gateway.vercel.sh",
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 6, 
+				output: 6,
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 2000000,
 			maxTokens: 2000000,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.20-reasoning": {
-
 			id: "xai/grok-4.20-reasoning",
 			name: "Grok 4.20 Reasoning",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
@@ -15055,8 +13580,7 @@ export const MODELS = {
 			maxTokens: 2000000,
 		} satisfies Model<"anthropic-messages">,
 		"xai/grok-4.20-reasoning-beta": {
-
-			id: "xai/grok-4.20-reasoning-beta",  
+			id: "xai/grok-4.20-reasoning-beta",
 			name: "Grok 4.20 Beta Reasoning",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
@@ -15065,18 +13589,17 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 6,  
+				output: 6,
 				cacheRead: 0.19999999999999998,
-				cacheWrite: 0, 
-			},  
-			contextWindow: 2000000,  
+				cacheWrite: 0,
+			},
+			contextWindow: 2000000,
 			maxTokens: 2000000,
-		} satisfies Model<"anthropic-messages">, 
-		"xai/grok-code-fast-1": {   
+		} satisfies Model<"anthropic-messages">,
+		"xai/grok-code-fast-1": {
 			id: "xai/grok-code-fast-1",
-
 			name: "Grok Code Fast 1",
-			api: "anthropic-messages",   
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
@@ -15085,25 +13608,25 @@ export const MODELS = {
 				input: 0.19999999999999998,
 				output: 1.5,
 				cacheRead: 0.02,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 256000,
 			maxTokens: 256000,
 		} satisfies Model<"anthropic-messages">,
 		"xiaomi/mimo-v2-flash": {
 			id: "xiaomi/mimo-v2-flash",
-			name: "MiMo V2 Flash", 
+			name: "MiMo V2 Flash",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
-				input: 0.09, 
+				input: 0.09,
 				output: 0.29,
 				cacheRead: 0.045,
-				cacheWrite: 0, 
-			},   
+				cacheWrite: 0,
+			},
 			contextWindow: 262144,
 			maxTokens: 32000,
 		} satisfies Model<"anthropic-messages">,
@@ -15120,7 +13643,6 @@ export const MODELS = {
 				output: 3,
 				cacheRead: 0.19999999999999998,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 1000000,
 			maxTokens: 128000,
@@ -15132,7 +13654,6 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.6,
@@ -15140,23 +13661,21 @@ export const MODELS = {
 				cacheRead: 0.11,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000, 
+			contextWindow: 128000,
 			maxTokens: 96000,
 		} satisfies Model<"anthropic-messages">,
 		"zai/glm-4.5-air": {
 			id: "zai/glm-4.5-air",
 			name: "GLM 4.5 Air",
 			api: "anthropic-messages",
-
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.19999999999999998,
 				output: 1.1,
-				cacheRead: 0.03,   
+				cacheRead: 0.03,
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
@@ -15167,8 +13686,7 @@ export const MODELS = {
 			name: "GLM 4.5V",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh",  
-
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
@@ -15176,7 +13694,7 @@ export const MODELS = {
 				output: 1.7999999999999998,
 				cacheRead: 0.11,
 				cacheWrite: 0,
-			},  
+			},
 			contextWindow: 66000,
 			maxTokens: 16000,
 		} satisfies Model<"anthropic-messages">,
@@ -15189,18 +13707,17 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 0.6,  
+				input: 0.6,
 				output: 2.2,
 				cacheRead: 0.11,
 				cacheWrite: 0,
-
 			},
-			contextWindow: 200000,   
+			contextWindow: 200000,
 			maxTokens: 96000,
 		} satisfies Model<"anthropic-messages">,
 		"zai/glm-4.6v": {
 			id: "zai/glm-4.6v",
-			name: "GLM-4.6V",  
+			name: "GLM-4.6V",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -15209,16 +13726,15 @@ export const MODELS = {
 			cost: {
 				input: 0.3,
 				output: 0.8999999999999999,
-				cacheRead: 0.049999999999999996, 
-				cacheWrite: 0,  
+				cacheRead: 0.049999999999999996,
+				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-
 			maxTokens: 24000,
 		} satisfies Model<"anthropic-messages">,
 		"zai/glm-4.6v-flash": {
 			id: "zai/glm-4.6v-flash",
-			name: "GLM-4.6V-Flash",   
+			name: "GLM-4.6V-Flash",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
@@ -15237,7 +13753,6 @@ export const MODELS = {
 			id: "zai/glm-4.7",
 			name: "GLM 4.7",
 			api: "anthropic-messages",
-
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
@@ -15245,7 +13760,7 @@ export const MODELS = {
 			cost: {
 				input: 2.25,
 				output: 2.75,
-				cacheRead: 2.25,  
+				cacheRead: 2.25,
 				cacheWrite: 0,
 			},
 			contextWindow: 131000,
@@ -15266,39 +13781,34 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 131000,
-		} satisfies Model<"anthropic-messages">,   
-
+		} satisfies Model<"anthropic-messages">,
 		"zai/glm-4.7-flashx": {
 			id: "zai/glm-4.7-flashx",
-			name: "GLM 4.7 FlashX",   
-			api: "anthropic-messages",   
+			name: "GLM 4.7 FlashX",
+			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true,   
-
+			reasoning: true,
 			input: ["text"],
 			cost: {
-
-				input: 0.06,  
+				input: 0.06,
 				output: 0.39999999999999997,
 				cacheRead: 0.01,
 				cacheWrite: 0,
 			},
-
-			contextWindow: 200000,   
+			contextWindow: 200000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
 		"zai/glm-5": {
 			id: "zai/glm-5",
-			name: "GLM 5",   
+			name: "GLM 5",
 			api: "anthropic-messages",
-			provider: "vercel-ai-gateway",  
+			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
-			reasoning: true, 
+			reasoning: true,
 			input: ["text"],
-			cost: { 
+			cost: {
 				input: 1,
 				output: 3.1999999999999997,
 				cacheRead: 0.19999999999999998,
@@ -15319,7 +13829,7 @@ export const MODELS = {
 				input: 1.2,
 				output: 4,
 				cacheRead: 0.24,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 202800,
 			maxTokens: 131100,
@@ -15329,15 +13839,15 @@ export const MODELS = {
 			name: "GLM 5.1",
 			api: "anthropic-messages",
 			provider: "vercel-ai-gateway",
-			baseUrl: "https://ai-gateway.vercel.sh", 
+			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 1.4,
 				output: 4.4,
-				cacheRead: 0.26, 
+				cacheRead: 0.26,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 202752,
 			maxTokens: 202752,
 		} satisfies Model<"anthropic-messages">,
@@ -15348,18 +13858,16 @@ export const MODELS = {
 			provider: "vercel-ai-gateway",
 			baseUrl: "https://ai-gateway.vercel.sh",
 			reasoning: true,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 1.2,
 				output: 4,
-
 				cacheRead: 0.24,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 128000,
 		} satisfies Model<"anthropic-messages">,
-
 	},
 	"xai": {
 		"grok-2": {
@@ -15371,22 +13879,20 @@ export const MODELS = {
 			reasoning: false,
 			input: ["text"],
 			cost: {
-
-				input: 2,  
+				input: 2,
 				output: 10,
 				cacheRead: 2,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
-			maxTokens: 8192,  
+			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"grok-2-1212": {
 			id: "grok-2-1212",
 			name: "Grok 2 (1212)",
 			api: "openai-completions",
 			provider: "xai",
-
-			baseUrl: "https://api.x.ai/v1", 
+			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
@@ -15394,7 +13900,7 @@ export const MODELS = {
 				output: 10,
 				cacheRead: 2,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
@@ -15408,25 +13914,21 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 2,
-
 				output: 10,
 				cacheRead: 2,
-				cacheWrite: 0, 
-
+				cacheWrite: 0,
 			},
-			contextWindow: 131072, 
+			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"grok-2-vision": {
 			id: "grok-2-vision",
 			name: "Grok 2 Vision",
-
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text", "image"],
-
 			cost: {
 				input: 2,
 				output: 10,
@@ -15436,82 +13938,69 @@ export const MODELS = {
 			contextWindow: 8192,
 			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
-
-		"grok-2-vision-1212": {   
+		"grok-2-vision-1212": {
 			id: "grok-2-vision-1212",
 			name: "Grok 2 Vision (1212)",
-
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
 				input: 2,
 				output: 10,
 				cacheRead: 2,
-
 				cacheWrite: 0,
 			},
-
-			contextWindow: 8192,  
-			maxTokens: 4096,   
+			contextWindow: 8192,
+			maxTokens: 4096,
 		} satisfies Model<"openai-completions">,
 		"grok-2-vision-latest": {
 			id: "grok-2-vision-latest",
-			name: "Grok 2 Vision Latest",   
+			name: "Grok 2 Vision Latest",
 			api: "openai-completions",
-
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
-			input: ["text", "image"],   
+			input: ["text", "image"],
 			cost: {
-				input: 2,   
+				input: 2,
 				output: 10,
 				cacheRead: 2,
-
-				cacheWrite: 0,  
-			},  
+				cacheWrite: 0,
+			},
 			contextWindow: 8192,
 			maxTokens: 4096,
-		} satisfies Model<"openai-completions">, 
+		} satisfies Model<"openai-completions">,
 		"grok-3": {
-
 			id: "grok-3",
-
 			name: "Grok 3",
 			api: "openai-completions",
-
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 3,
-
 				output: 15,
 				cacheRead: 0.75,
-
 				cacheWrite: 0,
 			},
-
 			contextWindow: 131072,
 			maxTokens: 8192,
-		} satisfies Model<"openai-completions">, 
+		} satisfies Model<"openai-completions">,
 		"grok-3-fast": {
 			id: "grok-3-fast",
-			name: "Grok 3 Fast", 
+			name: "Grok 3 Fast",
 			api: "openai-completions",
-			provider: "xai",  
+			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text"],
 			cost: {
 				input: 5,
 				output: 25,
-				cacheRead: 1.25,   
-
+				cacheRead: 1.25,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
@@ -15519,12 +14008,11 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"grok-3-fast-latest": {
 			id: "grok-3-fast-latest",
-			name: "Grok 3 Fast Latest",   
+			name: "Grok 3 Fast Latest",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
-
 			input: ["text"],
 			cost: {
 				input: 5,
@@ -15537,28 +14025,25 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"grok-3-latest": {
 			id: "grok-3-latest",
-			name: "Grok 3 Latest", 
+			name: "Grok 3 Latest",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
-
-			reasoning: false,   
-			input: ["text"],  
+			reasoning: false,
+			input: ["text"],
 			cost: {
-				input: 3, 
+				input: 3,
 				output: 15,
-				cacheRead: 0.75,  
+				cacheRead: 0.75,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 131072,
-			maxTokens: 8192,   
+			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"grok-3-mini": {
 			id: "grok-3-mini",
 			name: "Grok 3 Mini",
 			api: "openai-completions",
-
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: true,
@@ -15566,15 +14051,15 @@ export const MODELS = {
 			cost: {
 				input: 0.3,
 				output: 0.5,
-				cacheRead: 0.075,  
+				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
-			contextWindow: 131072, 
+			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
 		"grok-3-mini-fast": {
 			id: "grok-3-mini-fast",
-			name: "Grok 3 Mini Fast",   
+			name: "Grok 3 Mini Fast",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
@@ -15584,8 +14069,7 @@ export const MODELS = {
 				input: 0.6,
 				output: 4,
 				cacheRead: 0.15,
-				cacheWrite: 0,  
-
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 8192,
@@ -15594,26 +14078,22 @@ export const MODELS = {
 			id: "grok-3-mini-fast-latest",
 			name: "Grok 3 Mini Fast Latest",
 			api: "openai-completions",
-
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: true,
 			input: ["text"],
 			cost: {
-
 				input: 0.6,
 				output: 4,
 				cacheRead: 0.15,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 131072,
 			maxTokens: 8192,
 		} satisfies Model<"openai-completions">,
-
 		"grok-3-mini-latest": {
 			id: "grok-3-mini-latest",
-			name: "Grok 3 Mini Latest",  
+			name: "Grok 3 Mini Latest",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
@@ -15622,7 +14102,7 @@ export const MODELS = {
 			cost: {
 				input: 0.3,
 				output: 0.5,
-				cacheRead: 0.075, 
+				cacheRead: 0.075,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
@@ -15636,19 +14116,14 @@ export const MODELS = {
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: true,
 			input: ["text"],
-
 			cost: {
-
 				input: 3,
 				output: 15,
 				cacheRead: 0.75,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 256000,
-
 			maxTokens: 64000,
-
 		} satisfies Model<"openai-completions">,
 		"grok-4-1-fast": {
 			id: "grok-4-1-fast",
@@ -15661,16 +14136,15 @@ export const MODELS = {
 			cost: {
 				input: 0.2,
 				output: 0.5,
-				cacheRead: 0.05,  
+				cacheRead: 0.05,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
 			maxTokens: 30000,
-
 		} satisfies Model<"openai-completions">,
 		"grok-4-1-fast-non-reasoning": {
 			id: "grok-4-1-fast-non-reasoning",
-			name: "Grok 4.1 Fast (Non-Reasoning)",   
+			name: "Grok 4.1 Fast (Non-Reasoning)",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
@@ -15678,7 +14152,7 @@ export const MODELS = {
 			input: ["text", "image"],
 			cost: {
 				input: 0.2,
-				output: 0.5,  
+				output: 0.5,
 				cacheRead: 0.05,
 				cacheWrite: 0,
 			},
@@ -15689,18 +14163,17 @@ export const MODELS = {
 			id: "grok-4-fast",
 			name: "Grok 4 Fast",
 			api: "openai-completions",
-			provider: "xai",   
+			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: {
 				input: 0.2,
 				output: 0.5,
 				cacheRead: 0.05,
 				cacheWrite: 0,
 			},
-			contextWindow: 2000000, 
+			contextWindow: 2000000,
 			maxTokens: 30000,
 		} satisfies Model<"openai-completions">,
 		"grok-4-fast-non-reasoning": {
@@ -15710,70 +14183,62 @@ export const MODELS = {
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
-
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.2,
 				output: 0.5,
 				cacheRead: 0.05,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 2000000,
 			maxTokens: 30000,
 		} satisfies Model<"openai-completions">,
 		"grok-4.20-0309-non-reasoning": {
-			id: "grok-4.20-0309-non-reasoning", 
+			id: "grok-4.20-0309-non-reasoning",
 			name: "Grok 4.20 (Non-Reasoning)",
 			api: "openai-completions",
-
 			provider: "xai",
-			baseUrl: "https://api.x.ai/v1",  
+			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
 				output: 6,
-
 				cacheRead: 0.2,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
 			maxTokens: 30000,
 		} satisfies Model<"openai-completions">,
-
 		"grok-4.20-0309-reasoning": {
 			id: "grok-4.20-0309-reasoning",
-			name: "Grok 4.20 (Reasoning)",  
+			name: "Grok 4.20 (Reasoning)",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				input: 2,
-				output: 6, 
+				output: 6,
 				cacheRead: 0.2,
 				cacheWrite: 0,
 			},
 			contextWindow: 2000000,
-
 			maxTokens: 30000,
 		} satisfies Model<"openai-completions">,
 		"grok-beta": {
 			id: "grok-beta",
-			name: "Grok Beta", 
+			name: "Grok Beta",
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
 			reasoning: false,
 			input: ["text"],
-			cost: {  
+			cost: {
 				input: 5,
 				output: 15,
-
-				cacheRead: 5,   
+				cacheRead: 5,
 				cacheWrite: 0,
 			},
 			contextWindow: 131072,
@@ -15781,22 +14246,19 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 		"grok-code-fast-1": {
 			id: "grok-code-fast-1",
-
 			name: "Grok Code Fast 1",
-
 			api: "openai-completions",
 			provider: "xai",
-			baseUrl: "https://api.x.ai/v1",   
-
+			baseUrl: "https://api.x.ai/v1",
 			reasoning: true,
 			input: ["text"],
-			cost: {   
+			cost: {
 				input: 0.2,
 				output: 1.5,
 				cacheRead: 0.02,
 				cacheWrite: 0,
 			},
-			contextWindow: 256000,   
+			contextWindow: 256000,
 			maxTokens: 10000,
 		} satisfies Model<"openai-completions">,
 		"grok-vision-beta": {
@@ -15805,11 +14267,11 @@ export const MODELS = {
 			api: "openai-completions",
 			provider: "xai",
 			baseUrl: "https://api.x.ai/v1",
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: {
 				input: 5,
-				output: 15,  
+				output: 15,
 				cacheRead: 5,
 				cacheWrite: 0,
 			},
@@ -15818,12 +14280,11 @@ export const MODELS = {
 		} satisfies Model<"openai-completions">,
 	},
 	"zai": {
-
-		"glm-4.5": {  
+		"glm-4.5": {
 			id: "glm-4.5",
 			name: "GLM-4.5",
-			api: "openai-completions", 
-			provider: "zai",  
+			api: "openai-completions",
+			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai"},
 			reasoning: true,
@@ -15836,23 +14297,21 @@ export const MODELS = {
 			},
 			contextWindow: 131072,
 			maxTokens: 98304,
-
 		} satisfies Model<"openai-completions">,
 		"glm-4.5-air": {
 			id: "glm-4.5-air",
-			name: "GLM-4.5-Air",  
+			name: "GLM-4.5-Air",
 			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai"},
-			reasoning: true,   
+			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.2,
-
 				output: 1.1,
 				cacheRead: 0.03,
-				cacheWrite: 0,   
+				cacheWrite: 0,
 			},
 			contextWindow: 131072,
 			maxTokens: 98304,
@@ -15865,11 +14324,10 @@ export const MODELS = {
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai"},
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
-				input: 0, 
-				output: 0,   
+				input: 0,
+				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
@@ -15877,42 +14335,36 @@ export const MODELS = {
 			maxTokens: 98304,
 		} satisfies Model<"openai-completions">,
 		"glm-4.5v": {
-			id: "glm-4.5v",   
+			id: "glm-4.5v",
 			name: "GLM-4.5V",
 			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai"},
-			reasoning: true,  
-
+			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 0.6,
 				output: 1.8,
 				cacheRead: 0,
 				cacheWrite: 0,
-
 			},
-
 			contextWindow: 64000,
 			maxTokens: 16384,
 		} satisfies Model<"openai-completions">,
 		"glm-4.6": {
-			id: "glm-4.6",   
+			id: "glm-4.6",
 			name: "GLM-4.6",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
-			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},  
-
+			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},
 			reasoning: true,
 			input: ["text"],
 			cost: {
 				input: 0.6,
-				output: 2.2, 
-				cacheRead: 0.11, 
-
+				output: 2.2,
+				cacheRead: 0.11,
 				cacheWrite: 0,
 			},
 			contextWindow: 204800,
@@ -15931,21 +14383,18 @@ export const MODELS = {
 				input: 0.3,
 				output: 0.9,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
 			maxTokens: 32768,
-		} satisfies Model<"openai-completions">,  
-
+		} satisfies Model<"openai-completions">,
 		"glm-4.7": {
 			id: "glm-4.7",
 			name: "GLM-4.7",
-
-			api: "openai-completions", 
+			api: "openai-completions",
 			provider: "zai",
-			baseUrl: "https://api.z.ai/api/coding/paas/v4", 
-			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true}, 
+			baseUrl: "https://api.z.ai/api/coding/paas/v4",
+			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},
 			reasoning: true,
 			input: ["text"],
 			cost: {
@@ -15953,14 +14402,13 @@ export const MODELS = {
 				output: 2.2,
 				cacheRead: 0.11,
 				cacheWrite: 0,
-			},   
+			},
 			contextWindow: 204800,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"glm-4.7-flash": {
 			id: "glm-4.7-flash",
 			name: "GLM-4.7-Flash",
-
 			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
@@ -15969,45 +14417,40 @@ export const MODELS = {
 			input: ["text"],
 			cost: {
 				input: 0,
-
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
 			maxTokens: 131072,
-		} satisfies Model<"openai-completions">,   
+		} satisfies Model<"openai-completions">,
 		"glm-4.7-flashx": {
 			id: "glm-4.7-flashx",
 			name: "GLM-4.7-FlashX",
 			api: "openai-completions",
 			provider: "zai",
-
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},
 			reasoning: true,
-
 			input: ["text"],
 			cost: {
 				input: 0.07,
-				output: 0.4, 
+				output: 0.4,
 				cacheRead: 0.01,
 				cacheWrite: 0,
-
 			},
 			contextWindow: 200000,
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
 		"glm-5": {
 			id: "glm-5",
-			name: "GLM-5",  
-			api: "openai-completions",   
+			name: "GLM-5",
+			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},
-
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
 				input: 1,
 				output: 3.2,
@@ -16038,7 +14481,6 @@ export const MODELS = {
 		"glm-5.1": {
 			id: "glm-5.1",
 			name: "GLM-5.1",
-
 			api: "openai-completions",
 			provider: "zai",
 			baseUrl: "https://api.z.ai/api/coding/paas/v4",
@@ -16046,23 +14488,20 @@ export const MODELS = {
 			reasoning: true,
 			input: ["text"],
 			cost: {
-				input: 1.4, 
-
+				input: 1.4,
 				output: 4.4,
 				cacheRead: 0.26,
 				cacheWrite: 0,
 			},
-
 			contextWindow: 200000,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-		"glm-5v-turbo": {   
+		"glm-5v-turbo": {
 			id: "glm-5v-turbo",
 			name: "glm-5v-turbo",
-			api: "openai-completions",  
+			api: "openai-completions",
 			provider: "zai",
-			baseUrl: "https://api.z.ai/api/coding/paas/v4", 
+			baseUrl: "https://api.z.ai/api/coding/paas/v4",
 			compat: {"supportsDeveloperRole":false,"thinkingFormat":"zai","zaiToolStream":true},
 			reasoning: true,
 			input: ["text", "image"],
@@ -16073,9 +14512,7 @@ export const MODELS = {
 				cacheWrite: 0,
 			},
 			contextWindow: 200000,
-
 			maxTokens: 131072,
 		} satisfies Model<"openai-completions">,
-
 	},
 } as const;

@@ -1,10 +1,9 @@
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "fs";   
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "fs";
 import ignore from "ignore";
 import { homedir } from "os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "path";
 import { CONFIG_DIR_NAME, getAgentDir } from "../config.js";
 import { parseFrontmatter } from "../utils/frontmatter.js";
-
 import type { ResourceDiagnostic } from "./diagnostics.js";
 import { createSyntheticSourceInfo, type SourceInfo } from "./source-info.js";
 
@@ -24,15 +23,13 @@ function toPosixPath(p: string): string {
 
 function prefixIgnorePattern(line: string, prefix: string): string | null {
 	const trimmed = line.trim();
-	if (!trimmed) return null; 
+	if (!trimmed) return null;
 	if (trimmed.startsWith("#") && !trimmed.startsWith("\\#")) return null;
 
 	let pattern = line;
-
 	let negated = false;
 
 	if (pattern.startsWith("!")) {
-
 		negated = true;
 		pattern = pattern.slice(1);
 	} else if (pattern.startsWith("\\!")) {
@@ -40,7 +37,6 @@ function prefixIgnorePattern(line: string, prefix: string): string | null {
 	}
 
 	if (pattern.startsWith("/")) {
-
 		pattern = pattern.slice(1);
 	}
 
@@ -56,8 +52,7 @@ function addIgnoreRules(ig: IgnoreMatcher, dir: string, rootDir: string): void {
 		const ignorePath = join(dir, filename);
 		if (!existsSync(ignorePath)) continue;
 		try {
-
-			const content = readFileSync(ignorePath, "utf-8");  
+			const content = readFileSync(ignorePath, "utf-8");
 			const patterns = content
 				.split(/\r?\n/)
 				.map((line) => prefixIgnorePattern(line, prefix))
@@ -65,12 +60,11 @@ function addIgnoreRules(ig: IgnoreMatcher, dir: string, rootDir: string): void {
 			if (patterns.length > 0) {
 				ig.add(patterns);
 			}
-
 		} catch {}
 	}
 }
 
-export interface SkillFrontmatter {  
+export interface SkillFrontmatter {
 	name?: string;
 	description?: string;
 	"disable-model-invocation"?: boolean;
@@ -79,7 +73,6 @@ export interface SkillFrontmatter {
 
 export interface Skill {
 	name: string;
-
 	description: string;
 	filePath: string;
 	baseDir: string;
@@ -92,9 +85,9 @@ export interface LoadSkillsResult {
 	diagnostics: ResourceDiagnostic[];
 }
 
-/** 
- * Validate skill name per Agent Skills spec. 
- * Returns array of validation error messages (empty if valid). 
+/**
+ * Validate skill name per Agent Skills spec.
+ * Returns array of validation error messages (empty if valid).
  */
 function validateName(name: string, parentDirName: string): string[] {
 	const errors: string[] = [];
@@ -105,11 +98,10 @@ function validateName(name: string, parentDirName: string): string[] {
 
 	if (name.length > MAX_NAME_LENGTH) {
 		errors.push(`name exceeds ${MAX_NAME_LENGTH} characters (${name.length})`);
-
 	}
 
 	if (!/^[a-z0-9-]+$/.test(name)) {
-		errors.push(`name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)`);   
+		errors.push(`name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)`);
 	}
 
 	if (name.startsWith("-") || name.endsWith("-")) {
@@ -117,12 +109,11 @@ function validateName(name: string, parentDirName: string): string[] {
 	}
 
 	if (name.includes("--")) {
-		errors.push(`name must not contain consecutive hyphens`);  
+		errors.push(`name must not contain consecutive hyphens`);
 	}
 
 	return errors;
-
-}  
+}
 
 /**
  * Validate description per Agent Skills spec.
@@ -132,57 +123,48 @@ function validateDescription(description: string | undefined): string[] {
 
 	if (!description || description.trim() === "") {
 		errors.push("description is required");
-
 	} else if (description.length > MAX_DESCRIPTION_LENGTH) {
 		errors.push(`description exceeds ${MAX_DESCRIPTION_LENGTH} characters (${description.length})`);
-
 	}
 
 	return errors;
-
 }
 
 export interface LoadSkillsFromDirOptions {
 	/** Directory to scan for skills */
 	dir: string;
-
-	/** Source identifier for these skills */   
+	/** Source identifier for these skills */
 	source: string;
-}   
+}
 
-function createSkillSourceInfo(filePath: string, baseDir: string, source: string): SourceInfo {  
-	switch (source) {  
+function createSkillSourceInfo(filePath: string, baseDir: string, source: string): SourceInfo {
+	switch (source) {
 		case "user":
 			return createSyntheticSourceInfo(filePath, {
 				source: "local",
-				scope: "user",   
+				scope: "user",
 				baseDir,
-			});   
+			});
 		case "project":
 			return createSyntheticSourceInfo(filePath, {
-
 				source: "local",
 				scope: "project",
-				baseDir,  
+				baseDir,
 			});
 		case "path":
-			return createSyntheticSourceInfo(filePath, { 
-
+			return createSyntheticSourceInfo(filePath, {
 				source: "local",
 				baseDir,
 			});
-
 		default:
-
 			return createSyntheticSourceInfo(filePath, { source, baseDir });
 	}
 }
 
 /**
  * Load skills from a directory.
-
  *
- * Discovery rules:  
+ * Discovery rules:
  * - if a directory contains SKILL.md, treat it as a skill root and do not recurse further
  * - otherwise, load direct .md children in the root
  * - recurse into subdirectories to find SKILL.md
@@ -190,20 +172,17 @@ function createSkillSourceInfo(filePath: string, baseDir: string, source: string
 export function loadSkillsFromDir(options: LoadSkillsFromDirOptions): LoadSkillsResult {
 	const { dir, source } = options;
 	return loadSkillsFromDirInternal(dir, source, true);
-
 }
 
-function loadSkillsFromDirInternal(  
+function loadSkillsFromDirInternal(
 	dir: string,
 	source: string,
-
 	includeRootFiles: boolean,
 	ignoreMatcher?: IgnoreMatcher,
 	rootDir?: string,
-
 ): LoadSkillsResult {
 	const skills: Skill[] = [];
-	const diagnostics: ResourceDiagnostic[] = [];  
+	const diagnostics: ResourceDiagnostic[] = [];
 
 	if (!existsSync(dir)) {
 		return { skills, diagnostics };
@@ -228,8 +207,7 @@ function loadSkillsFromDirInternal(
 				try {
 					isFile = statSync(fullPath).isFile();
 				} catch {
-
-					continue;  
+					continue;
 				}
 			}
 
@@ -242,8 +220,8 @@ function loadSkillsFromDirInternal(
 			if (result.skill) {
 				skills.push(result.skill);
 			}
-			diagnostics.push(...result.diagnostics);  
-			return { skills, diagnostics }; 
+			diagnostics.push(...result.diagnostics);
+			return { skills, diagnostics };
 		}
 
 		for (const entry of entries) {
@@ -254,13 +232,12 @@ function loadSkillsFromDirInternal(
 			// Skip node_modules to avoid scanning dependencies
 			if (entry.name === "node_modules") {
 				continue;
-			} 
+			}
 
-			const fullPath = join(dir, entry.name);  
+			const fullPath = join(dir, entry.name);
 
-			// For symlinks, check if they point to a directory and follow them   
+			// For symlinks, check if they point to a directory and follow them
 			let isDirectory = entry.isDirectory();
-
 			let isFile = entry.isFile();
 			if (entry.isSymbolicLink()) {
 				try {
@@ -268,10 +245,9 @@ function loadSkillsFromDirInternal(
 					isDirectory = stats.isDirectory();
 					isFile = stats.isFile();
 				} catch {
-
 					// Broken symlink, skip it
 					continue;
-				} 
+				}
 			}
 
 			const relPath = toPosixPath(relative(root, fullPath));
@@ -282,7 +258,6 @@ function loadSkillsFromDirInternal(
 
 			if (isDirectory) {
 				const subResult = loadSkillsFromDirInternal(fullPath, source, false, ig, root);
-
 				skills.push(...subResult.skills);
 				diagnostics.push(...subResult.diagnostics);
 				continue;
@@ -293,13 +268,10 @@ function loadSkillsFromDirInternal(
 			}
 
 			const result = loadSkillFromFile(fullPath, source);
-
 			if (result.skill) {
 				skills.push(result.skill);
-
 			}
 			diagnostics.push(...result.diagnostics);
-
 		}
 	} catch {}
 
@@ -308,20 +280,18 @@ function loadSkillsFromDirInternal(
 
 function loadSkillFromFile(
 	filePath: string,
-
-	source: string, 
+	source: string,
 ): { skill: Skill | null; diagnostics: ResourceDiagnostic[] } {
 	const diagnostics: ResourceDiagnostic[] = [];
 
 	try {
 		const rawContent = readFileSync(filePath, "utf-8");
-		const { frontmatter } = parseFrontmatter<SkillFrontmatter>(rawContent);  
+		const { frontmatter } = parseFrontmatter<SkillFrontmatter>(rawContent);
 		const skillDir = dirname(filePath);
 		const parentDirName = basename(skillDir);
 
 		// Validate description
 		const descErrors = validateDescription(frontmatter.description);
-
 		for (const error of descErrors) {
 			diagnostics.push({ type: "warning", message: error, path: filePath });
 		}
@@ -331,20 +301,18 @@ function loadSkillFromFile(
 
 		// Validate name
 		const nameErrors = validateName(name, parentDirName);
-
 		for (const error of nameErrors) {
 			diagnostics.push({ type: "warning", message: error, path: filePath });
-		}   
+		}
 
 		// Still load the skill even with warnings (unless description is completely missing)
 		if (!frontmatter.description || frontmatter.description.trim() === "") {
 			return { skill: null, diagnostics };
-		} 
+		}
 
 		return {
 			skill: {
-
-				name,  
+				name,
 				description: frontmatter.description,
 				filePath,
 				baseDir: skillDir,
@@ -362,20 +330,16 @@ function loadSkillFromFile(
 
 /**
  * Format skills for inclusion in a system prompt.
- * Uses XML format per Agent Skills standard.  
+ * Uses XML format per Agent Skills standard.
  * See: https://agentskills.io/integrate-skills
  *
  * Skills with disableModelInvocation=true are excluded from the prompt
-
  * (they can only be invoked explicitly via /skill:name commands).
-
  */
-
-export function formatSkillsForPrompt(skills: Skill[]): string {  
+export function formatSkillsForPrompt(skills: Skill[]): string {
 	const visibleSkills = skills.filter((s) => !s.disableModelInvocation);
 
 	if (visibleSkills.length === 0) {
-
 		return "";
 	}
 
@@ -384,7 +348,7 @@ export function formatSkillsForPrompt(skills: Skill[]): string {
 		"Use the read tool to load a skill's file when the task matches its description.",
 		"When a skill file references a relative path, resolve it against the skill directory (parent of SKILL.md / dirname of the path) and use that absolute path in tool commands.",
 		"",
-		"<available_skills>", 
+		"<available_skills>",
 	];
 
 	for (const skill of visibleSkills) {
@@ -401,10 +365,10 @@ export function formatSkillsForPrompt(skills: Skill[]): string {
 }
 
 function escapeXml(str: string): string {
-	return str  
+	return str
 		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")   
-		.replace(/>/g, "&gt;")   
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
 		.replace(/"/g, "&quot;")
 		.replace(/'/g, "&apos;");
 }
@@ -446,18 +410,15 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 	const skillMap = new Map<string, Skill>();
 	const realPathSet = new Set<string>();
 	const allDiagnostics: ResourceDiagnostic[] = [];
-
 	const collisionDiagnostics: ResourceDiagnostic[] = [];
 
 	function addSkills(result: LoadSkillsResult) {
-
 		allDiagnostics.push(...result.diagnostics);
 		for (const skill of result.skills) {
-			// Resolve symlinks to detect duplicate files   
+			// Resolve symlinks to detect duplicate files
 			let realPath: string;
-
 			try {
-				realPath = realpathSync(skill.filePath);   
+				realPath = realpathSync(skill.filePath);
 			} catch {
 				realPath = skill.filePath;
 			}
@@ -465,7 +426,6 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 			// Skip silently if we've already loaded this exact file (via symlink)
 			if (realPathSet.has(realPath)) {
 				continue;
-
 			}
 
 			const existing = skillMap.get(skill.name);
@@ -474,7 +434,6 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 					type: "collision",
 					message: `name "${skill.name}" collision`,
 					path: skill.filePath,
-
 					collision: {
 						resourceType: "skill",
 						name: skill.name,
@@ -482,7 +441,7 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 						loserPath: skill.filePath,
 					},
 				});
-			} else { 
+			} else {
 				skillMap.set(skill.name, skill);
 				realPathSet.add(realPath);
 			}
@@ -490,12 +449,11 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 	}
 
 	if (includeDefaults) {
-		addSkills(loadSkillsFromDirInternal(join(resolvedAgentDir, "skills"), "user", true));  
+		addSkills(loadSkillsFromDirInternal(join(resolvedAgentDir, "skills"), "user", true));
 		addSkills(loadSkillsFromDirInternal(resolve(cwd, CONFIG_DIR_NAME, "skills"), "project", true));
 	}
 
 	const userSkillsDir = join(resolvedAgentDir, "skills");
-
 	const projectSkillsDir = resolve(cwd, CONFIG_DIR_NAME, "skills");
 
 	const isUnderPath = (target: string, root: string): boolean => {
@@ -520,17 +478,15 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 		if (!existsSync(resolvedPath)) {
 			allDiagnostics.push({ type: "warning", message: "skill path does not exist", path: resolvedPath });
 			continue;
-		}  
+		}
 
 		try {
 			const stats = statSync(resolvedPath);
 			const source = getSource(resolvedPath);
-
 			if (stats.isDirectory()) {
 				addSkills(loadSkillsFromDirInternal(resolvedPath, source, true));
 			} else if (stats.isFile() && resolvedPath.endsWith(".md")) {
-
-				const result = loadSkillFromFile(resolvedPath, source);   
+				const result = loadSkillFromFile(resolvedPath, source);
 				if (result.skill) {
 					addSkills({ skills: [result.skill], diagnostics: result.diagnostics });
 				} else {
@@ -541,9 +497,9 @@ export function loadSkills(options: LoadSkillsOptions = {}): LoadSkillsResult {
 			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "failed to read skill path";
-			allDiagnostics.push({ type: "warning", message, path: resolvedPath }); 
-		}   
-	} 
+			allDiagnostics.push({ type: "warning", message, path: resolvedPath });
+		}
+	}
 
 	return {
 		skills: Array.from(skillMap.values()),

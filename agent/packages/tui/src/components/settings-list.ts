@@ -14,7 +14,7 @@ export interface SettingItem {
 	/** Current value to display (right side) */
 	currentValue: string;
 	/** If provided, Enter/Space cycles through these values */
-	values?: string[];  
+	values?: string[];
 	/** If provided, Enter opens this submenu. Receives current value and done callback. */
 	submenu?: (currentValue: string, done: (selectedValue?: string) => void) => Component;
 }
@@ -28,34 +28,29 @@ export interface SettingsListTheme {
 }
 
 export interface SettingsListOptions {
-
 	enableSearch?: boolean;
 }
 
-export class SettingsList implements Component { 
-
+export class SettingsList implements Component {
 	private items: SettingItem[];
 	private filteredItems: SettingItem[];
-
 	private theme: SettingsListTheme;
 	private selectedIndex = 0;
 	private maxVisible: number;
-	private onChange: (id: string, newValue: string) => void;   
+	private onChange: (id: string, newValue: string) => void;
 	private onCancel: () => void;
 	private searchInput?: Input;
 	private searchEnabled: boolean;
 
 	// Submenu state
-
 	private submenuComponent: Component | null = null;
 	private submenuItemIndex: number | null = null;
 
-	constructor(  
+	constructor(
 		items: SettingItem[],
 		maxVisible: number,
 		theme: SettingsListTheme,
-		onChange: (id: string, newValue: string) => void,   
-
+		onChange: (id: string, newValue: string) => void,
 		onCancel: () => void,
 		options: SettingsListOptions = {},
 	) {
@@ -63,22 +58,18 @@ export class SettingsList implements Component {
 		this.filteredItems = items;
 		this.maxVisible = maxVisible;
 		this.theme = theme;
-		this.onChange = onChange;  
+		this.onChange = onChange;
 		this.onCancel = onCancel;
 		this.searchEnabled = options.enableSearch ?? false;
 		if (this.searchEnabled) {
 			this.searchInput = new Input();
-
-		}   
-
+		}
 	}
 
 	/** Update an item's currentValue */
 	updateValue(id: string, newValue: string): void {
-
 		const item = this.items.find((i) => i.id === id);
 		if (item) {
-
 			item.currentValue = newValue;
 		}
 	}
@@ -91,13 +82,13 @@ export class SettingsList implements Component {
 		// If submenu is active, render it instead
 		if (this.submenuComponent) {
 			return this.submenuComponent.render(width);
-		} 
+		}
 
 		return this.renderMainList(width);
 	}
 
 	private renderMainList(width: number): string[] {
-		const lines: string[] = [];  
+		const lines: string[] = [];
 
 		if (this.searchEnabled && this.searchInput) {
 			lines.push(...this.searchInput.render(width));
@@ -108,9 +99,8 @@ export class SettingsList implements Component {
 			lines.push(this.theme.hint("  No settings available"));
 			if (this.searchEnabled) {
 				this.addHintLine(lines, width);
-			}  
+			}
 			return lines;
-
 		}
 
 		const displayItems = this.searchEnabled ? this.filteredItems : this.items;
@@ -123,8 +113,7 @@ export class SettingsList implements Component {
 		// Calculate visible range with scrolling
 		const startIndex = Math.max(
 			0,
-
-			Math.min(this.selectedIndex - Math.floor(this.maxVisible / 2), displayItems.length - this.maxVisible),  
+			Math.min(this.selectedIndex - Math.floor(this.maxVisible / 2), displayItems.length - this.maxVisible),
 		);
 		const endIndex = Math.min(startIndex + this.maxVisible, displayItems.length);
 
@@ -133,16 +122,14 @@ export class SettingsList implements Component {
 
 		// Render visible items
 		for (let i = startIndex; i < endIndex; i++) {
-			const item = displayItems[i];   
+			const item = displayItems[i];
 			if (!item) continue;
 
 			const isSelected = i === this.selectedIndex;
-
 			const prefix = isSelected ? this.theme.cursor : "  ";
 			const prefixWidth = visibleWidth(prefix);
 
 			// Pad label to align values
-
 			const labelPadded = item.label + " ".repeat(Math.max(0, maxLabelWidth - visibleWidth(item.label)));
 			const labelText = this.theme.label(labelPadded, isSelected);
 
@@ -154,19 +141,17 @@ export class SettingsList implements Component {
 			const valueText = this.theme.value(truncateToWidth(item.currentValue, valueMaxWidth, ""), isSelected);
 
 			lines.push(truncateToWidth(prefix + labelText + separator + valueText, width));
-
-		}   
+		}
 
 		// Add scroll indicator if needed
 		if (startIndex > 0 || endIndex < displayItems.length) {
-
 			const scrollText = `  (${this.selectedIndex + 1}/${displayItems.length})`;
 			lines.push(this.theme.hint(truncateToWidth(scrollText, width - 2, "")));
 		}
 
 		// Add description for selected item
 		const selectedItem = displayItems[this.selectedIndex];
-		if (selectedItem?.description) { 
+		if (selectedItem?.description) {
 			lines.push("");
 			const wrappedDesc = wrapTextWithAnsi(selectedItem.description, width - 4);
 			for (const line of wrappedDesc) {
@@ -193,26 +178,21 @@ export class SettingsList implements Component {
 		const displayItems = this.searchEnabled ? this.filteredItems : this.items;
 		if (kb.matches(data, "tui.select.up")) {
 			if (displayItems.length === 0) return;
-
 			this.selectedIndex = this.selectedIndex === 0 ? displayItems.length - 1 : this.selectedIndex - 1;
-
 		} else if (kb.matches(data, "tui.select.down")) {
-
 			if (displayItems.length === 0) return;
 			this.selectedIndex = this.selectedIndex === displayItems.length - 1 ? 0 : this.selectedIndex + 1;
-
-		} else if (kb.matches(data, "tui.select.confirm") || data === " ") {   
+		} else if (kb.matches(data, "tui.select.confirm") || data === " ") {
 			this.activateItem();
 		} else if (kb.matches(data, "tui.select.cancel")) {
 			this.onCancel();
-		} else if (this.searchEnabled && this.searchInput) {   
+		} else if (this.searchEnabled && this.searchInput) {
 			const sanitized = data.replace(/ /g, "");
 			if (!sanitized) {
 				return;
-			}  
+			}
 			this.searchInput.handleInput(sanitized);
 			this.applyFilter(this.searchInput.getValue());
-
 		}
 	}
 
@@ -226,26 +206,23 @@ export class SettingsList implements Component {
 			this.submenuComponent = item.submenu(item.currentValue, (selectedValue?: string) => {
 				if (selectedValue !== undefined) {
 					item.currentValue = selectedValue;
-					this.onChange(item.id, selectedValue);  
-
+					this.onChange(item.id, selectedValue);
 				}
 				this.closeSubmenu();
 			});
 		} else if (item.values && item.values.length > 0) {
 			// Cycle through values
 			const currentIndex = item.values.indexOf(item.currentValue);
-			const nextIndex = (currentIndex + 1) % item.values.length;   
+			const nextIndex = (currentIndex + 1) % item.values.length;
 			const newValue = item.values[nextIndex];
 			item.currentValue = newValue;
 			this.onChange(item.id, newValue);
 		}
-
 	}
 
 	private closeSubmenu(): void {
 		this.submenuComponent = null;
 		// Restore selection to the item that opened the submenu
-
 		if (this.submenuItemIndex !== null) {
 			this.selectedIndex = this.submenuItemIndex;
 			this.submenuItemIndex = null;
@@ -262,7 +239,7 @@ export class SettingsList implements Component {
 		lines.push(
 			truncateToWidth(
 				this.theme.hint(
-					this.searchEnabled 
+					this.searchEnabled
 						? "  Type to search · Enter/Space to change · Esc to cancel"
 						: "  Enter/Space to change · Esc to cancel",
 				),
@@ -270,4 +247,4 @@ export class SettingsList implements Component {
 			),
 		);
 	}
-} 
+}

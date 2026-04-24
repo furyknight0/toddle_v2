@@ -1,22 +1,21 @@
 import { createInterface } from "node:readline";
 import type { AgentTool } from "@mariozechner/pi-agent-core";
 import { Text } from "@mariozechner/pi-tui";
-import { type Static, Type } from "@sinclair/typebox";   
-
+import { type Static, Type } from "@sinclair/typebox";
 import { spawn } from "child_process";
 import { readFileSync, statSync } from "fs";
 import path from "path";
 import { keyHint } from "../../modes/interactive/components/keybinding-hints.js";
 import { ensureTool } from "../../utils/tools-manager.js";
 import type { ToolDefinition, ToolRenderResultOptions } from "../extensions/types.js";
-import { resolveToCwd } from "./path-utils.js";  
+import { resolveToCwd } from "./path-utils.js";
 import { getTextOutput, invalidArgText, shortenPath, str } from "./render-utils.js";
 import { wrapToolDefinition } from "./tool-definition-wrapper.js";
 import {
-	DEFAULT_MAX_BYTES, 
+	DEFAULT_MAX_BYTES,
 	formatSize,
 	GREP_MAX_LINE_LENGTH,
-	type TruncationResult,  
+	type TruncationResult,
 	truncateHead,
 	truncateLine,
 } from "./truncate.js";
@@ -31,68 +30,57 @@ const grepSchema = Type.Object({
 	),
 	context: Type.Optional(
 		Type.Number({ description: "Number of lines to show before and after each match (default: 0)" }),
-
 	),
 	limit: Type.Optional(Type.Number({ description: "Maximum number of matches to return (default: 100)" })),
 });
 
 export type GrepToolInput = Static<typeof grepSchema>;
-
 const DEFAULT_LIMIT = 100;
 
 export interface GrepToolDetails {
 	truncation?: TruncationResult;
-
 	matchLimitReached?: number;
 	linesTruncated?: boolean;
 }
 
 /**
  * Pluggable operations for the grep tool.
- * Override these to delegate search to remote systems (for example SSH).  
+ * Override these to delegate search to remote systems (for example SSH).
  */
-
 export interface GrepOperations {
 	/** Check if path is a directory. Throws if path does not exist. */
 	isDirectory: (absolutePath: string) => Promise<boolean> | boolean;
-	/** Read file contents for context lines */  
-
+	/** Read file contents for context lines */
 	readFile: (absolutePath: string) => Promise<string> | string;
 }
 
 const defaultGrepOperations: GrepOperations = {
-
 	isDirectory: (p) => statSync(p).isDirectory(),
 	readFile: (p) => readFileSync(p, "utf-8"),
 };
 
-export interface GrepToolOptions {   
-
+export interface GrepToolOptions {
 	/** Custom operations for grep. Default: local filesystem plus ripgrep */
-
 	operations?: GrepOperations;
-}   
+}
 
 function formatGrepCall(
 	args: { pattern: string; path?: string; glob?: string; limit?: number } | undefined,
 	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
-
 ): string {
-	const pattern = str(args?.pattern); 
-
+	const pattern = str(args?.pattern);
 	const rawPath = str(args?.path);
 	const path = rawPath !== null ? shortenPath(rawPath || ".") : null;
 	const glob = str(args?.glob);
 	const limit = args?.limit;
 	const invalidArg = invalidArgText(theme);
 	let text =
-
 		theme.fg("toolTitle", theme.bold("grep")) +
 		" " +
 		(pattern === null ? invalidArg : theme.fg("accent", `/${pattern || ""}/`)) +
 		theme.fg("toolOutput", ` in ${path === null ? invalidArg : path}`);
 	if (glob) text += theme.fg("toolOutput", ` (${glob})`);
-	if (limit !== undefined) text += theme.fg("toolOutput", ` limit ${limit}`);   
+	if (limit !== undefined) text += theme.fg("toolOutput", ` limit ${limit}`);
 	return text;
 }
 
@@ -100,25 +88,23 @@ function formatGrepResult(
 	result: {
 		content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
 		details?: GrepToolDetails;
-	},   
+	},
 	options: ToolRenderResultOptions,
-	theme: typeof import("../../modes/interactive/theme/theme.js").theme, 
+	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
 	showImages: boolean,
 ): string {
-
 	const output = getTextOutput(result, showImages).trim();
 	let text = "";
-	if (output) { 
+	if (output) {
 		const lines = output.split("\n");
 		const maxLines = options.expanded ? lines.length : 15;
 		const displayLines = lines.slice(0, maxLines);
 		const remaining = lines.length - maxLines;
 		text += `\n${displayLines.map((line) => theme.fg("toolOutput", line)).join("\n")}`;
-		if (remaining > 0) {   
+		if (remaining > 0) {
 			text += `${theme.fg("muted", `\n... (${remaining} more lines,`)} ${keyHint("app.tools.expand", "to expand")})`;
 		}
-
-	}  
+	}
 
 	const matchLimit = result.details?.matchLimitReached;
 	const truncation = result.details?.truncation;
@@ -127,9 +113,9 @@ function formatGrepResult(
 		const warnings: string[] = [];
 		if (matchLimit) warnings.push(`${matchLimit} matches limit`);
 		if (truncation?.truncated) warnings.push(`${formatSize(truncation.maxBytes ?? DEFAULT_MAX_BYTES)} limit`);
-		if (linesTruncated) warnings.push("some lines truncated");   
+		if (linesTruncated) warnings.push("some lines truncated");
 		text += `\n${theme.fg("warning", `[Truncated: ${warnings.join(", ")}]`)}`;
-	}  
+	}
 	return text;
 }
 
@@ -138,7 +124,6 @@ export function createGrepToolDefinition(
 	options?: GrepToolOptions,
 ): ToolDefinition<typeof grepSchema, GrepToolDetails | undefined> {
 	const customOps = options?.operations;
-
 	return {
 		name: "grep",
 		label: "grep",
@@ -148,14 +133,12 @@ export function createGrepToolDefinition(
 		async execute(
 			_toolCallId,
 			{
-
 				pattern,
 				path: searchDir,
 				glob,
 				ignoreCase,
 				literal,
-
-				context,   
+				context,
 				limit,
 			}: {
 				pattern: string;
@@ -171,21 +154,21 @@ export function createGrepToolDefinition(
 			_ctx?,
 		) {
 			return new Promise((resolve, reject) => {
-				if (signal?.aborted) {  
+				if (signal?.aborted) {
 					reject(new Error("Operation aborted"));
 					return;
-				}  
-				let settled = false;   
+				}
+				let settled = false;
 				const settle = (fn: () => void) => {
 					if (!settled) {
 						settled = true;
-						fn();   
+						fn();
 					}
 				};
 
 				(async () => {
 					try {
-						const rgPath = await ensureTool("rg", true);   
+						const rgPath = await ensureTool("rg", true);
 						if (!rgPath) {
 							settle(() => reject(new Error("ripgrep (rg) is not available and could not be downloaded")));
 							return;
@@ -202,9 +185,7 @@ export function createGrepToolDefinition(
 						}
 
 						const contextValue = context && context > 0 ? context : 0;
-
 						const effectiveLimit = Math.max(1, limit ?? DEFAULT_LIMIT);
-
 						const formatPath = (filePath: string): string => {
 							if (isDirectory) {
 								const relative = path.relative(searchPath, filePath);
@@ -217,36 +198,33 @@ export function createGrepToolDefinition(
 
 						const fileCache = new Map<string, string[]>();
 						const getFileLines = async (filePath: string): Promise<string[]> => {
-							let lines = fileCache.get(filePath);   
-							if (!lines) { 
-								try { 
+							let lines = fileCache.get(filePath);
+							if (!lines) {
+								try {
 									const content = await ops.readFile(filePath);
-									lines = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");   
+									lines = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
 								} catch {
 									lines = [];
 								}
 								fileCache.set(filePath, lines);
 							}
-
 							return lines;
 						};
 
-						const args: string[] = ["--json", "--line-number", "--color=never", "--hidden"];   
-
+						const args: string[] = ["--json", "--line-number", "--color=never", "--hidden"];
 						if (ignoreCase) args.push("--ignore-case");
-						if (literal) args.push("--fixed-strings");  
+						if (literal) args.push("--fixed-strings");
 						if (glob) args.push("--glob", glob);
 						args.push(pattern, searchPath);
 
-						const child = spawn(rgPath, args, { stdio: ["ignore", "pipe", "pipe"] });  
+						const child = spawn(rgPath, args, { stdio: ["ignore", "pipe", "pipe"] });
 						const rl = createInterface({ input: child.stdout });
 						let stderr = "";
-
 						let matchCount = 0;
 						let matchLimitReached = false;
 						let linesTruncated = false;
 						let aborted = false;
-						let killedDueToLimit = false; 
+						let killedDueToLimit = false;
 						const outputLines: string[] = [];
 
 						const cleanup = () => {
@@ -258,19 +236,17 @@ export function createGrepToolDefinition(
 								killedDueToLimit = dueToLimit;
 								child.kill();
 							}
-
 						};
 						const onAbort = () => {
-							aborted = true; 
+							aborted = true;
 							stopChild();
 						};
-
 						signal?.addEventListener("abort", onAbort, { once: true });
 						child.stderr?.on("data", (chunk) => {
 							stderr += chunk.toString();
 						});
 
-						const formatBlock = async (filePath: string, lineNumber: number): Promise<string[]> => { 
+						const formatBlock = async (filePath: string, lineNumber: number): Promise<string[]> => {
 							const relativePath = formatPath(filePath);
 							const lines = await getFileLines(filePath);
 							if (!lines.length) return [`${relativePath}:${lineNumber}: (unable to read file)`];
@@ -279,22 +255,19 @@ export function createGrepToolDefinition(
 							const end = contextValue > 0 ? Math.min(lines.length, lineNumber + contextValue) : lineNumber;
 							for (let current = start; current <= end; current++) {
 								const lineText = lines[current - 1] ?? "";
-								const sanitized = lineText.replace(/\r/g, ""); 
-
+								const sanitized = lineText.replace(/\r/g, "");
 								const isMatchLine = current === lineNumber;
 								// Truncate long lines so grep output stays compact.
 								const { text: truncatedText, wasTruncated } = truncateLine(sanitized);
 								if (wasTruncated) linesTruncated = true;
 								if (isMatchLine) block.push(`${relativePath}:${current}: ${truncatedText}`);
 								else block.push(`${relativePath}-${current}- ${truncatedText}`);
-
 							}
 							return block;
-						};   
+						};
 
-						// Collect matches during streaming, then format them after rg exits. 
-
-						const matches: Array<{ filePath: string; lineNumber: number }> = [];   
+						// Collect matches during streaming, then format them after rg exits.
+						const matches: Array<{ filePath: string; lineNumber: number }> = [];
 						rl.on("line", (line) => {
 							if (!line.trim() || matchCount >= effectiveLimit) return;
 							let event: any;
@@ -306,10 +279,10 @@ export function createGrepToolDefinition(
 							if (event.type === "match") {
 								matchCount++;
 								const filePath = event.data?.path?.text;
-								const lineNumber = event.data?.line_number; 
-								if (filePath && typeof lineNumber === "number") matches.push({ filePath, lineNumber });  
+								const lineNumber = event.data?.line_number;
+								if (filePath && typeof lineNumber === "number") matches.push({ filePath, lineNumber });
 								if (matchCount >= effectiveLimit) {
-									matchLimitReached = true; 
+									matchLimitReached = true;
 									stopChild(true);
 								}
 							}
@@ -318,11 +291,9 @@ export function createGrepToolDefinition(
 						child.on("error", (error) => {
 							cleanup();
 							settle(() => reject(new Error(`Failed to run ripgrep: ${error.message}`)));
-
 						});
 						child.on("close", async (code) => {
 							cleanup();
-
 							if (aborted) {
 								settle(() => reject(new Error("Operation aborted")));
 								return;
@@ -335,12 +306,11 @@ export function createGrepToolDefinition(
 							if (matchCount === 0) {
 								settle(() =>
 									resolve({ content: [{ type: "text", text: "No matches found" }], details: undefined }),
-								);   
+								);
 								return;
-							}  
+							}
 
 							// Format matches after streaming finishes so custom readFile() backends can be async.
-
 							for (const match of matches) {
 								const block = await formatBlock(match.filePath, match.lineNumber);
 								outputLines.push(...block);
@@ -349,18 +319,15 @@ export function createGrepToolDefinition(
 							const rawOutput = outputLines.join("\n");
 							// Apply byte truncation. There is no line limit here because the match limit already capped rows.
 							const truncation = truncateHead(rawOutput, { maxLines: Number.MAX_SAFE_INTEGER });
-							let output = truncation.content;  
+							let output = truncation.content;
 							const details: GrepToolDetails = {};
 							// Build actionable notices for truncation and match limits.
-
 							const notices: string[] = [];
 							if (matchLimitReached) {
 								notices.push(
 									`${effectiveLimit} matches limit reached. Use limit=${effectiveLimit * 2} for more, or refine pattern`,
 								);
-
 								details.matchLimitReached = effectiveLimit;
-
 							}
 							if (truncation.truncated) {
 								notices.push(`${formatSize(DEFAULT_MAX_BYTES)} limit reached`);
@@ -372,10 +339,8 @@ export function createGrepToolDefinition(
 								);
 								details.linesTruncated = true;
 							}
-
-							if (notices.length > 0) output += `\n\n[${notices.join(". ")}]`; 
+							if (notices.length > 0) output += `\n\n[${notices.join(". ")}]`;
 							settle(() =>
-
 								resolve({
 									content: [{ type: "text", text: output }],
 									details: Object.keys(details).length > 0 ? details : undefined,
@@ -385,7 +350,7 @@ export function createGrepToolDefinition(
 					} catch (err) {
 						settle(() => reject(err as Error));
 					}
-				})(); 
+				})();
 			});
 		},
 		renderCall(args, theme, context) {

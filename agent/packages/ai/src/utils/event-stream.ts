@@ -2,7 +2,6 @@ import type { AssistantMessage, AssistantMessageEvent } from "../types.js";
 
 // Generic event stream class for async iteration
 export class EventStream<T, R = T> implements AsyncIterable<T> {
-
 	private queue: T[] = [];
 	private waiting: ((value: IteratorResult<T>) => void)[] = [];
 	private done = false;
@@ -12,7 +11,6 @@ export class EventStream<T, R = T> implements AsyncIterable<T> {
 	constructor(
 		private isComplete: (event: T) => boolean,
 		private extractResult: (event: T) => R,
-
 	) {
 		this.finalResultPromise = new Promise((resolve) => {
 			this.resolveFinalResult = resolve;
@@ -30,7 +28,7 @@ export class EventStream<T, R = T> implements AsyncIterable<T> {
 		// Deliver to waiting consumer or queue it
 		const waiter = this.waiting.shift();
 		if (waiter) {
-			waiter({ value: event, done: false });   
+			waiter({ value: event, done: false });
 		} else {
 			this.queue.push(event);
 		}
@@ -41,8 +39,8 @@ export class EventStream<T, R = T> implements AsyncIterable<T> {
 		if (result !== undefined) {
 			this.resolveFinalResult(result);
 		}
-		// Notify all waiting consumers that we're done   
-		while (this.waiting.length > 0) {   
+		// Notify all waiting consumers that we're done
+		while (this.waiting.length > 0) {
 			const waiter = this.waiting.shift()!;
 			waiter({ value: undefined as any, done: true });
 		}
@@ -52,13 +50,11 @@ export class EventStream<T, R = T> implements AsyncIterable<T> {
 		while (true) {
 			if (this.queue.length > 0) {
 				yield this.queue.shift()!;
-			} else if (this.done) {  
+			} else if (this.done) {
 				return;
 			} else {
-
 				const result = await new Promise<IteratorResult<T>>((resolve) => this.waiting.push(resolve));
 				if (result.done) return;
-
 				yield result.value;
 			}
 		}
@@ -83,10 +79,9 @@ export class AssistantMessageEventStream extends EventStream<AssistantMessageEve
 			},
 		);
 	}
-}   
+}
 
 /** Factory function for AssistantMessageEventStream (for use in extensions) */
-
 export function createAssistantMessageEventStream(): AssistantMessageEventStream {
 	return new AssistantMessageEventStream();
 }

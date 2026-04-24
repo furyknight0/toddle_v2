@@ -1,47 +1,39 @@
 import {
 	type GenerateContentConfig,
 	type GenerateContentParameters,
-
 	GoogleGenAI,
 	type ThinkingConfig,
 } from "@google/genai";
 import { getEnvApiKey } from "../env-api-keys.js";
 import { calculateCost } from "../models.js";
-import type {  
-
+import type {
 	Api,
-	AssistantMessage, 
-	Context,   
+	AssistantMessage,
+	Context,
 	Model,
 	SimpleStreamOptions,
 	StreamFunction,
-	StreamOptions,   
+	StreamOptions,
 	TextContent,
 	ThinkingBudgets,
 	ThinkingContent,
 	ThinkingLevel,
-
 	ToolCall,
-
 } from "../types.js";
 import { AssistantMessageEventStream } from "../utils/event-stream.js";
-
 import { sanitizeSurrogates } from "../utils/sanitize-unicode.js";
 import type { GoogleThinkingLevel } from "./google-gemini-cli.js";
 import {
 	convertMessages,
-
 	convertTools,
 	isThinkingPart,
-	mapStopReason,  
+	mapStopReason,
 	mapToolChoice,
 	retainThoughtSignature,
-
 } from "./google-shared.js";
-
 import { buildBaseOptions, clampReasoning } from "./simple-options.js";
 
-export interface GoogleOptions extends StreamOptions { 
+export interface GoogleOptions extends StreamOptions {
 	toolChoice?: "auto" | "none" | "any";
 	thinking?: {
 		enabled: boolean;
@@ -58,41 +50,35 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 	context: Context,
 	options?: GoogleOptions,
 ): AssistantMessageEventStream => {
-	const stream = new AssistantMessageEventStream();   
+	const stream = new AssistantMessageEventStream();
 
 	(async () => {
 		const output: AssistantMessage = {
 			role: "assistant",
-
 			content: [],
 			api: "google-generative-ai" as Api,
-
 			provider: model.provider,
 			model: model.id,
 			usage: {
-
 				input: 0,
-
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 				totalTokens: 0,
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-			},   
+			},
 			stopReason: "stop",
 			timestamp: Date.now(),
 		};
 
 		try {
 			const apiKey = options?.apiKey || getEnvApiKey(model.provider) || "";
-
 			const client = createClient(model, apiKey, options?.headers);
 			let params = buildParams(model, context, options);
 			const nextParams = await options?.onPayload?.(params, model);
 			if (nextParams !== undefined) {
 				params = nextParams as GenerateContentParameters;
 			}
-
 			const googleStream = await client.models.generateContentStream(params);
 
 			stream.push({ type: "start", partial: output });
@@ -100,13 +86,11 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 			const blocks = output.content;
 			const blockIndex = () => blocks.length - 1;
 			for await (const chunk of googleStream) {
-
 				// @google/genai documents GenerateContentResponse.responseId as an output-only field
 				// used to identify each response. Keep the first non-empty one from the stream.
 				output.responseId ||= chunk.responseId;
 				const candidate = chunk.candidates?.[0];
 				if (candidate?.content?.parts) {
-
 					for (const part of candidate.content.parts) {
 						if (part.text !== undefined) {
 							const isThinking = isThinkingPart(part);
@@ -119,8 +103,8 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 									if (currentBlock.type === "text") {
 										stream.push({
 											type: "text_end",
-											contentIndex: blocks.length - 1, 
-											content: currentBlock.text,  
+											contentIndex: blocks.length - 1,
+											content: currentBlock.text,
 											partial: output,
 										});
 									} else {
@@ -128,7 +112,6 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 											type: "thinking_end",
 											contentIndex: blockIndex(),
 											content: currentBlock.thinking,
-
 											partial: output,
 										});
 									}
@@ -140,7 +123,7 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 								} else {
 									currentBlock = { type: "text", text: "" };
 									output.content.push(currentBlock);
-									stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });  
+									stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });
 								}
 							}
 							if (currentBlock.type === "thinking") {
@@ -148,16 +131,14 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 								currentBlock.thinkingSignature = retainThoughtSignature(
 									currentBlock.thinkingSignature,
 									part.thoughtSignature,
-								);   
+								);
 								stream.push({
-
 									type: "thinking_delta",
 									contentIndex: blockIndex(),
 									delta: part.text,
 									partial: output,
 								});
 							} else {
-
 								currentBlock.text += part.text;
 								currentBlock.textSignature = retainThoughtSignature(
 									currentBlock.textSignature,
@@ -166,7 +147,6 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 								stream.push({
 									type: "text_delta",
 									contentIndex: blockIndex(),
-
 									delta: part.text,
 									partial: output,
 								});
@@ -180,22 +160,20 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 										type: "text_end",
 										contentIndex: blockIndex(),
 										content: currentBlock.text,
-										partial: output, 
+										partial: output,
 									});
-								} else { 
+								} else {
 									stream.push({
 										type: "thinking_end",
 										contentIndex: blockIndex(),
 										content: currentBlock.thinking,
 										partial: output,
 									});
-
 								}
 								currentBlock = null;
 							}
 
 							// Generate unique ID if not provided or if it's a duplicate
-
 							const providedId = part.functionCall.id;
 							const needsNewId =
 								!providedId || output.content.some((b) => b.type === "toolCall" && b.id === providedId);
@@ -204,7 +182,6 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 								: providedId;
 
 							const toolCall: ToolCall = {
-
 								type: "toolCall",
 								id: toolCallId,
 								name: part.functionCall.name || "",
@@ -216,22 +193,20 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 							stream.push({ type: "toolcall_start", contentIndex: blockIndex(), partial: output });
 							stream.push({
 								type: "toolcall_delta",
-
 								contentIndex: blockIndex(),
 								delta: JSON.stringify(toolCall.arguments),
 								partial: output,
-							});   
+							});
 							stream.push({ type: "toolcall_end", contentIndex: blockIndex(), toolCall, partial: output });
-						}   
-					}   
+						}
+					}
 				}
 
 				if (candidate?.finishReason) {
-					output.stopReason = mapStopReason(candidate.finishReason);  
+					output.stopReason = mapStopReason(candidate.finishReason);
 					if (output.content.some((b) => b.type === "toolCall")) {
 						output.stopReason = "toolUse";
 					}
-
 				}
 
 				if (chunk.usageMetadata) {
@@ -246,20 +221,17 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 						cost: {
 							input: 0,
 							output: 0,
-
-							cacheRead: 0, 
+							cacheRead: 0,
 							cacheWrite: 0,
 							total: 0,
 						},
 					};
 					calculateCost(model, output.usage);
-
 				}
 			}
 
 			if (currentBlock) {
 				if (currentBlock.type === "text") {
-
 					stream.push({
 						type: "text_end",
 						contentIndex: blockIndex(),
@@ -268,9 +240,8 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 					});
 				} else {
 					stream.push({
-						type: "thinking_end",   
+						type: "thinking_end",
 						contentIndex: blockIndex(),
-
 						content: currentBlock.thinking,
 						partial: output,
 					});
@@ -282,8 +253,8 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 			}
 
 			if (output.stopReason === "aborted" || output.stopReason === "error") {
-				throw new Error("An unknown error occurred");   
-			}  
+				throw new Error("An unknown error occurred");
+			}
 
 			stream.push({ type: "done", reason: output.stopReason, message: output });
 			stream.end();
@@ -293,30 +264,28 @@ export const streamGoogle: StreamFunction<"google-generative-ai", GoogleOptions>
 				if ("index" in block) {
 					delete (block as { index?: number }).index;
 				}
-
 			}
 			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
 			output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
 			stream.push({ type: "error", reason: output.stopReason, error: output });
 			stream.end();
 		}
-
 	})();
 
 	return stream;
-};  
+};
 
 export const streamSimpleGoogle: StreamFunction<"google-generative-ai", SimpleStreamOptions> = (
 	model: Model<"google-generative-ai">,
 	context: Context,
 	options?: SimpleStreamOptions,
-): AssistantMessageEventStream => { 
+): AssistantMessageEventStream => {
 	const apiKey = options?.apiKey || getEnvApiKey(model.provider);
 	if (!apiKey) {
 		throw new Error(`No API key for provider: ${model.provider}`);
-	}   
+	}
 
-	const base = buildBaseOptions(model, options, apiKey); 
+	const base = buildBaseOptions(model, options, apiKey);
 	if (!options?.reasoning) {
 		return streamGoogle(model, context, { ...base, thinking: { enabled: false } } satisfies GoogleOptions);
 	}
@@ -326,63 +295,54 @@ export const streamSimpleGoogle: StreamFunction<"google-generative-ai", SimpleSt
 
 	if (isGemini3ProModel(googleModel) || isGemini3FlashModel(googleModel)) {
 		return streamGoogle(model, context, {
-
 			...base,
 			thinking: {
 				enabled: true,
 				level: getGemini3ThinkingLevel(effort, googleModel),
-
 			},
-		} satisfies GoogleOptions);   
+		} satisfies GoogleOptions);
 	}
 
 	return streamGoogle(model, context, {
 		...base,
 		thinking: {
-			enabled: true,  
+			enabled: true,
 			budgetTokens: getGoogleBudget(googleModel, effort, options.thinkingBudgets),
-		}, 
-
+		},
 	} satisfies GoogleOptions);
 };
 
-function createClient(  
+function createClient(
 	model: Model<"google-generative-ai">,
 	apiKey?: string,
 	optionsHeaders?: Record<string, string>,
-): GoogleGenAI {  
+): GoogleGenAI {
 	const httpOptions: { baseUrl?: string; apiVersion?: string; headers?: Record<string, string> } = {};
-
 	if (model.baseUrl) {
 		httpOptions.baseUrl = model.baseUrl;
 		httpOptions.apiVersion = ""; // baseUrl already includes version path, don't append
-	}  
-
+	}
 	if (model.headers || optionsHeaders) {
 		httpOptions.headers = { ...model.headers, ...optionsHeaders };
 	}
 
 	return new GoogleGenAI({
 		apiKey,
-		httpOptions: Object.keys(httpOptions).length > 0 ? httpOptions : undefined, 
-
+		httpOptions: Object.keys(httpOptions).length > 0 ? httpOptions : undefined,
 	});
 }
 
 function buildParams(
 	model: Model<"google-generative-ai">,
 	context: Context,
-
-	options: GoogleOptions = {},  
+	options: GoogleOptions = {},
 ): GenerateContentParameters {
 	const contents = convertMessages(model, context);
 
 	const generationConfig: GenerateContentConfig = {};
 	if (options.temperature !== undefined) {
-
 		generationConfig.temperature = options.temperature;
-
-	} 
+	}
 	if (options.maxTokens !== undefined) {
 		generationConfig.maxOutputTokens = options.maxTokens;
 	}
@@ -391,13 +351,11 @@ function buildParams(
 		...(Object.keys(generationConfig).length > 0 && generationConfig),
 		...(context.systemPrompt && { systemInstruction: sanitizeSurrogates(context.systemPrompt) }),
 		...(context.tools && context.tools.length > 0 && { tools: convertTools(context.tools) }),
-	}; 
+	};
 
 	if (context.tools && context.tools.length > 0 && options.toolChoice) {
-
 		config.toolConfig = {
 			functionCallingConfig: {
-
 				mode: mapToolChoice(options.toolChoice),
 			},
 		};
@@ -408,7 +366,6 @@ function buildParams(
 	if (options.thinking?.enabled && model.reasoning) {
 		const thinkingConfig: ThinkingConfig = { includeThoughts: true };
 		if (options.thinking.level !== undefined) {
-
 			// Cast to any since our GoogleThinkingLevel mirrors Google's ThinkingLevel enum values
 			thinkingConfig.thinkingLevel = options.thinking.level as any;
 		} else if (options.thinking.budgetTokens !== undefined) {
@@ -416,7 +373,6 @@ function buildParams(
 		}
 		config.thinkingConfig = thinkingConfig;
 	} else if (model.reasoning && options.thinking && !options.thinking.enabled) {
-
 		config.thinkingConfig = getDisabledThinkingConfig(model);
 	}
 
@@ -425,7 +381,6 @@ function buildParams(
 			throw new Error("Request aborted");
 		}
 		config.abortSignal = options.signal;
-
 	}
 
 	const params: GenerateContentParameters = {
@@ -440,27 +395,23 @@ function buildParams(
 type ClampedThinkingLevel = Exclude<ThinkingLevel, "xhigh">;
 
 function isGemini3ProModel(model: Model<"google-generative-ai">): boolean {
-
 	return /gemini-3(?:\.\d+)?-pro/.test(model.id.toLowerCase());
 }
 
 function isGemini3FlashModel(model: Model<"google-generative-ai">): boolean {
 	return /gemini-3(?:\.\d+)?-flash/.test(model.id.toLowerCase());
-
 }
 
 function getDisabledThinkingConfig(model: Model<"google-generative-ai">): ThinkingConfig {
-
 	// Google docs: Gemini 3.1 Pro cannot disable thinking, and Gemini 3 Flash / Flash-Lite
 	// do not support full thinking-off either. For Gemini 3 models, use the lowest supported
 	// thinkingLevel without includeThoughts so hidden thinking remains invisible to pi.
 	if (isGemini3ProModel(model)) {
 		return { thinkingLevel: "LOW" as any };
-	} 
+	}
 	if (isGemini3FlashModel(model)) {
 		return { thinkingLevel: "MINIMAL" as any };
-
-	}  
+	}
 
 	// Gemini 2.x supports disabling via thinkingBudget = 0.
 	return { thinkingBudget: 0 };
@@ -472,11 +423,11 @@ function getGemini3ThinkingLevel(
 ): GoogleThinkingLevel {
 	if (isGemini3ProModel(model)) {
 		switch (effort) {
-			case "minimal":  
+			case "minimal":
 			case "low":
 				return "LOW";
 			case "medium":
-			case "high": 
+			case "high":
 				return "HIGH";
 		}
 	}
@@ -486,22 +437,19 @@ function getGemini3ThinkingLevel(
 		case "low":
 			return "LOW";
 		case "medium":
-
 			return "MEDIUM";
-		case "high":   
+		case "high":
 			return "HIGH";
 	}
 }
 
 function getGoogleBudget(
-
 	model: Model<"google-generative-ai">,
 	effort: ClampedThinkingLevel,
 	customBudgets?: ThinkingBudgets,
 ): number {
 	if (customBudgets?.[effort] !== undefined) {
 		return customBudgets[effort]!;
-
 	}
 
 	if (model.id.includes("2.5-pro")) {
@@ -509,20 +457,18 @@ function getGoogleBudget(
 			minimal: 128,
 			low: 2048,
 			medium: 8192,
-
 			high: 32768,
 		};
 		return budgets[effort];
 	}
 
 	if (model.id.includes("2.5-flash")) {
-
 		const budgets: Record<ClampedThinkingLevel, number> = {
-			minimal: 128,  
+			minimal: 128,
 			low: 2048,
 			medium: 8192,
 			high: 24576,
-		};  
+		};
 		return budgets[effort];
 	}
 

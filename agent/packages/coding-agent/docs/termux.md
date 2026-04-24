@@ -16,20 +16,19 @@ pkg update && pkg upgrade
 # Install dependencies
 pkg install nodejs termux-api git
 
-# Install pi   
+# Install pi
 npm install -g @mariozechner/pi-coding-agent
 
 # Create config directory
 mkdir -p ~/.pi/agent
 
 # Run pi
-
 pi
 ```
 
 ## Clipboard Support
 
-Clipboard operations use `termux-clipboard-set` and `termux-clipboard-get` when running in Termux. The Termux:API app must be installed for these to work. 
+Clipboard operations use `termux-clipboard-set` and `termux-clipboard-get` when running in Termux. The Termux:API app must be installed for these to work.
 
 Image clipboard is not supported on Termux (the `ctrl+v` image paste feature will not work).
 
@@ -37,20 +36,19 @@ Image clipboard is not supported on Termux (the `ctrl+v` image paste feature wil
 
 Create `~/.pi/agent/AGENTS.md` to help the agent understand the Termux environment:
 
-```markdown 
-# Agent Environment: Termux on Android  
+```markdown
+# Agent Environment: Termux on Android
 
 ## Location
 - **OS**: Android (Termux terminal emulator)
 - **Home**: `/data/data/com.termux/files/home`
-
-- **Prefix**: `/data/data/com.termux/files/usr`  
+- **Prefix**: `/data/data/com.termux/files/usr`
 - **Shared storage**: `/storage/emulated/0` (Downloads, Documents, etc.)
 
-## Opening URLs   
+## Opening URLs
 ```bash
 termux-open-url "https://example.com"
-``` 
+```
 
 ## Opening Files
 ```bash
@@ -77,14 +75,14 @@ termux-telephony-deviceinfo   # Device info
 ```
 
 ## Sharing
-```bash   
-termux-share -a send file.txt # Share file   
+```bash
+termux-share -a send file.txt # Share file
 ```
 
-## Other Useful Commands 
+## Other Useful Commands
 ```bash
 termux-toast "message"        # Quick toast popup
-termux-vibrate                # Vibrate device 
+termux-vibrate                # Vibrate device
 termux-tts-speak "hello"      # Text to speech
 termux-camera-photo out.jpg   # Take photo
 ```
@@ -101,7 +99,7 @@ termux-camera-photo out.jpg   # Take photo
 - **No native binaries**: Some optional native dependencies (like the clipboard module) are unavailable on Android ARM64 and are skipped during installation
 - **Storage access**: To access files in `/storage/emulated/0` (Downloads, etc.), run `termux-setup-storage` once to grant permissions
 
-## Troubleshooting  
+## Troubleshooting
 
 ### Clipboard not working
 
@@ -109,14 +107,14 @@ Ensure both apps are installed:
 1. Termux (from GitHub or F-Droid)
 2. Termux:API (from GitHub or F-Droid)
 
-Then install the CLI tools:   
+Then install the CLI tools:
 ```bash
 pkg install termux-api
 ```
 
 ### Permission denied for shared storage
 
-Run once to grant storage permissions:  
+Run once to grant storage permissions:
 ```bash
 termux-setup-storage
 ```
@@ -127,4 +125,3 @@ If npm fails, try clearing the cache:
 ```bash
 npm cache clean --force
 ```
-

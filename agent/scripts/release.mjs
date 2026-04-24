@@ -1,5 +1,5 @@
-#!/usr/bin/env node   
-/**   
+#!/usr/bin/env node
+/**
  * Release script for pi-mono
  *
  * Usage: node scripts/release.mjs <major|minor|patch>
@@ -7,14 +7,12 @@
  * Steps:
  * 1. Check for uncommitted changes
  * 2. Bump version via npm run version:xxx
-
  * 3. Update CHANGELOG.md files: [Unreleased] -> [version] - date
  * 4. Commit and tag
-
  * 5. Publish to npm
  * 6. Add new [Unreleased] section to changelogs
  * 7. Commit
- */  
+ */
 
 import { execSync } from "child_process";
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "fs";
@@ -35,27 +33,25 @@ function run(cmd, options = {}) {
 		if (!options.ignoreError) {
 			console.error(`Command failed: ${cmd}`);
 			process.exit(1);
-		} 
+		}
 		return null;
-
 	}
-} 
+}
 
-function getVersion() {  
+function getVersion() {
 	const pkg = JSON.parse(readFileSync("packages/ai/package.json", "utf-8"));
 	return pkg.version;
 }
 
 function getChangelogs() {
-	const packagesDir = "packages";   
+	const packagesDir = "packages";
 	const packages = readdirSync(packagesDir);
 	return packages
-		.map((pkg) => join(packagesDir, pkg, "CHANGELOG.md"))   
-		.filter((path) => existsSync(path)); 
+		.map((pkg) => join(packagesDir, pkg, "CHANGELOG.md"))
+		.filter((path) => existsSync(path));
 }
 
 function updateChangelogsForRelease(version) {
-
 	const date = new Date().toISOString().split("T")[0];
 	const changelogs = getChangelogs();
 
@@ -74,7 +70,6 @@ function updateChangelogsForRelease(version) {
 		writeFileSync(changelog, updated);
 		console.log(`  Updated ${changelog}`);
 	}
-
 }
 
 function addUnreleasedSection() {
@@ -82,7 +77,6 @@ function addUnreleasedSection() {
 	const unreleasedSection = "## [Unreleased]\n\n";
 
 	for (const changelog of changelogs) {
-
 		const content = readFileSync(changelog, "utf-8");
 
 		// Insert after "# Changelog\n\n"
@@ -91,13 +85,12 @@ function addUnreleasedSection() {
 			`$1${unreleasedSection}`
 		);
 		writeFileSync(changelog, updated);
-		console.log(`  Added [Unreleased] to ${changelog}`);  
-
-	}   
+		console.log(`  Added [Unreleased] to ${changelog}`);
+	}
 }
 
-// Main flow   
-console.log("\n=== Release Script ===\n");   
+// Main flow
+console.log("\n=== Release Script ===\n");
 
 // 1. Check for uncommitted changes
 console.log("Checking for uncommitted changes...");
@@ -110,34 +103,32 @@ if (status && status.trim()) {
 console.log("  Working directory clean\n");
 
 // 2. Bump version
-console.log(`Bumping version (${BUMP_TYPE})...`); 
+console.log(`Bumping version (${BUMP_TYPE})...`);
 run(`npm run version:${BUMP_TYPE}`);
-const version = getVersion();  
+const version = getVersion();
 console.log(`  New version: ${version}\n`);
 
 // 3. Update changelogs
 console.log("Updating CHANGELOG.md files...");
 updateChangelogsForRelease(version);
-console.log();   
+console.log();
 
 // 4. Commit and tag
-console.log("Committing and tagging...");  
+console.log("Committing and tagging...");
 run("git add .");
-run(`git commit -m "Release v${version}"`); 
-
+run(`git commit -m "Release v${version}"`);
 run(`git tag v${version}`);
 console.log();
 
 // 5. Publish
-
 console.log("Publishing to npm...");
-run("npm run publish"); 
+run("npm run publish");
 console.log();
 
 // 6. Add new [Unreleased] sections
 console.log("Adding [Unreleased] sections for next cycle...");
 addUnreleasedSection();
-console.log(); 
+console.log();
 
 // 7. Commit
 console.log("Committing changelog updates...");
@@ -146,8 +137,7 @@ run(`git commit -m "Add [Unreleased] section for next cycle"`);
 console.log();
 
 // 8. Push
-console.log("Pushing to remote...");   
-
+console.log("Pushing to remote...");
 run("git push origin main");
 run(`git push origin v${version}`);
 console.log();

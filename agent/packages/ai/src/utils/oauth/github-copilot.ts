@@ -14,10 +14,10 @@ const decode = (s: string) => atob(s);
 const CLIENT_ID = decode("SXYxLmI1MDdhMDhjODdlY2ZlOTg=");
 
 const COPILOT_HEADERS = {
-	"User-Agent": "GitHubCopilotChat/0.35.0", 
+	"User-Agent": "GitHubCopilotChat/0.35.0",
 	"Editor-Version": "vscode/1.107.0",
 	"Editor-Plugin-Version": "copilot-chat/0.35.0",
-	"Copilot-Integration-Id": "vscode-chat",   
+	"Copilot-Integration-Id": "vscode-chat",
 } as const;
 
 const INITIAL_POLL_INTERVAL_MULTIPLIER = 1.2;
@@ -26,10 +26,9 @@ const SLOW_DOWN_POLL_INTERVAL_MULTIPLIER = 1.4;
 type DeviceCodeResponse = {
 	device_code: string;
 	user_code: string;
-
 	verification_uri: string;
 	interval: number;
-	expires_in: number;  
+	expires_in: number;
 };
 
 type DeviceTokenSuccessResponse = {
@@ -41,13 +40,13 @@ type DeviceTokenSuccessResponse = {
 type DeviceTokenErrorResponse = {
 	error: string;
 	error_description?: string;
-	interval?: number; 
+	interval?: number;
 };
 
 export function normalizeDomain(input: string): string | null {
 	const trimmed = input.trim();
 	if (!trimmed) return null;
-	try {  
+	try {
 		const url = trimmed.includes("://") ? new URL(trimmed) : new URL(`https://${trimmed}`);
 		return url.hostname;
 	} catch {
@@ -56,30 +55,29 @@ export function normalizeDomain(input: string): string | null {
 }
 
 function getUrls(domain: string): {
-	deviceCodeUrl: string; 
+	deviceCodeUrl: string;
 	accessTokenUrl: string;
 	copilotTokenUrl: string;
 } {
 	return {
 		deviceCodeUrl: `https://${domain}/login/device/code`,
 		accessTokenUrl: `https://${domain}/login/oauth/access_token`,
-		copilotTokenUrl: `https://api.${domain}/copilot_internal/v2/token`,   
+		copilotTokenUrl: `https://api.${domain}/copilot_internal/v2/token`,
 	};
-}  
+}
 
 /**
- * Parse the proxy-ep from a Copilot token and convert to API base URL.   
+ * Parse the proxy-ep from a Copilot token and convert to API base URL.
  * Token format: tid=...;exp=...;proxy-ep=proxy.individual.githubcopilot.com;...
  * Returns API URL like https://api.individual.githubcopilot.com
  */
 function getBaseUrlFromToken(token: string): string | null {
-	const match = token.match(/proxy-ep=([^;]+)/);   
+	const match = token.match(/proxy-ep=([^;]+)/);
 	if (!match) return null;
 	const proxyHost = match[1];
 	// Convert proxy.xxx to api.xxx
-	const apiHost = proxyHost.replace(/^proxy\./, "api."); 
+	const apiHost = proxyHost.replace(/^proxy\./, "api.");
 	return `https://${apiHost}`;
-
 }
 
 export function getGitHubCopilotBaseUrl(token?: string, enterpriseDomain?: string): string {
@@ -87,16 +85,13 @@ export function getGitHubCopilotBaseUrl(token?: string, enterpriseDomain?: strin
 	if (token) {
 		const urlFromToken = getBaseUrlFromToken(token);
 		if (urlFromToken) return urlFromToken;
-
 	}
 	// Fallback for enterprise or if token parsing fails
-
 	if (enterpriseDomain) return `https://copilot-api.${enterpriseDomain}`;
-	return "https://api.individual.githubcopilot.com";  
+	return "https://api.individual.githubcopilot.com";
 }
 
 async function fetchJson(url: string, init: RequestInit): Promise<unknown> {
-
 	const response = await fetch(url, init);
 	if (!response.ok) {
 		const text = await response.text();
@@ -112,58 +107,50 @@ async function startDeviceFlow(domain: string): Promise<DeviceCodeResponse> {
 		headers: {
 			Accept: "application/json",
 			"Content-Type": "application/x-www-form-urlencoded",
-
 			"User-Agent": "GitHubCopilotChat/0.35.0",
 		},
 		body: new URLSearchParams({
 			client_id: CLIENT_ID,
 			scope: "read:user",
-		}),   
+		}),
 	});
 
 	if (!data || typeof data !== "object") {
-		throw new Error("Invalid device code response"); 
-
+		throw new Error("Invalid device code response");
 	}
 
 	const deviceCode = (data as Record<string, unknown>).device_code;
 	const userCode = (data as Record<string, unknown>).user_code;
-
 	const verificationUri = (data as Record<string, unknown>).verification_uri;
-	const interval = (data as Record<string, unknown>).interval;   
-
+	const interval = (data as Record<string, unknown>).interval;
 	const expiresIn = (data as Record<string, unknown>).expires_in;
 
 	if (
 		typeof deviceCode !== "string" ||
-
 		typeof userCode !== "string" ||
 		typeof verificationUri !== "string" ||
 		typeof interval !== "number" ||
 		typeof expiresIn !== "number"
-
 	) {
 		throw new Error("Invalid device code response fields");
 	}
 
-	return { 
+	return {
 		device_code: deviceCode,
 		user_code: userCode,
 		verification_uri: verificationUri,
 		interval,
 		expires_in: expiresIn,
 	};
-}  
+}
 
 /**
  * Sleep that can be interrupted by an AbortSignal
  */
-
 function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
 	return new Promise((resolve, reject) => {
 		if (signal?.aborted) {
 			reject(new Error("Login cancelled"));
-
 			return;
 		}
 
@@ -174,7 +161,7 @@ function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
 			() => {
 				clearTimeout(timeout);
 				reject(new Error("Login cancelled"));
-			}, 
+			},
 			{ once: true },
 		);
 	});
@@ -183,38 +170,36 @@ function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
 async function pollForGitHubAccessToken(
 	domain: string,
 	deviceCode: string,
-	intervalSeconds: number,  
+	intervalSeconds: number,
 	expiresIn: number,
 	signal?: AbortSignal,
-) { 
+) {
 	const urls = getUrls(domain);
-	const deadline = Date.now() + expiresIn * 1000;  
+	const deadline = Date.now() + expiresIn * 1000;
 	let intervalMs = Math.max(1000, Math.floor(intervalSeconds * 1000));
 	let intervalMultiplier = INITIAL_POLL_INTERVAL_MULTIPLIER;
 	let slowDownResponses = 0;
 
-	while (Date.now() < deadline) {   
+	while (Date.now() < deadline) {
 		if (signal?.aborted) {
 			throw new Error("Login cancelled");
 		}
 
-		const remainingMs = deadline - Date.now();   
+		const remainingMs = deadline - Date.now();
 		const waitMs = Math.min(Math.ceil(intervalMs * intervalMultiplier), remainingMs);
 		await abortableSleep(waitMs, signal);
 
 		const raw = await fetchJson(urls.accessTokenUrl, {
 			method: "POST",
 			headers: {
-				Accept: "application/json",   
+				Accept: "application/json",
 				"Content-Type": "application/x-www-form-urlencoded",
 				"User-Agent": "GitHubCopilotChat/0.35.0",
 			},
 			body: new URLSearchParams({
-
-				client_id: CLIENT_ID, 
+				client_id: CLIENT_ID,
 				device_code: deviceCode,
 				grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-
 			}),
 		});
 
@@ -247,8 +232,8 @@ async function pollForGitHubAccessToken(
 		);
 	}
 
-	throw new Error("Device flow timed out");   
-}  
+	throw new Error("Device flow timed out");
+}
 
 /**
  * Refresh GitHub Copilot token
@@ -258,10 +243,9 @@ export async function refreshGitHubCopilotToken(
 	enterpriseDomain?: string,
 ): Promise<OAuthCredentials> {
 	const domain = enterpriseDomain || "github.com";
-
 	const urls = getUrls(domain);
 
-	const raw = await fetchJson(urls.copilotTokenUrl, {  
+	const raw = await fetchJson(urls.copilotTokenUrl, {
 		headers: {
 			Accept: "application/json",
 			Authorization: `Bearer ${refreshToken}`,
@@ -269,14 +253,14 @@ export async function refreshGitHubCopilotToken(
 		},
 	});
 
-	if (!raw || typeof raw !== "object") {   
+	if (!raw || typeof raw !== "object") {
 		throw new Error("Invalid Copilot token response");
-	}  
+	}
 
 	const token = (raw as Record<string, unknown>).token;
 	const expiresAt = (raw as Record<string, unknown>).expires_at;
 
-	if (typeof token !== "string" || typeof expiresAt !== "number") {   
+	if (typeof token !== "string" || typeof expiresAt !== "number") {
 		throw new Error("Invalid Copilot token response fields");
 	}
 
@@ -284,10 +268,8 @@ export async function refreshGitHubCopilotToken(
 		refresh: refreshToken,
 		access: token,
 		expires: expiresAt * 1000 - 5 * 60 * 1000,
-
 		enterpriseUrl: enterpriseDomain,
 	};
-
 }
 
 /**
@@ -295,7 +277,6 @@ export async function refreshGitHubCopilotToken(
  * This is required for some models (like Claude, Grok) before they can be used.
  */
 async function enableGitHubCopilotModel(token: string, modelId: string, enterpriseDomain?: string): Promise<boolean> {
-
 	const baseUrl = getGitHubCopilotBaseUrl(token, enterpriseDomain);
 	const url = `${baseUrl}/models/${modelId}/policy`;
 
@@ -330,21 +311,19 @@ async function enableAllGitHubCopilotModels(
 	await Promise.all(
 		models.map(async (model) => {
 			const success = await enableGitHubCopilotModel(token, model.id, enterpriseDomain);
-			onProgress?.(model.id, success);   
+			onProgress?.(model.id, success);
 		}),
 	);
-}   
+}
 
 /**
  * Login with GitHub Copilot OAuth (device code flow)
  *
  * @param options.onAuth - Callback with URL and optional instructions (user code)
-
  * @param options.onPrompt - Callback to prompt user for input
  * @param options.onProgress - Optional progress callback
  * @param options.signal - Optional AbortSignal for cancellation
  */
-
 export async function loginGitHubCopilot(options: {
 	onAuth: (url: string, instructions?: string) => void;
 	onPrompt: (prompt: { message: string; placeholder?: string; allowEmpty?: boolean }) => Promise<string>;
@@ -355,14 +334,13 @@ export async function loginGitHubCopilot(options: {
 		message: "GitHub Enterprise URL/domain (blank for github.com)",
 		placeholder: "company.ghe.com",
 		allowEmpty: true,
-	});   
+	});
 
 	if (options.signal?.aborted) {
 		throw new Error("Login cancelled");
 	}
 
 	const trimmed = input.trim();
-
 	const enterpriseDomain = normalizeDomain(input);
 	if (trimmed && !enterpriseDomain) {
 		throw new Error("Invalid GitHub Enterprise URL/domain");
@@ -385,16 +363,15 @@ export async function loginGitHubCopilot(options: {
 	options.onProgress?.("Enabling models...");
 	await enableAllGitHubCopilotModels(credentials.access, enterpriseDomain ?? undefined);
 	return credentials;
-
 }
 
 export const githubCopilotOAuthProvider: OAuthProviderInterface = {
 	id: "github-copilot",
 	name: "GitHub Copilot",
 
-	async login(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {   
+	async login(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {
 		return loginGitHubCopilot({
-			onAuth: (url, instructions) => callbacks.onAuth({ url, instructions }), 
+			onAuth: (url, instructions) => callbacks.onAuth({ url, instructions }),
 			onPrompt: callbacks.onPrompt,
 			onProgress: callbacks.onProgress,
 			signal: callbacks.signal,
@@ -404,18 +381,16 @@ export const githubCopilotOAuthProvider: OAuthProviderInterface = {
 	async refreshToken(credentials: OAuthCredentials): Promise<OAuthCredentials> {
 		const creds = credentials as CopilotCredentials;
 		return refreshGitHubCopilotToken(creds.refresh, creds.enterpriseUrl);
-	}, 
+	},
 
 	getApiKey(credentials: OAuthCredentials): string {
-
 		return credentials.access;
-	},  
+	},
 
 	modifyModels(models: Model<Api>[], credentials: OAuthCredentials): Model<Api>[] {
 		const creds = credentials as CopilotCredentials;
-		const domain = creds.enterpriseUrl ? (normalizeDomain(creds.enterpriseUrl) ?? undefined) : undefined;   
-		const baseUrl = getGitHubCopilotBaseUrl(creds.access, domain); 
+		const domain = creds.enterpriseUrl ? (normalizeDomain(creds.enterpriseUrl) ?? undefined) : undefined;
+		const baseUrl = getGitHubCopilotBaseUrl(creds.access, domain);
 		return models.map((m) => (m.provider === "github-copilot" ? { ...m, baseUrl } : m));
 	},
-
 };

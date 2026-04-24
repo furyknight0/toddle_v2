@@ -13,7 +13,7 @@
 export { anthropicOAuthProvider, loginAnthropic, refreshAnthropicToken } from "./anthropic.js";
 // GitHub Copilot
 export {
-	getGitHubCopilotBaseUrl, 
+	getGitHubCopilotBaseUrl,
 	githubCopilotOAuthProvider,
 	loginGitHubCopilot,
 	normalizeDomain,
@@ -24,29 +24,26 @@ export { antigravityOAuthProvider, loginAntigravity, refreshAntigravityToken } f
 // Google Gemini CLI
 export { geminiCliOAuthProvider, loginGeminiCli, refreshGoogleCloudToken } from "./google-gemini-cli.js";
 // OpenAI Codex (ChatGPT OAuth)
-
 export { loginOpenAICodex, openaiCodexOAuthProvider, refreshOpenAICodexToken } from "./openai-codex.js";
 
 export * from "./types.js";
 
 // ============================================================================
 // Provider Registry
-// ============================================================================  
+// ============================================================================
 
 import { anthropicOAuthProvider } from "./anthropic.js";
 import { githubCopilotOAuthProvider } from "./github-copilot.js";
 import { antigravityOAuthProvider } from "./google-antigravity.js";
 import { geminiCliOAuthProvider } from "./google-gemini-cli.js";
-
 import { openaiCodexOAuthProvider } from "./openai-codex.js";
-import type { OAuthCredentials, OAuthProviderId, OAuthProviderInfo, OAuthProviderInterface } from "./types.js";  
+import type { OAuthCredentials, OAuthProviderId, OAuthProviderInfo, OAuthProviderInterface } from "./types.js";
 
 const BUILT_IN_OAUTH_PROVIDERS: OAuthProviderInterface[] = [
 	anthropicOAuthProvider,
-	githubCopilotOAuthProvider,  
+	githubCopilotOAuthProvider,
 	geminiCliOAuthProvider,
 	antigravityOAuthProvider,
-
 	openaiCodexOAuthProvider,
 ];
 
@@ -64,7 +61,6 @@ export function getOAuthProvider(id: OAuthProviderId): OAuthProviderInterface | 
 /**
  * Register a custom OAuth provider
  */
-
 export function registerOAuthProvider(provider: OAuthProviderInterface): void {
 	oauthProviderRegistry.set(provider.id, provider);
 }
@@ -77,32 +73,28 @@ export function registerOAuthProvider(provider: OAuthProviderInterface): void {
  */
 export function unregisterOAuthProvider(id: string): void {
 	const builtInProvider = BUILT_IN_OAUTH_PROVIDERS.find((provider) => provider.id === id);
-
 	if (builtInProvider) {
 		oauthProviderRegistry.set(id, builtInProvider);
 		return;
 	}
-
-	oauthProviderRegistry.delete(id);   
+	oauthProviderRegistry.delete(id);
 }
 
 /**
  * Reset OAuth providers to built-ins.
  */
 export function resetOAuthProviders(): void {
-	oauthProviderRegistry.clear();  
-
+	oauthProviderRegistry.clear();
 	for (const provider of BUILT_IN_OAUTH_PROVIDERS) {
 		oauthProviderRegistry.set(provider.id, provider);
 	}
-
-}  
+}
 
 /**
  * Get all registered OAuth providers
  */
 export function getOAuthProviders(): OAuthProviderInterface[] {
-	return Array.from(oauthProviderRegistry.values()); 
+	return Array.from(oauthProviderRegistry.values());
 }
 
 /**
@@ -117,7 +109,7 @@ export function getOAuthProviderInfoList(): OAuthProviderInfo[] {
 }
 
 // ============================================================================
-// High-level API (uses provider registry)   
+// High-level API (uses provider registry)
 // ============================================================================
 
 /**
@@ -126,11 +118,11 @@ export function getOAuthProviderInfoList(): OAuthProviderInfo[] {
  */
 export async function refreshOAuthToken(
 	providerId: OAuthProviderId,
-	credentials: OAuthCredentials,   
+	credentials: OAuthCredentials,
 ): Promise<OAuthCredentials> {
 	const provider = getOAuthProvider(providerId);
 	if (!provider) {
-		throw new Error(`Unknown OAuth provider: ${providerId}`);   
+		throw new Error(`Unknown OAuth provider: ${providerId}`);
 	}
 	return provider.refreshToken(credentials);
 }
@@ -138,7 +130,6 @@ export async function refreshOAuthToken(
 /**
  * Get API key for a provider from OAuth credentials.
  * Automatically refreshes expired tokens.
-
  *
  * @returns API key string and updated credentials, or null if no credentials
  * @throws Error if refresh fails
@@ -154,7 +145,6 @@ export async function getOAuthApiKey(
 
 	let creds = credentials[providerId];
 	if (!creds) {
-
 		return null;
 	}
 
@@ -165,14 +155,8 @@ export async function getOAuthApiKey(
 		} catch (_error) {
 			throw new Error(`Failed to refresh OAuth token for ${providerId}`);
 		}
-	} 
+	}
 
 	const apiKey = provider.getApiKey(creds);
 	return { newCredentials: creds, apiKey };
-
 }
-
-
-/* messy_noop_v13b_clone_v5_2_18 */
-const __messy_v13b_clone_v5_2_18 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_18;

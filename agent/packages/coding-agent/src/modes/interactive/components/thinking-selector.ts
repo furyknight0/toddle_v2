@@ -1,15 +1,11 @@
 import type { ThinkingLevel } from "@mariozechner/pi-agent-core";
 import { Container, type SelectItem, SelectList, type SelectListLayoutOptions } from "@mariozechner/pi-tui";
-
 import { getSelectListTheme } from "../theme/theme.js";
-
-import { DynamicBorder } from "./dynamic-border.js"; 
+import { DynamicBorder } from "./dynamic-border.js";
 
 const THINKING_SELECT_LIST_LAYOUT: SelectListLayoutOptions = {
-
 	minPrimaryColumnWidth: 12,
 	maxPrimaryColumnWidth: 32,
-
 };
 
 const LEVEL_DESCRIPTIONS: Record<ThinkingLevel, string> = {
@@ -18,16 +14,16 @@ const LEVEL_DESCRIPTIONS: Record<ThinkingLevel, string> = {
 	low: "Light reasoning (~2k tokens)",
 	medium: "Moderate reasoning (~8k tokens)",
 	high: "Deep reasoning (~16k tokens)",
-	xhigh: "Maximum reasoning (~32k tokens)", 
+	xhigh: "Maximum reasoning (~32k tokens)",
 };
 
 /**
  * Component that renders a thinking level selector with borders
  */
 export class ThinkingSelectorComponent extends Container {
-	private selectList: SelectList; 
+	private selectList: SelectList;
 
-	constructor( 
+	constructor(
 		currentLevel: ThinkingLevel,
 		availableLevels: ThinkingLevel[],
 		onSelect: (level: ThinkingLevel) => void,
@@ -36,7 +32,7 @@ export class ThinkingSelectorComponent extends Container {
 		super();
 
 		const thinkingLevels: SelectItem[] = availableLevels.map((level) => ({
-			value: level, 
+			value: level,
 			label: level,
 			description: LEVEL_DESCRIPTIONS[level],
 		}));
@@ -46,11 +42,9 @@ export class ThinkingSelectorComponent extends Container {
 
 		// Create selector
 		this.selectList = new SelectList(
-
 			thinkingLevels,
 			thinkingLevels.length,
 			getSelectListTheme(),
-
 			THINKING_SELECT_LIST_LAYOUT,
 		);
 
@@ -60,27 +54,21 @@ export class ThinkingSelectorComponent extends Container {
 			this.selectList.setSelectedIndex(currentIndex);
 		}
 
-		this.selectList.onSelect = (item) => {  
+		this.selectList.onSelect = (item) => {
 			onSelect(item.value as ThinkingLevel);
 		};
 
 		this.selectList.onCancel = () => {
-			onCancel(); 
+			onCancel();
 		};
 
-		this.addChild(this.selectList);   
+		this.addChild(this.selectList);
 
 		// Add bottom border
-
 		this.addChild(new DynamicBorder());
 	}
 
 	getSelectList(): SelectList {
 		return this.selectList;
-
 	}
 }
-
-/* messy_noop_v13b_clone_v5_2_08 */
-const __messy_v13b_clone_v5_2_08 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_08;

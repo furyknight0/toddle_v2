@@ -3,6 +3,4 @@ import { streamBedrock, streamSimpleBedrock } from "./providers/amazon-bedrock.j
 export const bedrockProviderModule = {
 	streamBedrock,
 	streamSimpleBedrock,
-
 };
-

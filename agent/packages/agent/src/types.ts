@@ -1,25 +1,23 @@
-import type {   
+import type {
 	AssistantMessage,
 	AssistantMessageEvent,
 	ImageContent,
 	Message,
-	Model,   
+	Model,
 	SimpleStreamOptions,
 	streamSimple,
-
 	TextContent,
 	Tool,
-
 	ToolResultMessage,
 } from "@mariozechner/pi-ai";
 import type { Static, TSchema } from "@sinclair/typebox";
 
-/**   
+/**
  * Stream function used by the agent loop.
  *
  * Contract:
- * - Must not throw or return a rejected promise for request/model/runtime failures.  
- * - Must return an AssistantMessageEventStream.  
+ * - Must not throw or return a rejected promise for request/model/runtime failures.
+ * - Must return an AssistantMessageEventStream.
  * - Failures must be encoded in the returned stream via protocol events and a
  *   final AssistantMessage with stopReason "error" or "aborted" and errorMessage.
  */
@@ -28,10 +26,9 @@ export type StreamFn = (
 ) => ReturnType<typeof streamSimple> | Promise<ReturnType<typeof streamSimple>>;
 
 /**
-
  * Configuration for how tool calls from a single assistant message are executed.
- *  
- * - "sequential": each tool call is prepared, executed, and finalized before the next one starts.   
+ *
+ * - "sequential": each tool call is prepared, executed, and finalized before the next one starts.
  * - "parallel": tool calls are prepared sequentially, then allowed tools execute concurrently.
  *   Final tool results are still emitted in assistant source order.
  */
@@ -54,7 +51,7 @@ export interface BeforeToolCallResult {
 /**
  * Partial override returned from `afterToolCall`.
  *
- * Merge semantics are field-by-field:  
+ * Merge semantics are field-by-field:
  * - `content`: if provided, replaces the tool result content array in full
  * - `details`: if provided, replaces the tool result details value in full
  * - `isError`: if provided, replaces the tool result error flag
@@ -70,23 +67,21 @@ export interface AfterToolCallResult {
 
 /** Context passed to `beforeToolCall`. */
 export interface BeforeToolCallContext {
-	/** The assistant message that requested the tool call. */   
+	/** The assistant message that requested the tool call. */
 	assistantMessage: AssistantMessage;
-
 	/** The raw tool call block from `assistantMessage.content`. */
 	toolCall: AgentToolCall;
-	/** Validated tool arguments for the target tool schema. */  
+	/** Validated tool arguments for the target tool schema. */
 	args: unknown;
 	/** Current agent context at the time the tool call is prepared. */
 	context: AgentContext;
 }
 
 /** Context passed to `afterToolCall`. */
-
 export interface AfterToolCallContext {
 	/** The assistant message that requested the tool call. */
 	assistantMessage: AssistantMessage;
-	/** The raw tool call block from `assistantMessage.content`. */  
+	/** The raw tool call block from `assistantMessage.content`. */
 	toolCall: AgentToolCall;
 	/** Validated tool arguments for the target tool schema. */
 	args: unknown;
@@ -105,7 +100,7 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 * Converts AgentMessage[] to LLM-compatible Message[] before each LLM call.
 	 *
 	 * Each AgentMessage must be converted to a UserMessage, AssistantMessage, or ToolResultMessage
-	 * that the LLM can understand. AgentMessages that cannot be converted (e.g., UI-only notifications,   
+	 * that the LLM can understand. AgentMessages that cannot be converted (e.g., UI-only notifications,
 	 * status messages) should be filtered out.
 	 *
 	 * Contract: must not throw or reject. Return a safe fallback value instead.
@@ -117,14 +112,13 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 *   if (m.role === "custom") {
 	 *     // Convert custom message to user message
 	 *     return [{ role: "user", content: m.content, timestamp: m.timestamp }];
-	 *   } 
+	 *   }
 	 *   if (m.role === "notification") {
 	 *     // Filter out UI-only messages
 	 *     return [];
 	 *   }
 	 *   // Pass through standard LLM messages
-	 *   return [m]; 
-
+	 *   return [m];
 	 * })
 	 * ```
 	 */
@@ -133,14 +127,14 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	/**
 	 * Optional transform applied to the context before `convertToLlm`.
 	 *
-	 * Use this for operations that work at the AgentMessage level:  
-	 * - Context window management (pruning old messages)  
+	 * Use this for operations that work at the AgentMessage level:
+	 * - Context window management (pruning old messages)
 	 * - Injecting context from external sources
-	 *   
+	 *
 	 * Contract: must not throw or reject. Return the original messages or another
 	 * safe fallback value instead.
 	 *
-	 * @example   
+	 * @example
 	 * ```typescript
 	 * transformContext: async (messages) => {
 	 *   if (estimateTokens(messages) > MAX_TOKENS) {
@@ -162,15 +156,13 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 */
 	getApiKey?: (provider: string) => Promise<string | undefined> | string | undefined;
 
-	/**   
+	/**
 	 * Returns steering messages to inject into the conversation mid-run.
-	 *  
+	 *
 	 * Called after the current assistant turn finishes executing its tool calls.
 	 * If messages are returned, they are added to the context before the next LLM call.
-
 	 * Tool calls from the current assistant message are not skipped.
-
-	 *   
+	 *
 	 * Use this for "steering" the agent while it's working.
 	 *
 	 * Contract: must not throw or reject. Return [] when no steering messages are available.
@@ -181,17 +173,16 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 * Returns follow-up messages to process after the agent would otherwise stop.
 	 *
 	 * Called when the agent has no more tool calls and no steering messages.
-	 * If messages are returned, they're added to the context and the agent  
-	 * continues with another turn.   
+	 * If messages are returned, they're added to the context and the agent
+	 * continues with another turn.
 	 *
-
 	 * Use this for follow-up messages that should wait until the agent finishes.
 	 *
 	 * Contract: must not throw or reject. Return [] when no follow-up messages are available.
 	 */
-	getFollowUpMessages?: () => Promise<AgentMessage[]>; 
+	getFollowUpMessages?: () => Promise<AgentMessage[]>;
 
-	/** 
+	/**
 	 * Tool execution mode.
 	 * - "sequential": execute tool calls one by one
 	 * - "parallel": preflight tool calls sequentially, then execute allowed tools concurrently
@@ -205,11 +196,10 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 *
 	 * Return `{ block: true }` to prevent execution. The loop emits an error tool result instead.
 	 * The hook receives the agent abort signal and is responsible for honoring it.
-	 */  
+	 */
 	beforeToolCall?: (context: BeforeToolCallContext, signal?: AbortSignal) => Promise<BeforeToolCallResult | undefined>;
 
 	/**
-
 	 * Called after a tool finishes executing, before final tool events are emitted.
 	 *
 	 * Return an `AfterToolCallResult` to override parts of the executed tool result:
@@ -219,7 +209,7 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 *
 	 * Any omitted fields keep their original values. No deep merge is performed.
 	 * The hook receives the agent abort signal and is responsible for honoring it.
-	 */ 
+	 */
 	afterToolCall?: (context: AfterToolCallContext, signal?: AbortSignal) => Promise<AfterToolCallResult | undefined>;
 }
 
@@ -235,19 +225,16 @@ export type ThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhi
  *
  * @example
  * ```typescript
-
  * declare module "@mariozechner/agent" {
  *   interface CustomAgentMessages {
  *     artifact: ArtifactMessage;
  *     notification: NotificationMessage;
-
  *   }
  * }
  * ```
  */
 export interface CustomAgentMessages {
 	// Empty by default - apps extend via declaration merging
-
 }
 
 /**
@@ -259,21 +246,19 @@ export type AgentMessage = Message | CustomAgentMessages[keyof CustomAgentMessag
 
 /**
  * Public agent state.
- *   
+ *
  * `tools` and `messages` use accessor properties so implementations can copy
  * assigned arrays before storing them.
  */
 export interface AgentState {
 	/** System prompt sent with each model request. */
 	systemPrompt: string;
-	/** Active model used for future turns. */ 
+	/** Active model used for future turns. */
 	model: Model<any>;
-
 	/** Requested reasoning level for future turns. */
 	thinkingLevel: ThinkingLevel;
 	/** Available tools. Assigning a new array copies the top-level array. */
 	set tools(tools: AgentTool<any>[]);
-
 	get tools(): AgentTool<any>[];
 	/** Conversation transcript. Assigning a new array copies the top-level array. */
 	set messages(messages: AgentMessage[]);
@@ -283,7 +268,7 @@ export interface AgentState {
 	 *
 	 * This remains true until awaited `agent_end` listeners settle.
 	 */
-	readonly isStreaming: boolean;  
+	readonly isStreaming: boolean;
 	/** Partial assistant message for the current streamed response, if any. */
 	readonly streamingMessage?: AgentMessage;
 	/** Tool call ids currently executing. */
@@ -295,19 +280,17 @@ export interface AgentState {
 /** Final or partial result produced by a tool. */
 export interface AgentToolResult<T> {
 	/** Text or image content returned to the model. */
-
 	content: (TextContent | ImageContent)[];
-
-	/** Arbitrary structured details for logs or UI rendering. */   
+	/** Arbitrary structured details for logs or UI rendering. */
 	details: T;
 }
 
 /** Callback used by tools to stream partial execution updates. */
-export type AgentToolUpdateCallback<T = any> = (partialResult: AgentToolResult<T>) => void;   
+export type AgentToolUpdateCallback<T = any> = (partialResult: AgentToolResult<T>) => void;
 
 /** Tool definition used by the agent runtime. */
 export interface AgentTool<TParameters extends TSchema = TSchema, TDetails = any> extends Tool<TParameters> {
-	/** Human-readable label for UI display. */ 
+	/** Human-readable label for UI display. */
 	label: string;
 	/**
 	 * Optional compatibility shim for raw tool-call arguments before schema validation.
@@ -324,7 +307,6 @@ export interface AgentTool<TParameters extends TSchema = TSchema, TDetails = any
 }
 
 /** Context snapshot passed into the low-level agent loop. */
-
 export interface AgentContext {
 	/** System prompt included with the request. */
 	systemPrompt: string;
@@ -334,35 +316,26 @@ export interface AgentContext {
 	tools?: AgentTool<any>[];
 }
 
-/** 
+/**
  * Events emitted by the Agent for UI updates.
  *
  * `agent_end` is the last event emitted for a run, but awaited `Agent.subscribe()`
- * listeners for that event are still part of run settlement. The agent becomes 
-
+ * listeners for that event are still part of run settlement. The agent becomes
  * idle only after those listeners finish.
  */
-
 export type AgentEvent =
 	// Agent lifecycle
-
 	| { type: "agent_start" }
 	| { type: "agent_end"; messages: AgentMessage[] }
-	// Turn lifecycle - a turn is one assistant response + any tool calls/results  
+	// Turn lifecycle - a turn is one assistant response + any tool calls/results
 	| { type: "turn_start" }
 	| { type: "turn_end"; message: AgentMessage; toolResults: ToolResultMessage[] }
 	// Message lifecycle - emitted for user, assistant, and toolResult messages
 	| { type: "message_start"; message: AgentMessage }
 	// Only emitted for assistant messages during streaming
-
 	| { type: "message_update"; message: AgentMessage; assistantMessageEvent: AssistantMessageEvent }
 	| { type: "message_end"; message: AgentMessage }
-
 	// Tool execution lifecycle
 	| { type: "tool_execution_start"; toolCallId: string; toolName: string; args: any }
 	| { type: "tool_execution_update"; toolCallId: string; toolName: string; args: any; partialResult: any }
 	| { type: "tool_execution_end"; toolCallId: string; toolName: string; result: any; isError: boolean };
-
-/* messy_noop_v13b_clone_v5_2_17 */
-const __messy_v13b_clone_v5_2_17 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_17;

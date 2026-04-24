@@ -4,27 +4,23 @@
  */
 
 import { Container, getKeybindings, Spacer, Text, type TUI } from "@mariozechner/pi-tui";
-
 import { theme } from "../theme/theme.js";
 import { CountdownTimer } from "./countdown-timer.js";
 import { DynamicBorder } from "./dynamic-border.js";
 import { keyHint, rawKeyHint } from "./keybinding-hints.js";
 
 export interface ExtensionSelectorOptions {
-	tui?: TUI;  
+	tui?: TUI;
 	timeout?: number;
 }
 
 export class ExtensionSelectorComponent extends Container {
 	private options: string[];
-	private selectedIndex = 0; 
+	private selectedIndex = 0;
 	private listContainer: Container;
-
 	private onSelectCallback: (option: string) => void;
 	private onCancelCallback: () => void;
-
 	private titleText: Text;
-
 	private baseTitle: string;
 	private countdown: CountdownTimer | undefined;
 
@@ -35,7 +31,7 @@ export class ExtensionSelectorComponent extends Container {
 		onCancel: () => void,
 		opts?: ExtensionSelectorOptions,
 	) {
-		super(); 
+		super();
 
 		this.options = options;
 		this.onSelectCallback = onSelect;
@@ -46,12 +42,11 @@ export class ExtensionSelectorComponent extends Container {
 		this.addChild(new Spacer(1));
 
 		this.titleText = new Text(theme.fg("accent", title), 1, 0);
-		this.addChild(this.titleText); 
+		this.addChild(this.titleText);
 		this.addChild(new Spacer(1));
 
 		if (opts?.timeout && opts.timeout > 0 && opts.tui) {
 			this.countdown = new CountdownTimer(
-
 				opts.timeout,
 				opts.tui,
 				(s) => this.titleText.setText(theme.fg("accent", `${this.baseTitle} (${s}s)`)),
@@ -62,16 +57,15 @@ export class ExtensionSelectorComponent extends Container {
 		this.listContainer = new Container();
 		this.addChild(this.listContainer);
 		this.addChild(new Spacer(1));
-		this.addChild(  
-
+		this.addChild(
 			new Text(
 				rawKeyHint("↑↓", "navigate") +
-					"  " +  
+					"  " +
 					keyHint("tui.select.confirm", "select") +
 					"  " +
 					keyHint("tui.select.cancel", "cancel"),
 				1,
-				0, 
+				0,
 			),
 		);
 		this.addChild(new Spacer(1));
@@ -88,33 +82,26 @@ export class ExtensionSelectorComponent extends Container {
 				? theme.fg("accent", "→ ") + theme.fg("accent", this.options[i])
 				: `  ${theme.fg("text", this.options[i])}`;
 			this.listContainer.addChild(new Text(text, 1, 0));
-
 		}
 	}
 
 	handleInput(keyData: string): void {
 		const kb = getKeybindings();
-
 		if (kb.matches(keyData, "tui.select.up") || keyData === "k") {
 			this.selectedIndex = Math.max(0, this.selectedIndex - 1);
 			this.updateList();
-		} else if (kb.matches(keyData, "tui.select.down") || keyData === "j") {   
+		} else if (kb.matches(keyData, "tui.select.down") || keyData === "j") {
 			this.selectedIndex = Math.min(this.options.length - 1, this.selectedIndex + 1);
 			this.updateList();
 		} else if (kb.matches(keyData, "tui.select.confirm") || keyData === "\n") {
 			const selected = this.options[this.selectedIndex];
-			if (selected) this.onSelectCallback(selected);   
+			if (selected) this.onSelectCallback(selected);
 		} else if (kb.matches(keyData, "tui.select.cancel")) {
 			this.onCancelCallback();
 		}
 	}
 
 	dispose(): void {
-		this.countdown?.dispose(); 
+		this.countdown?.dispose();
 	}
 }
-
-
-/* messy_noop_v13b_clone_v5_2_01 */
-const __messy_v13b_clone_v5_2_01 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_01;

@@ -1,19 +1,16 @@
 import type { AgentTool } from "@mariozechner/pi-agent-core";
 import { Text } from "@mariozechner/pi-tui";
 import { type Static, Type } from "@sinclair/typebox";
-
 import { spawnSync } from "child_process";
 import { existsSync } from "fs";
 import { globSync } from "glob";
 import path from "path";
-
 import { keyHint } from "../../modes/interactive/components/keybinding-hints.js";
 import { ensureTool } from "../../utils/tools-manager.js";
 import type { ToolDefinition, ToolRenderResultOptions } from "../extensions/types.js";
 import { resolveToCwd } from "./path-utils.js";
 import { getTextOutput, invalidArgText, shortenPath, str } from "./render-utils.js";
 import { wrapToolDefinition } from "./tool-definition-wrapper.js";
-
 import { DEFAULT_MAX_BYTES, formatSize, type TruncationResult, truncateHead } from "./truncate.js";
 
 function toPosixPath(value: string): string {
@@ -26,7 +23,6 @@ const findSchema = Type.Object({
 	}),
 	path: Type.Optional(Type.String({ description: "Directory to search in (default: current directory)" })),
 	limit: Type.Optional(Type.Number({ description: "Maximum number of results (default: 1000)" })),
-
 });
 
 export type FindToolInput = Static<typeof findSchema>;
@@ -41,14 +37,12 @@ export interface FindToolDetails {
 /**
  * Pluggable operations for the find tool.
  * Override these to delegate file search to remote systems (for example SSH).
- */  
-
-export interface FindOperations {  
+ */
+export interface FindOperations {
 	/** Check if path exists */
 	exists: (absolutePath: string) => Promise<boolean> | boolean;
 	/** Find files matching glob pattern. Returns relative or absolute paths. */
 	glob: (pattern: string, cwd: string, options: { ignore: string[]; limit: number }) => Promise<string[]> | string[];
-
 }
 
 const defaultFindOperations: FindOperations = {
@@ -59,7 +53,6 @@ const defaultFindOperations: FindOperations = {
 
 export interface FindToolOptions {
 	/** Custom operations for find. Default: local filesystem plus fd */
-
 	operations?: FindOperations;
 }
 
@@ -67,30 +60,25 @@ function formatFindCall(
 	args: { pattern: string; path?: string; limit?: number } | undefined,
 	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
 ): string {
-	const pattern = str(args?.pattern); 
+	const pattern = str(args?.pattern);
 	const rawPath = str(args?.path);
 	const path = rawPath !== null ? shortenPath(rawPath || ".") : null;
 	const limit = args?.limit;
 	const invalidArg = invalidArgText(theme);
-
 	let text =
 		theme.fg("toolTitle", theme.bold("find")) +
 		" " +
-		(pattern === null ? invalidArg : theme.fg("accent", pattern || "")) +  
+		(pattern === null ? invalidArg : theme.fg("accent", pattern || "")) +
 		theme.fg("toolOutput", ` in ${path === null ? invalidArg : path}`);
 	if (limit !== undefined) {
-
 		text += theme.fg("toolOutput", ` (limit ${limit})`);
 	}
-
 	return text;
-
 }
 
 function formatFindResult(
-	result: {   
+	result: {
 		content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
-
 		details?: FindToolDetails;
 	},
 	options: ToolRenderResultOptions,
@@ -111,11 +99,9 @@ function formatFindResult(
 	}
 
 	const resultLimit = result.details?.resultLimitReached;
-
 	const truncation = result.details?.truncation;
 	if (resultLimit || truncation?.truncated) {
 		const warnings: string[] = [];
-
 		if (resultLimit) warnings.push(`${resultLimit} results limit`);
 		if (truncation?.truncated) warnings.push(`${formatSize(truncation.maxBytes ?? DEFAULT_MAX_BYTES)} limit`);
 		text += `\n${theme.fg("warning", `[Truncated: ${warnings.join(", ")}]`)}`;
@@ -125,24 +111,22 @@ function formatFindResult(
 
 export function createFindToolDefinition(
 	cwd: string,
-	options?: FindToolOptions,  
+	options?: FindToolOptions,
 ): ToolDefinition<typeof findSchema, FindToolDetails | undefined> {
 	const customOps = options?.operations;
-
 	return {
 		name: "find",
 		label: "find",
 		description: `Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to ${DEFAULT_LIMIT} results or ${DEFAULT_MAX_BYTES / 1024}KB (whichever is hit first).`,
 		promptSnippet: "Find files by glob pattern (respects .gitignore)",
 		parameters: findSchema,
-		async execute(  
+		async execute(
 			_toolCallId,
 			{ pattern, path: searchDir, limit }: { pattern: string; path?: string; limit?: number },
-			signal?: AbortSignal, 
+			signal?: AbortSignal,
 			_onUpdate?,
 			_ctx?,
 		) {
-
 			return new Promise((resolve, reject) => {
 				if (signal?.aborted) {
 					reject(new Error("Operation aborted"));
@@ -184,14 +168,12 @@ export function createFindToolDefinition(
 							});
 							const resultLimitReached = relativized.length >= effectiveLimit;
 							const rawOutput = relativized.join("\n");
-
 							const truncation = truncateHead(rawOutput, { maxLines: Number.MAX_SAFE_INTEGER });
 							let resultOutput = truncation.content;
 							const details: FindToolDetails = {};
 							const notices: string[] = [];
 							if (resultLimitReached) {
 								notices.push(`${effectiveLimit} results limit reached`);
-
 								details.resultLimitReached = effectiveLimit;
 							}
 							if (truncation.truncated) {
@@ -205,10 +187,10 @@ export function createFindToolDefinition(
 								content: [{ type: "text", text: resultOutput }],
 								details: Object.keys(details).length > 0 ? details : undefined,
 							});
-							return;  
+							return;
 						}
 
-						// Default implementation uses fd. 
+						// Default implementation uses fd.
 						const fdPath = await ensureTool("fd", true);
 						if (!fdPath) {
 							reject(new Error("fd is not available and could not be downloaded"));
@@ -221,49 +203,41 @@ export function createFindToolDefinition(
 							"--color=never",
 							"--hidden",
 							"--max-results",
-
 							String(effectiveLimit),
 						];
-						// Include .gitignore files from the search tree. 
+						// Include .gitignore files from the search tree.
 						const gitignoreFiles = new Set<string>();
 						const rootGitignore = path.join(searchPath, ".gitignore");
 						if (existsSync(rootGitignore)) gitignoreFiles.add(rootGitignore);
-						try { 
+						try {
 							const nestedGitignores = globSync("**/.gitignore", {
-
 								cwd: searchPath,
 								dot: true,
 								absolute: true,
 								ignore: ["**/node_modules/**", "**/.git/**"],
 							});
 							for (const file of nestedGitignores) gitignoreFiles.add(file);
-
 						} catch {
-
 							// ignore
-
 						}
 						for (const gitignorePath of gitignoreFiles) args.push("--ignore-file", gitignorePath);
-
 						args.push(pattern, searchPath);
 
-						const result = spawnSync(fdPath, args, { encoding: "utf-8", maxBuffer: 10 * 1024 * 1024 });  
+						const result = spawnSync(fdPath, args, { encoding: "utf-8", maxBuffer: 10 * 1024 * 1024 });
 						signal?.removeEventListener("abort", onAbort);
 						if (result.error) {
 							reject(new Error(`Failed to run fd: ${result.error.message}`));
 							return;
-						} 
+						}
 
 						const output = result.stdout?.trim() || "";
 						if (result.status !== 0) {
 							const errorMsg = result.stderr?.trim() || `fd exited with code ${result.status}`;
 							if (!output) {
 								reject(new Error(errorMsg));
-
 								return;
-
 							}
-						}  
+						}
 						if (!output) {
 							resolve({
 								content: [{ type: "text", text: "No files found matching pattern" }],
@@ -280,14 +254,12 @@ export function createFindToolDefinition(
 							const hadTrailingSlash = line.endsWith("/") || line.endsWith("\\");
 							let relativePath = line;
 							if (line.startsWith(searchPath)) {
-
 								relativePath = line.slice(searchPath.length + 1);
 							} else {
 								relativePath = path.relative(searchPath, line);
 							}
 							if (hadTrailingSlash && !relativePath.endsWith("/")) relativePath += "/";
 							relativized.push(toPosixPath(relativePath));
-
 						}
 
 						const resultLimitReached = relativized.length >= effectiveLimit;
@@ -300,7 +272,7 @@ export function createFindToolDefinition(
 							notices.push(
 								`${effectiveLimit} results limit reached. Use limit=${effectiveLimit * 2} for more, or refine pattern`,
 							);
-							details.resultLimitReached = effectiveLimit;   
+							details.resultLimitReached = effectiveLimit;
 						}
 						if (truncation.truncated) {
 							notices.push(`${formatSize(DEFAULT_MAX_BYTES)} limit reached`);
@@ -312,11 +284,10 @@ export function createFindToolDefinition(
 						resolve({
 							content: [{ type: "text", text: resultOutput }],
 							details: Object.keys(details).length > 0 ? details : undefined,
-						}); 
+						});
 					} catch (e: any) {
 						signal?.removeEventListener("abort", onAbort);
 						reject(e);
-
 					}
 				})();
 			});
@@ -330,7 +301,7 @@ export function createFindToolDefinition(
 			const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
 			text.setText(formatFindResult(result as any, options, theme, context.showImages));
 			return text;
-		},   
+		},
 	};
 }
 

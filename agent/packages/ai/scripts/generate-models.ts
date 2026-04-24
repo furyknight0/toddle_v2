@@ -10,17 +10,16 @@ const __dirname = dirname(__filename);
 const packageRoot = join(__dirname, "..");
 
 interface ModelsDevModel {
-	id: string; 
+	id: string;
 	name: string;
 	tool_call?: boolean;
 	reasoning?: boolean;
 	limit?: {
 		context?: number;
 		output?: number;
-
 	};
 	cost?: {
-		input?: number;  
+		input?: number;
 		output?: number;
 		cache_read?: number;
 		cache_write?: number;
@@ -37,11 +36,10 @@ interface AiGatewayModel {
 	id: string;
 	name?: string;
 	context_window?: number;
-	max_tokens?: number;  
-	tags?: string[]; 
+	max_tokens?: number;
+	tags?: string[];
 	pricing?: {
 		input?: string | number;
-
 		output?: string | number;
 		input_cache_read?: string | number;
 		input_cache_write?: string | number;
@@ -50,16 +48,14 @@ interface AiGatewayModel {
 
 const COPILOT_STATIC_HEADERS = {
 	"User-Agent": "GitHubCopilotChat/0.35.0",
-
 	"Editor-Version": "vscode/1.107.0",
 	"Editor-Plugin-Version": "copilot-chat/0.35.0",
-
 	"Copilot-Integration-Id": "vscode-chat",
 } as const;
 
 const AI_GATEWAY_MODELS_URL = "https://ai-gateway.vercel.sh/v1";
 const AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh";
-const ZAI_TOOL_STREAM_UNSUPPORTED_MODELS = new Set(["glm-4.5", "glm-4.5-air", "glm-4.5-flash", "glm-4.5v"]);   
+const ZAI_TOOL_STREAM_UNSUPPORTED_MODELS = new Set(["glm-4.5", "glm-4.5-air", "glm-4.5-flash", "glm-4.5v"]);
 
 async function fetchOpenRouterModels(): Promise<Model<any>[]> {
 	try {
@@ -75,15 +71,13 @@ async function fetchOpenRouterModels(): Promise<Model<any>[]> {
 
 			// Parse provider from model ID
 			let provider: KnownProvider = "openrouter";
-			let modelKey = model.id;  
+			let modelKey = model.id;
 
 			modelKey = model.id; // Keep full ID for OpenRouter
 
-			// Parse input modalities  
-
+			// Parse input modalities
 			const input: ("text" | "image")[] = ["text"];
 			if (model.architecture?.modality?.includes("image")) {
-
 				input.push("image");
 			}
 
@@ -94,7 +88,6 @@ async function fetchOpenRouterModels(): Promise<Model<any>[]> {
 			const cacheWriteCost = parseFloat(model.pricing?.input_cache_write || "0") * 1_000_000;
 
 			const normalizedModel: Model<any> = {
-
 				id: modelKey,
 				name: model.name,
 				api: "openai-completions",
@@ -103,19 +96,18 @@ async function fetchOpenRouterModels(): Promise<Model<any>[]> {
 				reasoning: model.supported_parameters?.includes("reasoning") || false,
 				input,
 				cost: {
-					input: inputCost,   
+					input: inputCost,
 					output: outputCost,
 					cacheRead: cacheReadCost,
 					cacheWrite: cacheWriteCost,
 				},
-				contextWindow: model.context_length || 4096,  
+				contextWindow: model.context_length || 4096,
 				maxTokens: model.top_provider?.max_completion_tokens || 4096,
-			};   
+			};
 			models.push(normalizedModel);
-
 		}
 
-		console.log(`Fetched ${models.length} tool-capable models from OpenRouter`);  
+		console.log(`Fetched ${models.length} tool-capable models from OpenRouter`);
 		return models;
 	} catch (error) {
 		console.error("Failed to fetch OpenRouter models:", error);
@@ -127,21 +119,20 @@ async function fetchAiGatewayModels(): Promise<Model<any>[]> {
 	try {
 		console.log("Fetching models from Vercel AI Gateway API...");
 		const response = await fetch(`${AI_GATEWAY_MODELS_URL}/models`);
-		const data = await response.json();  
+		const data = await response.json();
 		const models: Model<any>[] = [];
 
 		const toNumber = (value: string | number | undefined): number => {
-			if (typeof value === "number") { 
+			if (typeof value === "number") {
 				return Number.isFinite(value) ? value : 0;
 			}
-			const parsed = parseFloat(value ?? "0");  
+			const parsed = parseFloat(value ?? "0");
 			return Number.isFinite(parsed) ? parsed : 0;
 		};
 
 		const items = Array.isArray(data.data) ? (data.data as AiGatewayModel[]) : [];
 		for (const model of items) {
 			const tags = Array.isArray(model.tags) ? model.tags : [];
-
 			// Only include models that support tools
 			if (!tags.includes("tool-use")) continue;
 
@@ -152,7 +143,6 @@ async function fetchAiGatewayModels(): Promise<Model<any>[]> {
 
 			const inputCost = toNumber(model.pricing?.input) * 1_000_000;
 			const outputCost = toNumber(model.pricing?.output) * 1_000_000;
-
 			const cacheReadCost = toNumber(model.pricing?.input_cache_read) * 1_000_000;
 			const cacheWriteCost = toNumber(model.pricing?.input_cache_write) * 1_000_000;
 
@@ -162,7 +152,6 @@ async function fetchAiGatewayModels(): Promise<Model<any>[]> {
 				api: "anthropic-messages",
 				baseUrl: AI_GATEWAY_BASE_URL,
 				provider: "vercel-ai-gateway",
-
 				reasoning: tags.includes("reasoning"),
 				input,
 				cost: {
@@ -171,15 +160,14 @@ async function fetchAiGatewayModels(): Promise<Model<any>[]> {
 					cacheRead: cacheReadCost,
 					cacheWrite: cacheWriteCost,
 				},
-				contextWindow: model.context_window || 4096,   
+				contextWindow: model.context_window || 4096,
 				maxTokens: model.max_tokens || 4096,
 			});
 		}
 
 		console.log(`Fetched ${models.length} tool-capable models from Vercel AI Gateway`);
-
 		return models;
-	} catch (error) {   
+	} catch (error) {
 		console.error("Failed to fetch Vercel AI Gateway models:", error);
 		return [];
 	}
@@ -196,7 +184,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 		// Process Amazon Bedrock models
 		if (data["amazon-bedrock"]?.models) {
 			for (const [modelId, model] of Object.entries(data["amazon-bedrock"].models)) {
-				const m = model as ModelsDevModel;   
+				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
 				let id = modelId;
@@ -211,49 +199,44 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					continue;
 				}
 
-				models.push({ 
-
+				models.push({
 					id,
 					name: m.name || id,
 					api: "bedrock-converse-stream" as const,
 					provider: "amazon-bedrock" as const,
-					baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com", 
+					baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 					reasoning: m.reasoning === true,
-					input: (m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"]) as ("text" | "image")[],  
-					cost: { 
-
+					input: (m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"]) as ("text" | "image")[],
+					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
-					contextWindow: m.limit?.context || 4096,  
+					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
-			}   
+			}
 		}
 
 		// Process Anthropic models
-
 		if (data.anthropic?.models) {
 			for (const [modelId, model] of Object.entries(data.anthropic.models)) {
-				const m = model as ModelsDevModel; 
+				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
 				models.push({
 					id: modelId,
 					name: m.name || modelId,
 					api: "anthropic-messages",
-					provider: "anthropic",  
+					provider: "anthropic",
 					baseUrl: "https://api.anthropic.com",
-
-					reasoning: m.reasoning === true,  
+					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
 					cost: {
 						input: m.cost?.input || 0,
-						output: m.cost?.output || 0,  
+						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
-
 						cacheWrite: m.cost?.cache_write || 0,
 					},
 					contextWindow: m.limit?.context || 4096,
@@ -265,7 +248,6 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 		// Process Google models
 		if (data.google?.models) {
 			for (const [modelId, model] of Object.entries(data.google.models)) {
-
 				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
@@ -275,13 +257,13 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					api: "google-generative-ai",
 					provider: "google",
 					baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-					reasoning: m.reasoning === true,  
+					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
 					cost: {
-						input: m.cost?.input || 0,   
+						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
-						cacheWrite: m.cost?.cache_write || 0,   
+						cacheWrite: m.cost?.cache_write || 0,
 					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
@@ -290,38 +272,34 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 		}
 
 		// Process OpenAI models
-		if (data.openai?.models) {  
+		if (data.openai?.models) {
 			for (const [modelId, model] of Object.entries(data.openai.models)) {
 				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
 				models.push({
-					id: modelId,   
+					id: modelId,
 					name: m.name || modelId,
 					api: "openai-responses",
 					provider: "openai",
 					baseUrl: "https://api.openai.com/v1",
-
 					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
-
-					cost: { 
+					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
-						cacheRead: m.cost?.cache_read || 0,  
-
+						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
 			}
-
 		}
 
 		// Process Groq models
 		if (data.groq?.models) {
-			for (const [modelId, model] of Object.entries(data.groq.models)) {   
+			for (const [modelId, model] of Object.entries(data.groq.models)) {
 				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
@@ -329,29 +307,26 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					id: modelId,
 					name: m.name || modelId,
 					api: "openai-completions",
-
-					provider: "groq",  
+					provider: "groq",
 					baseUrl: "https://api.groq.com/openai/v1",
-
-					reasoning: m.reasoning === true,   
+					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
-
 					cost: {
-						input: m.cost?.input || 0,   
-						output: m.cost?.output || 0, 
+						input: m.cost?.input || 0,
+						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
-					},   
+					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
 			}
 		}
 
-		// Process Cerebras models 
+		// Process Cerebras models
 		if (data.cerebras?.models) {
 			for (const [modelId, model] of Object.entries(data.cerebras.models)) {
-				const m = model as ModelsDevModel;  
+				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
 				models.push({
@@ -360,17 +335,17 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					api: "openai-completions",
 					provider: "cerebras",
 					baseUrl: "https://api.cerebras.ai/v1",
-					reasoning: m.reasoning === true,  
-					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],  
-					cost: { 
+					reasoning: m.reasoning === true,
+					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
+					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
-						cacheRead: m.cost?.cache_read || 0,   
+						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
-				});   
+				});
 			}
 		}
 
@@ -385,13 +360,12 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					name: m.name || modelId,
 					api: "openai-completions",
 					provider: "xai",
-
 					baseUrl: "https://api.x.ai/v1",
 					reasoning: m.reasoning === true,
-					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],   
+					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
 					cost: {
-						input: m.cost?.input || 0, 
-						output: m.cost?.output || 0,   
+						input: m.cost?.input || 0,
+						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
@@ -406,36 +380,32 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 			for (const [modelId, model] of Object.entries(data.zai.models)) {
 				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
-
 				const supportsImage = m.modalities?.input?.includes("image");
 
 				models.push({
-					id: modelId, 
-
+					id: modelId,
 					name: m.name || modelId,
 					api: "openai-completions",
 					provider: "zai",
-
 					baseUrl: "https://api.z.ai/api/coding/paas/v4",
 					reasoning: m.reasoning === true,
 					input: supportsImage ? ["text", "image"] : ["text"],
 					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
-						cacheRead: m.cost?.cache_read || 0,   
+						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
 					compat: {
-						supportsDeveloperRole: false, 
+						supportsDeveloperRole: false,
 						thinkingFormat: "zai",
 						...(!ZAI_TOOL_STREAM_UNSUPPORTED_MODELS.has(modelId) ? { zaiToolStream: true } : {}),
 					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
-
 			}
-		}  
+		}
 
 		// Process Mistral models
 		if (data.mistral?.models) {
@@ -443,17 +413,14 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 				const m = model as ModelsDevModel;
 				if (m.tool_call !== true) continue;
 
-				models.push({   
-
+				models.push({
 					id: modelId,
 					name: m.name || modelId,
 					api: "mistral-conversations",
 					provider: "mistral",
-
 					baseUrl: "https://api.mistral.ai",
 					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
-
 					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
@@ -468,9 +435,8 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 
 		// Process Hugging Face models
 		if (data.huggingface?.models) {
-			for (const [modelId, model] of Object.entries(data.huggingface.models)) {  
+			for (const [modelId, model] of Object.entries(data.huggingface.models)) {
 				const m = model as ModelsDevModel;
-
 				if (m.tool_call !== true) continue;
 
 				models.push({
@@ -480,14 +446,12 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					provider: "huggingface",
 					baseUrl: "https://router.huggingface.co/v1",
 					reasoning: m.reasoning === true,
-
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
 					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
-						cacheWrite: m.cost?.cache_write || 0, 
-
+						cacheWrite: m.cost?.cache_write || 0,
 					},
 					compat: {
 						supportsDeveloperRole: false,
@@ -498,7 +462,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 			}
 		}
 
-		// Process OpenCode models (Zen and Go)  
+		// Process OpenCode models (Zen and Go)
 		// API mapping based on provider.npm field:
 		// - @ai-sdk/openai → openai-responses
 		// - @ai-sdk/anthropic → anthropic-messages
@@ -518,7 +482,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 				if (m.status === "deprecated") continue;
 
 				const npm = m.provider?.npm;
-				let api: Api; 
+				let api: Api;
 				let baseUrl: string;
 
 				if (npm === "@ai-sdk/openai") {
@@ -527,7 +491,6 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 				} else if (npm === "@ai-sdk/anthropic") {
 					api = "anthropic-messages";
 					// Anthropic SDK appends /v1/messages to baseURL
-
 					baseUrl = variant.basePath;
 				} else if (npm === "@ai-sdk/google") {
 					api = "google-generative-ai";
@@ -539,51 +502,47 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 				}
 
 				models.push({
-
-					id: modelId,  
+					id: modelId,
 					name: m.name || modelId,
 					api,
 					provider: variant.provider,
-					baseUrl,  
+					baseUrl,
 					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
-
 					cost: {
-
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
 						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
-					contextWindow: m.limit?.context || 4096, 
+					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
-			}  
+			}
 		}
 
 		// Process GitHub Copilot models
 		if (data["github-copilot"]?.models) {
 			for (const [modelId, model] of Object.entries(data["github-copilot"].models)) {
 				const m = model as ModelsDevModel & { status?: string };
-				if (m.tool_call !== true) continue;   
-				if (m.status === "deprecated") continue;   
+				if (m.tool_call !== true) continue;
+				if (m.status === "deprecated") continue;
 
 				// Claude 4.x models route to Anthropic Messages API
 				const isCopilotClaude4 = /^claude-(haiku|sonnet|opus)-4([.\-]|$)/.test(modelId);
-				// gpt-5 models require responses API, others use completions  
+				// gpt-5 models require responses API, others use completions
 				const needsResponsesApi = modelId.startsWith("gpt-5") || modelId.startsWith("oswe");
 
 				const api: Api = isCopilotClaude4
 					? "anthropic-messages"
 					: needsResponsesApi
-
-						? "openai-responses" 
+						? "openai-responses"
 						: "openai-completions";
 
 				const copilotModel: Model<any> = {
 					id: modelId,
 					name: m.name || modelId,
-					api,   
+					api,
 					provider: "github-copilot",
 					baseUrl: "https://api.individual.githubcopilot.com",
 					reasoning: m.reasoning === true,
@@ -598,24 +557,21 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					maxTokens: m.limit?.output || 8192,
 					headers: { ...COPILOT_STATIC_HEADERS },
 					// compat only applies to openai-completions
-
 					...(api === "openai-completions" ? {
 						compat: {
-							supportsStore: false, 
+							supportsStore: false,
 							supportsDeveloperRole: false,
-							supportsReasoningEffort: false,  
-						},  
+							supportsReasoningEffort: false,
+						},
 					} : {}),
 				};
 
-				models.push(copilotModel);  
-
+				models.push(copilotModel);
 			}
 		}
 
-		// Process MiniMax models   
-
-		const minimaxVariants = [   
+		// Process MiniMax models
+		const minimaxVariants = [
 			{ key: "minimax", provider: "minimax", baseUrl: "https://api.minimax.io/anthropic" },
 			{ key: "minimax-cn", provider: "minimax-cn", baseUrl: "https://api.minimaxi.com/anthropic" },
 		] as const;
@@ -624,7 +580,6 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 			if (data[key]?.models) {
 				for (const [modelId, model] of Object.entries(data[key].models)) {
 					const m = model as ModelsDevModel;
-
 					if (m.tool_call !== true) continue;
 
 					models.push({
@@ -633,18 +588,16 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 						api: "anthropic-messages",
 						provider,
 						// MiniMax's Anthropic-compatible API - SDK appends /v1/messages
-						baseUrl,  
-
+						baseUrl,
 						reasoning: m.reasoning === true,
 						input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
 						cost: {
 							input: m.cost?.input || 0,
 							output: m.cost?.output || 0,
-							cacheRead: m.cost?.cache_read || 0,  
+							cacheRead: m.cost?.cache_read || 0,
 							cacheWrite: m.cost?.cache_write || 0,
 						},
 						contextWindow: m.limit?.context || 4096,
-
 						maxTokens: m.limit?.output || 4096,
 					});
 				}
@@ -655,7 +608,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 		if (data["kimi-for-coding"]?.models) {
 			for (const [modelId, model] of Object.entries(data["kimi-for-coding"].models)) {
 				const m = model as ModelsDevModel;
-				if (m.tool_call !== true) continue; 
+				if (m.tool_call !== true) continue;
 
 				models.push({
 					id: modelId,
@@ -663,30 +616,25 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					api: "anthropic-messages",
 					provider: "kimi-coding",
 					// Kimi For Coding's Anthropic-compatible API - SDK appends /v1/messages
-
 					baseUrl: "https://api.kimi.com/coding",
-					reasoning: m.reasoning === true, 
-
+					reasoning: m.reasoning === true,
 					input: m.modalities?.input?.includes("image") ? ["text", "image"] : ["text"],
-					cost: { 
+					cost: {
 						input: m.cost?.input || 0,
 						output: m.cost?.output || 0,
-
-						cacheRead: m.cost?.cache_read || 0,  
+						cacheRead: m.cost?.cache_read || 0,
 						cacheWrite: m.cost?.cache_write || 0,
 					},
 					contextWindow: m.limit?.context || 4096,
 					maxTokens: m.limit?.output || 4096,
 				});
-
 			}
 		}
 
 		console.log(`Loaded ${models.length} tool-capable models from models.dev`);
 		return models;
-	} catch (error) {  
+	} catch (error) {
 		console.error("Failed to load models.dev data:", error);
-
 		return [];
 	}
 }
@@ -694,7 +642,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 async function generateModels() {
 	// Fetch models from both sources
 	// models.dev: Anthropic, Google, OpenAI, Groq, Cerebras
-	// OpenRouter: xAI and other providers (excluding Anthropic, Google, OpenAI)   
+	// OpenRouter: xAI and other providers (excluding Anthropic, Google, OpenAI)
 	// AI Gateway: OpenAI-compatible catalog with tool-capable models
 	const modelsDevModels = await loadModelsDevData();
 	const openRouterModels = await fetchOpenRouterModels();
@@ -712,17 +660,15 @@ async function generateModels() {
 	if (opus45) {
 		opus45.cost.cacheRead = 0.5;
 		opus45.cost.cacheWrite = 6.25;
-
 	}
 
 	// Temporary overrides until upstream model metadata is corrected.
 	for (const candidate of allModels) {
 		if (candidate.provider === "amazon-bedrock" && candidate.id.includes("anthropic.claude-opus-4-6-v1")) {
 			candidate.cost.cacheRead = 0.5;
-			candidate.cost.cacheWrite = 6.25;  
+			candidate.cost.cacheWrite = 6.25;
 		}
 		if (
-
 			(candidate.provider === "anthropic" ||
 				candidate.provider === "opencode" ||
 				candidate.provider === "opencode-go" ||
@@ -730,38 +676,33 @@ async function generateModels() {
 			(candidate.id === "claude-opus-4-6" ||
 				candidate.id === "claude-sonnet-4-6" ||
 				candidate.id === "claude-opus-4.6" ||
-				candidate.id === "claude-sonnet-4.6") 
+				candidate.id === "claude-sonnet-4.6")
+		) {
+			candidate.contextWindow = 1000000;
+		}
+		if (
+			candidate.provider === "google-antigravity" &&
+			(candidate.id === "claude-opus-4-6-thinking" || candidate.id === "claude-sonnet-4-6")
 		) {
 			candidate.contextWindow = 1000000;
 		}
 
-		if (
-			candidate.provider === "google-antigravity" &&  
-			(candidate.id === "claude-opus-4-6-thinking" || candidate.id === "claude-sonnet-4-6")
-
-		) {
-			candidate.contextWindow = 1000000;
-		}  
-
 		// OpenCode variants list Claude Sonnet 4/4.5 with 1M context, actual limit is 200K
-
 		if (
 			(candidate.provider === "opencode" || candidate.provider === "opencode-go") &&
 			(candidate.id === "claude-sonnet-4-5" || candidate.id === "claude-sonnet-4")
-		) {   
-
+		) {
 			candidate.contextWindow = 200000;
 		}
-		if ((candidate.provider === "opencode" || candidate.provider === "opencode-go") && candidate.id === "gpt-5.4") {   
+		if ((candidate.provider === "opencode" || candidate.provider === "opencode-go") && candidate.id === "gpt-5.4") {
 			candidate.contextWindow = 272000;
 			candidate.maxTokens = 128000;
 		}
 		if (candidate.provider === "openai" && candidate.id === "gpt-5.4") {
 			candidate.contextWindow = 272000;
-
 			candidate.maxTokens = 128000;
-		}   
-		// Keep selected OpenRouter model metadata stable until upstream settles.  
+		}
+		// Keep selected OpenRouter model metadata stable until upstream settles.
 		if (candidate.provider === "openrouter" && candidate.id === "moonshotai/kimi-k2.5") {
 			candidate.cost.input = 0.41;
 			candidate.cost.output = 2.06;
@@ -770,10 +711,8 @@ async function generateModels() {
 		}
 		if (candidate.provider === "openrouter" && candidate.id === "z-ai/glm-5") {
 			candidate.cost.input = 0.6;
-
 			candidate.cost.output = 1.9;
-			candidate.cost.cacheRead = 0.119; 
-
+			candidate.cost.cacheRead = 0.119;
 		}
 	}
 
@@ -781,30 +720,27 @@ async function generateModels() {
 	// Add missing EU Opus 4.6 profile
 	if (!allModels.some((m) => m.provider === "amazon-bedrock" && m.id === "eu.anthropic.claude-opus-4-6-v1")) {
 		allModels.push({
-
 			id: "eu.anthropic.claude-opus-4-6-v1",
 			name: "Claude Opus 4.6 (EU)",
-			api: "bedrock-converse-stream",   
-			provider: "amazon-bedrock",   
-
+			api: "bedrock-converse-stream",
+			provider: "amazon-bedrock",
 			baseUrl: "https://bedrock-runtime.us-east-1.amazonaws.com",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-				input: 5,  
+				input: 5,
 				output: 25,
 				cacheRead: 0.5,
 				cacheWrite: 6.25,
-			},   
+			},
 			contextWindow: 200000,
 			maxTokens: 128000,
 		});
-	}   
+	}
 
 	// Add missing Claude Opus 4.6
 	if (!allModels.some(m => m.provider === "anthropic" && m.id === "claude-opus-4-6")) {
 		allModels.push({
-
 			id: "claude-opus-4-6",
 			name: "Claude Opus 4.6",
 			api: "anthropic-messages",
@@ -821,37 +757,31 @@ async function generateModels() {
 			contextWindow: 1000000,
 			maxTokens: 128000,
 		});
-
 	}
 
 	// Add missing Claude Sonnet 4.6
 	if (!allModels.some(m => m.provider === "anthropic" && m.id === "claude-sonnet-4-6")) {
-
 		allModels.push({
 			id: "claude-sonnet-4-6",
-
 			name: "Claude Sonnet 4.6",
-			api: "anthropic-messages",  
+			api: "anthropic-messages",
 			baseUrl: "https://api.anthropic.com",
 			provider: "anthropic",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
-
 				input: 3,
 				output: 15,
 				cacheRead: 0.3,
 				cacheWrite: 3.75,
-			},  
+			},
 			contextWindow: 1000000,
 			maxTokens: 64000,
 		});
 	}
 
 	// Add missing Gemini 3.1 Flash Lite Preview until models.dev includes it.
-
 	if (!allModels.some((m) => m.provider === "google" && m.id === "gemini-3.1-flash-lite-preview")) {
-
 		allModels.push({
 			id: "gemini-3.1-flash-lite-preview",
 			name: "Gemini 3.1 Flash Lite Preview",
@@ -864,7 +794,6 @@ async function generateModels() {
 				input: 0,
 				output: 0,
 				cacheRead: 0,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 1048576,
@@ -878,33 +807,30 @@ async function generateModels() {
 			id: "gpt-5-chat-latest",
 			name: "GPT-5 Chat Latest",
 			api: "openai-responses",
-
-			baseUrl: "https://api.openai.com/v1",  
+			baseUrl: "https://api.openai.com/v1",
 			provider: "openai",
 			reasoning: false,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 10,
-
 				cacheRead: 0.125,
-
 				cacheWrite: 0,
 			},
 			contextWindow: 128000,
-			maxTokens: 16384, 
+			maxTokens: 16384,
 		});
 	}
 
 	if (!allModels.some(m => m.provider === "openai" && m.id === "gpt-5.1-codex")) {
-		allModels.push({  
+		allModels.push({
 			id: "gpt-5.1-codex",
 			name: "GPT-5.1 Codex",
 			api: "openai-responses",
 			baseUrl: "https://api.openai.com/v1",
 			provider: "openai",
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: {
 				input: 1.25,
 				output: 5,
@@ -914,29 +840,25 @@ async function generateModels() {
 			contextWindow: 400000,
 			maxTokens: 128000,
 		});
-	}  
+	}
 
-	if (!allModels.some(m => m.provider === "openai" && m.id === "gpt-5.1-codex-max")) {   
+	if (!allModels.some(m => m.provider === "openai" && m.id === "gpt-5.1-codex-max")) {
 		allModels.push({
 			id: "gpt-5.1-codex-max",
 			name: "GPT-5.1 Codex Max",
 			api: "openai-responses",
-			baseUrl: "https://api.openai.com/v1",  
+			baseUrl: "https://api.openai.com/v1",
 			provider: "openai",
 			reasoning: true,
-
 			input: ["text", "image"],
-
 			cost: {
 				input: 1.25,
-				output: 10,  
+				output: 10,
 				cacheRead: 0.125,
 				cacheWrite: 0,
-			}, 
+			},
 			contextWindow: 400000,
-
 			maxTokens: 128000,
-
 		});
 	}
 
@@ -944,30 +866,27 @@ async function generateModels() {
 		allModels.push({
 			id: "gpt-5.3-codex-spark",
 			name: "GPT-5.3 Codex Spark",
-			api: "openai-responses", 
+			api: "openai-responses",
 			baseUrl: "https://api.openai.com/v1",
 			provider: "openai",
 			reasoning: true,
-			input: ["text"],   
+			input: ["text"],
 			cost: {
-				input: 0,   
+				input: 0,
 				output: 0,
 				cacheRead: 0,
 				cacheWrite: 0,
 			},
-			contextWindow: 128000,   
-
+			contextWindow: 128000,
 			maxTokens: 16384,
 		});
 	}
 
 	// Add missing GitHub Copilot GPT-5.3 models until models.dev includes them.
 	const copilotBaseModel = allModels.find(
-
 		(m) => m.provider === "github-copilot" && m.id === "gpt-5.2-codex",
 	);
 	if (copilotBaseModel) {
-
 		if (!allModels.some((m) => m.provider === "github-copilot" && m.id === "gpt-5.3-codex")) {
 			allModels.push({
 				...copilotBaseModel,
@@ -989,12 +908,11 @@ async function generateModels() {
 			cost: {
 				input: 2.5,
 				output: 15,
-				cacheRead: 0.25,   
-				cacheWrite: 0,   
+				cacheRead: 0.25,
+				cacheWrite: 0,
 			},
 			contextWindow: 272000,
 			maxTokens: 128000,
-
 		});
 	}
 
@@ -1002,13 +920,11 @@ async function generateModels() {
 
 	for (const candidate of allModels) {
 		if (
-
 			(candidate.provider === "minimax" || candidate.provider === "minimax-cn") &&
-			minimaxDirectSupportedIds.has(candidate.id)  
+			minimaxDirectSupportedIds.has(candidate.id)
 		) {
 			candidate.contextWindow = 204800;
-
-			candidate.maxTokens = 131072;   
+			candidate.maxTokens = 131072;
 		}
 	}
 
@@ -1017,20 +933,18 @@ async function generateModels() {
 		if (
 			(candidate.provider === "minimax" || candidate.provider === "minimax-cn") &&
 			!minimaxDirectSupportedIds.has(candidate.id)
-		) {  
+		) {
 			allModels.splice(i, 1);
 		}
 	}
 
 	// OpenAI Codex (ChatGPT OAuth) models
-
 	// NOTE: These are not fetched from models.dev; we keep a small, explicit list to avoid aliases.
 	// Context window is based on observed server limits (400s above ~272k), not marketing numbers.
 	const CODEX_BASE_URL = "https://chatgpt.com/backend-api";
 	const CODEX_CONTEXT = 272000;
 	const CODEX_MAX_TOKENS = 128000;
 	const codexModels: Model<"openai-codex-responses">[] = [
-
 		{
 			id: "gpt-5.1",
 			name: "GPT-5.1",
@@ -1040,22 +954,21 @@ async function generateModels() {
 			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 0 },
-			contextWindow: CODEX_CONTEXT,   
+			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
 		},
 		{
 			id: "gpt-5.1-codex-max",
-			name: "GPT-5.1 Codex Max",   
+			name: "GPT-5.1 Codex Max",
 			api: "openai-codex-responses",
-
-			provider: "openai-codex",  
+			provider: "openai-codex",
 			baseUrl: CODEX_BASE_URL,
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 0 },
 			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
-		},   
+		},
 		{
 			id: "gpt-5.1-codex-mini",
 			name: "GPT-5.1 Codex Mini",
@@ -1064,17 +977,15 @@ async function generateModels() {
 			baseUrl: CODEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { input: 0.25, output: 2, cacheRead: 0.025, cacheWrite: 0 }, 
-
+			cost: { input: 0.25, output: 2, cacheRead: 0.025, cacheWrite: 0 },
 			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
 		},
-		{ 
+		{
 			id: "gpt-5.2",
 			name: "GPT-5.2",
 			api: "openai-codex-responses",
 			provider: "openai-codex",
-
 			baseUrl: CODEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
@@ -1082,48 +993,41 @@ async function generateModels() {
 			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
 		},
-		{ 
+		{
 			id: "gpt-5.2-codex",
 			name: "GPT-5.2 Codex",
 			api: "openai-codex-responses",
-			provider: "openai-codex",  
-
+			provider: "openai-codex",
 			baseUrl: CODEX_BASE_URL,
-
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 1.75, output: 14, cacheRead: 0.175, cacheWrite: 0 },
 			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
-
-		},  
-		{   
-
+		},
+		{
 			id: "gpt-5.3-codex",
 			name: "GPT-5.3 Codex",
 			api: "openai-codex-responses",
-
 			provider: "openai-codex",
 			baseUrl: CODEX_BASE_URL,
-			reasoning: true, 
+			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 1.75, output: 14, cacheRead: 0.175, cacheWrite: 0 },
-			contextWindow: CODEX_CONTEXT,  
+			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
 		},
 		{
 			id: "gpt-5.4",
-
 			name: "GPT-5.4",
-			api: "openai-codex-responses",   
+			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: CODEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 2.5, output: 15, cacheRead: 0.25, cacheWrite: 0 },
-			contextWindow: CODEX_CONTEXT,   
+			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
-
 		},
 		{
 			id: "gpt-5.4-mini",
@@ -1133,15 +1037,14 @@ async function generateModels() {
 			baseUrl: CODEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { input: 0.75, output: 4.5, cacheRead: 0.075, cacheWrite: 0 },  
+			cost: { input: 0.75, output: 4.5, cacheRead: 0.075, cacheWrite: 0 },
 			contextWindow: CODEX_CONTEXT,
 			maxTokens: CODEX_MAX_TOKENS,
 		},
-		{ 
-
+		{
 			id: "gpt-5.3-codex-spark",
 			name: "GPT-5.3 Codex Spark",
-			api: "openai-codex-responses",  
+			api: "openai-codex-responses",
 			provider: "openai-codex",
 			baseUrl: CODEX_BASE_URL,
 			reasoning: true,
@@ -1154,7 +1057,6 @@ async function generateModels() {
 	allModels.push(...codexModels);
 
 	// Add missing Grok models
-
 	if (!allModels.some(m => m.provider === "xai" && m.id === "grok-code-fast-1")) {
 		allModels.push({
 			id: "grok-code-fast-1",
@@ -1163,59 +1065,52 @@ async function generateModels() {
 			baseUrl: "https://api.x.ai/v1",
 			provider: "xai",
 			reasoning: false,
-			input: ["text"],  
+			input: ["text"],
 			cost: {
-				input: 0.2,   
-				output: 1.5,   
+				input: 0.2,
+				output: 1.5,
 				cacheRead: 0.02,
 				cacheWrite: 0,
 			},
 			contextWindow: 32768,
 			maxTokens: 8192,
-
 		});
 	}
 
 	// Add "auto" alias for openrouter/auto
-
 	if (!allModels.some(m => m.provider === "openrouter" && m.id === "auto")) {
 		allModels.push({
 			id: "auto",
 			name: "Auto",
 			api: "openai-completions",
-
 			provider: "openrouter",
-
 			baseUrl: "https://openrouter.ai/api/v1",
 			reasoning: true,
 			input: ["text", "image"],
 			cost: {
 				// we dont know about the costs because OpenRouter auto routes to different models
-
 				// and then charges you for the underlying used model
 				input:0,
 				output:0,
 				cacheRead:0,
 				cacheWrite:0,
-			},   
+			},
 			contextWindow: 2000000,
 			maxTokens: 30000,
 		});
-	}  
+	}
 
 	// Google Cloud Code Assist models (Gemini CLI)
 	// Uses production endpoint, standard Gemini models only
 	const CLOUD_CODE_ASSIST_ENDPOINT = "https://cloudcode-pa.googleapis.com";
-	const cloudCodeAssistModels: Model<"google-gemini-cli">[] = [   
+	const cloudCodeAssistModels: Model<"google-gemini-cli">[] = [
 		{
-
 			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro (Cloud Code Assist)",
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
-			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,  
+			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 1048576,
@@ -1227,7 +1122,7 @@ async function generateModels() {
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
 			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
-			reasoning: true,   
+			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 1048576,
@@ -1239,13 +1134,12 @@ async function generateModels() {
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
 			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
-			reasoning: false,  
+			reasoning: false,
 			input: ["text", "image"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 1048576,
-			maxTokens: 8192, 
-
-		},  
+			maxTokens: 8192,
+		},
 		{
 			id: "gemini-3-pro-preview",
 			name: "Gemini 3 Pro Preview (Cloud Code Assist)",
@@ -1254,37 +1148,32 @@ async function generateModels() {
 			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
 			reasoning: true,
 			input: ["text", "image"],
-
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 1048576,
 			maxTokens: 65535,
 		},
 		{
 			id: "gemini-3-flash-preview",
-
 			name: "Gemini 3 Flash Preview (Cloud Code Assist)",
 			api: "google-gemini-cli",
 			provider: "google-gemini-cli",
-			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT, 
-			reasoning: true,
-			input: ["text", "image"],   
-			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },   
-			contextWindow: 1048576,
-			maxTokens: 65535,
-		},  
-		{  
-
-			id: "gemini-3.1-pro-preview",
-			name: "Gemini 3.1 Pro Preview (Cloud Code Assist)",  
-			api: "google-gemini-cli",
-			provider: "google-gemini-cli",
-
 			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
 			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 1048576,
-
+			maxTokens: 65535,
+		},
+		{
+			id: "gemini-3.1-pro-preview",
+			name: "Gemini 3.1 Pro Preview (Cloud Code Assist)",
+			api: "google-gemini-cli",
+			provider: "google-gemini-cli",
+			baseUrl: CLOUD_CODE_ASSIST_ENDPOINT,
+			reasoning: true,
+			input: ["text", "image"],
+			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+			contextWindow: 1048576,
 			maxTokens: 65535,
 		},
 	];
@@ -1292,7 +1181,6 @@ async function generateModels() {
 
 	// Antigravity models (Gemini 3, Claude, GPT-OSS via Google Cloud)
 	// Uses sandbox endpoint and different OAuth credentials for access to additional models
-
 	const ANTIGRAVITY_ENDPOINT = "https://daily-cloudcode-pa.sandbox.googleapis.com";
 	const antigravityModels: Model<"google-gemini-cli">[] = [
 		{
@@ -1300,14 +1188,13 @@ async function generateModels() {
 			name: "Gemini 3.1 Pro High (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
-			baseUrl: ANTIGRAVITY_ENDPOINT, 
+			baseUrl: ANTIGRAVITY_ENDPOINT,
 			reasoning: true,
 			input: ["text", "image"],
 			// the Model type doesn't seem to support having extended-context costs, so I'm just using the pricing for <200k input
-			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 2.375 }, 
+			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 2.375 },
 			contextWindow: 1048576,
 			maxTokens: 65535,
-
 		},
 		{
 			id: "gemini-3.1-pro-low",
@@ -1319,28 +1206,23 @@ async function generateModels() {
 			input: ["text", "image"],
 			// the Model type doesn't seem to support having extended-context costs, so I'm just using the pricing for <200k input
 			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 2.375 },
-
 			contextWindow: 1048576,
 			maxTokens: 65535,
 		},
-
 		{
-			id: "gemini-3-flash", 
+			id: "gemini-3-flash",
 			name: "Gemini 3 Flash (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
 			baseUrl: ANTIGRAVITY_ENDPOINT,
 			reasoning: true,
 			input: ["text", "image"],
-
-			cost: { input: 0.5, output: 3, cacheRead: 0.5, cacheWrite: 0 },  
-
-			contextWindow: 1048576,   
+			cost: { input: 0.5, output: 3, cacheRead: 0.5, cacheWrite: 0 },
+			contextWindow: 1048576,
 			maxTokens: 65535,
-
 		},
 		{
-			id: "claude-sonnet-4-5", 
+			id: "claude-sonnet-4-5",
 			name: "Claude Sonnet 4.5 (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
@@ -1354,25 +1236,22 @@ async function generateModels() {
 		{
 			id: "claude-sonnet-4-5-thinking",
 			name: "Claude Sonnet 4.5 Thinking (Antigravity)",
-			api: "google-gemini-cli",  
-			provider: "google-antigravity", 
+			api: "google-gemini-cli",
+			provider: "google-antigravity",
 			baseUrl: ANTIGRAVITY_ENDPOINT,
 			reasoning: true,
-			input: ["text", "image"],   
-			cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 }, 
+			input: ["text", "image"],
+			cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
 			contextWindow: 200000,
-
 			maxTokens: 64000,
 		},
 		{
-			id: "claude-opus-4-5-thinking", 
+			id: "claude-opus-4-5-thinking",
 			name: "Claude Opus 4.5 Thinking (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
-
 			baseUrl: ANTIGRAVITY_ENDPOINT,
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
 			contextWindow: 200000,
@@ -1383,17 +1262,15 @@ async function generateModels() {
 			name: "Claude Opus 4.6 Thinking (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
-			baseUrl: ANTIGRAVITY_ENDPOINT,   
+			baseUrl: ANTIGRAVITY_ENDPOINT,
 			reasoning: true,
-			input: ["text", "image"], 
+			input: ["text", "image"],
 			cost: { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
 			contextWindow: 200000,
 			maxTokens: 128000,
 		},
 		{
-
 			id: "claude-sonnet-4-6",
-
 			name: "Claude Sonnet 4.6 (Antigravity)",
 			api: "google-gemini-cli",
 			provider: "google-antigravity",
@@ -1403,42 +1280,37 @@ async function generateModels() {
 			cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
 			contextWindow: 200000,
 			maxTokens: 64000,
-
 		},
 		{
 			id: "gpt-oss-120b-medium",
 			name: "GPT-OSS 120B Medium (Antigravity)",
 			api: "google-gemini-cli",
-			provider: "google-antigravity", 
+			provider: "google-antigravity",
 			baseUrl: ANTIGRAVITY_ENDPOINT,
-
 			reasoning: false,
-
 			input: ["text"],
 			cost: { input: 0.09, output: 0.36, cacheRead: 0, cacheWrite: 0 },
-
 			contextWindow: 131072,
 			maxTokens: 32768,
 		},
-	];  
-	allModels.push(...antigravityModels); 
+	];
+	allModels.push(...antigravityModels);
 
-	const VERTEX_BASE_URL = "https://{location}-aiplatform.googleapis.com";  
-
+	const VERTEX_BASE_URL = "https://{location}-aiplatform.googleapis.com";
 	const vertexModels: Model<"google-vertex">[] = [
 		{
 			id: "gemini-3-pro-preview",
 			name: "Gemini 3 Pro Preview (Vertex)",
-			api: "google-vertex",  
+			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
 			reasoning: true,
-			input: ["text", "image"],  
+			input: ["text", "image"],
 			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
-			contextWindow: 1000000,   
+			contextWindow: 1000000,
 			maxTokens: 64000,
 		},
-		{ 
+		{
 			id: "gemini-3.1-pro-preview",
 			name: "Gemini 3.1 Pro Preview (Vertex)",
 			api: "google-vertex",
@@ -1448,8 +1320,7 @@ async function generateModels() {
 			input: ["text", "image"],
 			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
 			contextWindow: 1048576,
-
-			maxTokens: 65536, 
+			maxTokens: 65536,
 		},
 		{
 			id: "gemini-3.1-pro-preview-customtools",
@@ -1462,35 +1333,34 @@ async function generateModels() {
 			cost: { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
 			contextWindow: 1048576,
 			maxTokens: 65536,
-		}, 
+		},
 		{
 			id: "gemini-3-flash-preview",
-			name: "Gemini 3 Flash Preview (Vertex)",  
-			api: "google-vertex",   
+			name: "Gemini 3 Flash Preview (Vertex)",
+			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
 			cost: { input: 0.5, output: 3, cacheRead: 0.05, cacheWrite: 0 },
-			contextWindow: 1048576, 
+			contextWindow: 1048576,
 			maxTokens: 65536,
 		},
 		{
-			id: "gemini-2.0-flash",  
+			id: "gemini-2.0-flash",
 			name: "Gemini 2.0 Flash (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
 			reasoning: false,
-			input: ["text", "image"],   
-			cost: { input: 0.15, output: 0.6, cacheRead: 0.0375, cacheWrite: 0 },  
+			input: ["text", "image"],
+			cost: { input: 0.15, output: 0.6, cacheRead: 0.0375, cacheWrite: 0 },
 			contextWindow: 1048576,
 			maxTokens: 8192,
 		},
 		{
 			id: "gemini-2.0-flash-lite",
 			name: "Gemini 2.0 Flash Lite (Vertex)",
-
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
@@ -1499,9 +1369,7 @@ async function generateModels() {
 			cost: { input: 0.075, output: 0.3, cacheRead: 0.01875, cacheWrite: 0 },
 			contextWindow: 1048576,
 			maxTokens: 65536,
-
 		},
-
 		{
 			id: "gemini-2.5-pro",
 			name: "Gemini 2.5 Pro (Vertex)",
@@ -1510,23 +1378,20 @@ async function generateModels() {
 			baseUrl: VERTEX_BASE_URL,
 			reasoning: true,
 			input: ["text", "image"],
-			cost: { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 0 },  
+			cost: { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 0 },
 			contextWindow: 1048576,
 			maxTokens: 65536,
 		},
 		{
 			id: "gemini-2.5-flash",
 			name: "Gemini 2.5 Flash (Vertex)",
-
 			api: "google-vertex",
 			provider: "google-vertex",
-
 			baseUrl: VERTEX_BASE_URL,
-			reasoning: true,  
+			reasoning: true,
 			input: ["text", "image"],
-			cost: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 },   
+			cost: { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0 },
 			contextWindow: 1048576,
-
 			maxTokens: 65536,
 		},
 		{
@@ -1534,13 +1399,11 @@ async function generateModels() {
 			name: "Gemini 2.5 Flash Lite Preview 09-25 (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
-			baseUrl: VERTEX_BASE_URL,  
+			baseUrl: VERTEX_BASE_URL,
 			reasoning: true,
-
 			input: ["text", "image"],
 			cost: { input: 0.1, output: 0.4, cacheRead: 0.01, cacheWrite: 0 },
 			contextWindow: 1048576,
-
 			maxTokens: 65536,
 		},
 		{
@@ -1561,7 +1424,7 @@ async function generateModels() {
 			api: "google-vertex",
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
-			reasoning: false,   
+			reasoning: false,
 			input: ["text", "image"],
 			cost: { input: 1.25, output: 5, cacheRead: 0.3125, cacheWrite: 0 },
 			contextWindow: 1000000,
@@ -1571,10 +1434,8 @@ async function generateModels() {
 			id: "gemini-1.5-flash",
 			name: "Gemini 1.5 Flash (Vertex)",
 			api: "google-vertex",
-
 			provider: "google-vertex",
 			baseUrl: VERTEX_BASE_URL,
-
 			reasoning: false,
 			input: ["text", "image"],
 			cost: { input: 0.075, output: 0.3, cacheRead: 0.01875, cacheWrite: 0 },
@@ -1582,26 +1443,22 @@ async function generateModels() {
 			maxTokens: 8192,
 		},
 		{
-
 			id: "gemini-1.5-flash-8b",
 			name: "Gemini 1.5 Flash-8B (Vertex)",
 			api: "google-vertex",
 			provider: "google-vertex",
-
 			baseUrl: VERTEX_BASE_URL,
 			reasoning: false,
 			input: ["text", "image"],
 			cost: { input: 0.0375, output: 0.15, cacheRead: 0.01, cacheWrite: 0 },
-
 			contextWindow: 1000000,
 			maxTokens: 8192,
 		},
-	];   
+	];
 	allModels.push(...vertexModels);
 
 	// Kimi For Coding models (Moonshot AI's Anthropic-compatible coding API)
 	// Static fallback in case models.dev doesn't have them yet
-
 	const KIMI_CODING_BASE_URL = "https://api.kimi.com/coding";
 	const kimiCodingModels: Model<"anthropic-messages">[] = [
 		{
@@ -1611,7 +1468,7 @@ async function generateModels() {
 			provider: "kimi-coding",
 			baseUrl: KIMI_CODING_BASE_URL,
 			reasoning: true,
-			input: ["text"],  
+			input: ["text"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 262144,
 			maxTokens: 32768,
@@ -1620,20 +1477,17 @@ async function generateModels() {
 			id: "k2p5",
 			name: "Kimi K2.5",
 			api: "anthropic-messages",
-			provider: "kimi-coding",  
-			baseUrl: KIMI_CODING_BASE_URL, 
+			provider: "kimi-coding",
+			baseUrl: KIMI_CODING_BASE_URL,
 			reasoning: true,
-
 			input: ["text"],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 			contextWindow: 262144,
 			maxTokens: 32768,
-
 		},
 	];
 	// Only add if not already present from models.dev
 	for (const model of kimiCodingModels) {
-
 		if (!allModels.some(m => m.provider === "kimi-coding" && m.id === model.id)) {
 			allModels.push(model);
 		}
@@ -1645,7 +1499,6 @@ async function generateModels() {
 			...model,
 			api: "azure-openai-responses",
 			provider: "azure-openai-responses",
-
 			baseUrl: "",
 		}));
 	allModels.push(...azureOpenAiModels);
@@ -1655,17 +1508,15 @@ async function generateModels() {
 	for (const model of allModels) {
 		if (!providers[model.provider]) {
 			providers[model.provider] = {};
-
 		}
 		// Use model ID as key to automatically deduplicate
 		// Only add if not already present (models.dev takes priority over OpenRouter)
 		if (!providers[model.provider][model.id]) {
 			providers[model.provider][model.id] = model;
-
-		}  
+		}
 	}
 
-	// Generate TypeScript file   
+	// Generate TypeScript file
 	let output = `// This file is auto-generated by scripts/generate-models.ts
 // Do not edit manually - run 'npm run generate-models' to update
 
@@ -1674,11 +1525,10 @@ import type { Model } from "./types.js";
 export const MODELS = {
 `;
 
-	// Generate provider sections (sorted for deterministic output) 
+	// Generate provider sections (sorted for deterministic output)
 	const sortedProviderIds = Object.keys(providers).sort();
 	for (const providerId of sortedProviderIds) {
 		const models = providers[providerId];
-
 		output += `\t${JSON.stringify(providerId)}: {\n`;
 
 		const sortedModelIds = Object.keys(models).sort();
@@ -1687,19 +1537,17 @@ export const MODELS = {
 			output += `\t\t"${model.id}": {\n`;
 			output += `\t\t\tid: "${model.id}",\n`;
 			output += `\t\t\tname: "${model.name}",\n`;
-			output += `\t\t\tapi: "${model.api}",\n`;  
+			output += `\t\t\tapi: "${model.api}",\n`;
 			output += `\t\t\tprovider: "${model.provider}",\n`;
 			if (model.baseUrl !== undefined) {
 				output += `\t\t\tbaseUrl: "${model.baseUrl}",\n`;
 			}
 			if (model.headers) {
 				output += `\t\t\theaders: ${JSON.stringify(model.headers)},\n`;
-			}  
+			}
 			if (model.compat) {
 				output += `			compat: ${JSON.stringify(model.compat)},
-
-`;   
-
+`;
 			}
 			output += `\t\t\treasoning: ${model.reasoning},\n`;
 			output += `\t\t\tinput: [${model.input.map(i => `"${i}"`).join(", ")}],\n`;
@@ -1715,12 +1563,12 @@ export const MODELS = {
 		}
 
 		output += `\t},\n`;
-	}  
+	}
 
 	output += `} as const;
-`; 
+`;
 
-	// Write file  
+	// Write file
 	writeFileSync(join(packageRoot, "src/models.generated.ts"), output);
 	console.log("Generated src/models.generated.ts");
 
@@ -1733,7 +1581,7 @@ export const MODELS = {
 	console.log(`  Reasoning-capable models: ${reasoningModels}`);
 
 	for (const [provider, models] of Object.entries(providers)) {
-		console.log(`  ${provider}: ${Object.keys(models).length} models`);   
+		console.log(`  ${provider}: ${Object.keys(models).length} models`);
 	}
 }
 

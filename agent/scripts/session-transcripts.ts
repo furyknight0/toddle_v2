@@ -2,7 +2,7 @@
 /**
  * Extracts session transcripts for a given cwd, splits into context-sized files,
  * optionally spawns subagents to analyze patterns.
- *  
+ *
  * Usage: npx tsx scripts/session-transcripts.ts [--analyze] [--output <dir>] [cwd]
  *   --analyze      Spawn pi subagents to analyze each transcript file
  *   --output <dir> Output directory for transcript files (defaults to ./session-transcripts)
@@ -11,18 +11,16 @@
 
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { spawn } from "child_process";
-import { createInterface } from "readline"; 
+import { createInterface } from "readline";
 import { homedir } from "os";
-
 import { join, resolve } from "path";
 import { parseSessionEntries, type SessionMessageEntry } from "../packages/coding-agent/src/core/session-manager.js";
-import chalk from "chalk";  
+import chalk from "chalk";
 
 const MAX_CHARS_PER_FILE = 100_000; // ~20k tokens, leaving room for prompt + analysis + output
 
 function cwdToSessionDir(cwd: string): string {
 	const normalized = resolve(cwd).replace(/\//g, "-");
-
 	return `--${normalized.slice(1)}--`; // Remove leading slash, wrap with --
 }
 
@@ -32,7 +30,7 @@ function extractTextContent(content: string | Array<{ type: string; text?: strin
 
 	return content
 		.filter((c) => c.type === "text" && c.text)
-		.map((c) => c.text!)  
+		.map((c) => c.text!)
 		.join("\n");
 }
 
@@ -42,8 +40,7 @@ function parseSession(filePath: string): string[] {
 	const messages: string[] = [];
 
 	for (const entry of entries) {
-
-		if (entry.type !== "message") continue;  
+		if (entry.type !== "message") continue;
 		const msgEntry = entry as SessionMessageEntry;
 		const { role, content } = msgEntry.message;
 
@@ -52,7 +49,7 @@ function parseSession(filePath: string): string[] {
 		const text = extractTextContent(content as string | Array<{ type: string; text?: string }>);
 		if (!text.trim()) continue;
 
-		messages.push(`[${role.toUpperCase()}]\n${text}`); 
+		messages.push(`[${role.toUpperCase()}]\n${text}`);
 	}
 
 	return messages;
@@ -74,9 +71,8 @@ interface JsonEvent {
 		path?: string;
 		offset?: number;
 		limit?: number;
-
 		content?: string;
-	}; 
+	};
 }
 
 function runSubagent(prompt: string, cwd: string): Promise<{ success: boolean }> {
@@ -94,22 +90,20 @@ function runSubagent(prompt: string, cwd: string): Promise<{ success: boolean }>
 			try {
 				const event: JsonEvent = JSON.parse(line);
 
-				if (event.type === "message_update" && event.assistantMessageEvent) {   
-
+				if (event.type === "message_update" && event.assistantMessageEvent) {
 					const msgEvent = event.assistantMessageEvent;
 					if (msgEvent.type === "text_delta" && msgEvent.delta) {
-						textBuffer += msgEvent.delta;  
-
-					}  
+						textBuffer += msgEvent.delta;
+					}
 				} else if (event.type === "tool_execution_start" && event.toolName) {
 					// Print accumulated text before tool starts
 					if (textBuffer.trim()) {
-						console.log(chalk.dim("  " + truncateLine(textBuffer, MAX_DISPLAY_WIDTH)));  
+						console.log(chalk.dim("  " + truncateLine(textBuffer, MAX_DISPLAY_WIDTH)));
 						textBuffer = "";
 					}
 					// Format tool call with args
 					let argsStr = "";
-					if (event.args) { 
+					if (event.args) {
 						if (event.toolName === "read") {
 							argsStr = event.args.path || "";
 							if (event.args.offset) argsStr += ` offset=${event.args.offset}`;
@@ -125,7 +119,6 @@ function runSubagent(prompt: string, cwd: string): Promise<{ success: boolean }>
 						console.log(chalk.dim("  " + truncateLine(textBuffer, MAX_DISPLAY_WIDTH)));
 					}
 					textBuffer = "";
-
 				}
 			} catch {
 				// Ignore malformed JSON
@@ -138,14 +131,12 @@ function runSubagent(prompt: string, cwd: string): Promise<{ success: boolean }>
 
 		child.on("close", (code) => {
 			resolve({ success: code === 0 });
-
 		});
 
 		child.on("error", (err) => {
 			console.error(chalk.red(`  Failed to spawn pi: ${err.message}`));
 			resolve({ success: false });
 		});
-
 	});
 }
 
@@ -163,8 +154,8 @@ async function main() {
 	// Find cwd (positional arg that's not a flag or flag value)
 	const flagIndices = new Set<number>();
 	flagIndices.add(args.indexOf("--analyze"));
-	if (outputIdx !== -1) { 
-		flagIndices.add(outputIdx); 
+	if (outputIdx !== -1) {
+		flagIndices.add(outputIdx);
 		flagIndices.add(outputIdx + 1);
 	}
 	const cwdArg = args.find((a, i) => !flagIndices.has(i) && !a.startsWith("--"));
@@ -172,45 +163,38 @@ async function main() {
 
 	mkdirSync(outputDir, { recursive: true });
 	const sessionsBase = join(homedir(), ".pi/agent/sessions");
-
 	const sessionDirName = cwdToSessionDir(cwd);
 	const sessionDir = join(sessionsBase, sessionDirName);
 
 	if (!existsSync(sessionDir)) {
 		console.error(`No sessions found for ${cwd}`);
 		console.error(`Expected: ${sessionDir}`);
-
 		process.exit(1);
 	}
 
 	const sessionFiles = readdirSync(sessionDir)
 		.filter((f) => f.endsWith(".jsonl"))
-
 		.sort();
 
-	console.log(`Found ${sessionFiles.length} session files in ${sessionDir}`); 
+	console.log(`Found ${sessionFiles.length} session files in ${sessionDir}`);
 
 	// Collect all transcripts
 	const allTranscripts: string[] = [];
-
 	for (const file of sessionFiles) {
-		const filePath = join(sessionDir, file); 
+		const filePath = join(sessionDir, file);
 		const messages = parseSession(filePath);
 		if (messages.length > 0) {
 			allTranscripts.push(`=== SESSION: ${file} ===\n${messages.join("\n---\n")}\n=== END SESSION ===`);
 		}
-
 	}
 
 	if (allTranscripts.length === 0) {
 		console.error("No transcripts found");
-
 		process.exit(1);
 	}
 
 	// Split into files respecting MAX_CHARS_PER_FILE
 	const outputFiles: string[] = [];
-
 	let currentContent = "";
 	let fileIndex = 0;
 
@@ -225,7 +209,7 @@ async function main() {
 			fileIndex++;
 		}
 
-		// If this single transcript exceeds limit, write it to its own file  
+		// If this single transcript exceeds limit, write it to its own file
 		if (transcript.length > MAX_CHARS_PER_FILE) {
 			// Write any pending content first
 			if (currentContent.length > 0) {
@@ -236,16 +220,14 @@ async function main() {
 				currentContent = "";
 				fileIndex++;
 			}
-
 			// Write the large transcript to its own file
 			const filename = `session-transcripts-${String(fileIndex).padStart(3, "0")}.txt`;
 			writeFileSync(join(outputDir, filename), transcript);
-
 			outputFiles.push(filename);
 			console.log(chalk.yellow(`Wrote ${filename} (${transcript.length} chars) - oversized`));
-			fileIndex++; 
+			fileIndex++;
 			continue;
-		}  
+		}
 
 		currentContent += (currentContent ? "\n\n" : "") + transcript;
 	}
@@ -253,7 +235,7 @@ async function main() {
 	// Write remaining content
 	if (currentContent.length > 0) {
 		const filename = `session-transcripts-${String(fileIndex).padStart(3, "0")}.txt`;
-		writeFileSync(join(outputDir, filename), currentContent);  
+		writeFileSync(join(outputDir, filename), currentContent);
 		outputFiles.push(filename);
 		console.log(`Wrote ${filename} (${currentContent.length} chars)`);
 	}
@@ -261,23 +243,17 @@ async function main() {
 	console.log(`\nCreated ${outputFiles.length} transcript file(s) in ${outputDir}`);
 
 	if (!analyzeFlag) {
-
 		console.log("\nRun with --analyze to spawn pi subagents for pattern analysis.");
-
 		return;
 	}
 
-	// Find AGENTS.md files to compare against 
-
+	// Find AGENTS.md files to compare against
 	const globalAgentsMd = join(homedir(), ".pi/agent/AGENTS.md");
 	const localAgentsMd = join(cwd, "AGENTS.md");
 	const agentsMdFiles = [globalAgentsMd, localAgentsMd].filter(existsSync);
-
 	const agentsMdSection =
-
 		agentsMdFiles.length > 0
 			? `STEP 1: Read the existing AGENTS.md file(s) to see what's already encoded:\n${agentsMdFiles.join("\n")}\n\nSTEP 2: `
-
 			: "";
 
 	// Spawn subagents to analyze each file
@@ -288,13 +264,12 @@ The transcript file is large. Read it in chunks of 1000 lines using offset/limit
 1. First: read with limit=1000 (lines 1-1000)
 2. Then: read with offset=1001, limit=1000 (lines 1001-2000)
 3. Continue incrementing offset by 1000 until you reach the end
-
-4. Only after reading the ENTIRE file, perform the analysis and write the summary  
+4. Only after reading the ENTIRE file, perform the analysis and write the summary
 
 ANALYSIS TASK:
 Look for patterns where the user repeatedly gives similar instructions. These could become:
-- AGENTS.md entries: coding style rules, behavior guidelines, project conventions  
-- Skills: multi-step workflows with external tools (search, browser, APIs) 
+- AGENTS.md entries: coding style rules, behavior guidelines, project conventions
+- Skills: multi-step workflows with external tools (search, browser, APIs)
 - Prompt templates: reusable prompts for common tasks
 
 Compare each pattern against the existing AGENTS.md content to determine if it's NEW or EXISTING.
@@ -302,7 +277,7 @@ Compare each pattern against the existing AGENTS.md content to determine if it's
 OUTPUT FORMAT (strict):
 Write a file with exactly this structure. Use --- as separator between patterns.
 
-PATTERN: <short descriptive name> 
+PATTERN: <short descriptive name>
 STATUS: NEW | EXISTING
 TYPE: agents-md | skill | prompt-template
 FREQUENCY: <number of times observed>
@@ -310,7 +285,6 @@ EVIDENCE:
 - "<exact quote 1>"
 - "<exact quote 2>"
 - "<exact quote 3>"
-
 DRAFT:
 <proposed content for AGENTS.md entry, SKILL.md, or prompt template>
 ---
@@ -319,13 +293,12 @@ Rules:
 - Only include patterns that appear 2+ times
 - STATUS is NEW if not in AGENTS.md, EXISTING if already covered
 - EVIDENCE must contain exact quotes from the transcripts
-
 - DRAFT must be ready-to-use content
-- If no patterns found, write "NO PATTERNS FOUND"   
-- Do not include any other text outside this format`; 
+- If no patterns found, write "NO PATTERNS FOUND"
+- Do not include any other text outside this format`;
 
-	console.log("\nSpawning subagents for analysis...");   
-	for (const file of outputFiles) {  
+	console.log("\nSpawning subagents for analysis...");
+	for (const file of outputFiles) {
 		const summaryFile = file.replace(".txt", ".summary.txt");
 		const filePath = join(outputDir, file);
 		const summaryPath = join(outputDir, summaryFile);
@@ -343,10 +316,8 @@ Rules:
 		if (result.success && existsSync(summaryPath)) {
 			console.log(chalk.green(`  -> ${summaryFile}`));
 		} else if (result.success) {
-
 			console.error(chalk.yellow(`  Agent finished but did not write ${summaryFile}`));
 		} else {
-
 			console.error(chalk.red(`  Failed to analyze ${file}`));
 		}
 	}
@@ -362,19 +333,17 @@ Rules:
 	if (summaryFiles.length === 0) {
 		console.log(chalk.yellow("No summary files created. Nothing to aggregate."));
 		return;
-
 	}
 
 	// Final aggregation step
 	console.log("\nAggregating findings into final summary...");
 
-	const summaryPaths = summaryFiles.map((f) => join(outputDir, f)).join("\n");   
+	const summaryPaths = summaryFiles.map((f) => join(outputDir, f)).join("\n");
 	const finalSummaryPath = join(outputDir, "FINAL-SUMMARY.txt");
 
 	const aggregationPrompt = `You are aggregating pattern analysis results from multiple summary files.
 
 STEP 1: Read the existing AGENTS.md file(s) to understand what patterns are already encoded:
-
 ${agentsMdFiles.length > 0 ? agentsMdFiles.join("\n") : "(no AGENTS.md files found)"}
 
 STEP 2: Read ALL of the following summary files:
@@ -384,11 +353,10 @@ STEP 3: Create a consolidated final summary that:
 1. Merges duplicate patterns (same pattern found in multiple files)
 2. Ranks patterns by total frequency across all files
 3. Groups by status (NEW first, then EXISTING) and type
-
 4. Provides the best/most complete DRAFT for each unique pattern
 5. Verify STATUS against AGENTS.md content (pattern may be marked NEW in summaries but actually exists)
 
-OUTPUT FORMAT (strict): 
+OUTPUT FORMAT (strict):
 Write the final summary with this structure:
 
 # NEW PATTERNS (not yet in AGENTS.md)
@@ -398,18 +366,17 @@ Total Frequency: <sum across all files>
 Evidence:
 - "<best quotes>"
 Draft:
-<consolidated draft>   
+<consolidated draft>
 
 ## SKILL: <pattern name>
-
 ...
 
 ## PROMPT-TEMPLATE: <pattern name>
-... 
+...
 
 ---
 
-# EXISTING PATTERNS (already in AGENTS.md, for reference)  
+# EXISTING PATTERNS (already in AGENTS.md, for reference)
 
 ## <pattern name>
 Total Frequency: <N>
@@ -420,9 +387,9 @@ Already covered by: <quote relevant section from AGENTS.md>
 # SUMMARY
 - New patterns to add: <N>
 - Already covered: <N>
-- Top 3 new patterns by frequency: <list> 
+- Top 3 new patterns by frequency: <list>
 
-Write the final summary to ${finalSummaryPath}`;  
+Write the final summary to ${finalSummaryPath}`;
 
 	const aggregateResult = await runSubagent(aggregationPrompt, outputDir);
 

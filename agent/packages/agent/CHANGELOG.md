@@ -9,21 +9,17 @@
   - `error` was renamed to `errorMessage`
   - `isStreaming`, `streamingMessage`, `pendingToolCalls`, and `errorMessage` are now readonly in the public API
   - `pendingToolCalls` is now typed as `ReadonlySet<string>`
-  - `tools` and `messages` are now accessor properties, and assigning either field copies the provided top-level array instead of preserving array identity 
-- `AgentOptions.initialState` no longer accepts runtime-owned fields. Remove `isStreaming`, `streamingMessage`, `pendingToolCalls`, and `errorMessage` from `initialState` values.   
-
+  - `tools` and `messages` are now accessor properties, and assigning either field copies the provided top-level array instead of preserving array identity
+- `AgentOptions.initialState` no longer accepts runtime-owned fields. Remove `isStreaming`, `streamingMessage`, `pendingToolCalls`, and `errorMessage` from `initialState` values.
 - Removed `Agent` mutator methods in favor of direct property access:
   - `agent.setSystemPrompt(value)` -> `agent.state.systemPrompt = value`
   - `agent.setModel(model)` -> `agent.state.model = model`
-  - `agent.setThinkingLevel(level)` -> `agent.state.thinkingLevel = level`   
+  - `agent.setThinkingLevel(level)` -> `agent.state.thinkingLevel = level`
   - `agent.setTools(tools)` -> `agent.state.tools = tools`
   - `agent.replaceMessages(messages)` -> `agent.state.messages = messages`
-
   - `agent.appendMessage(message)` -> `agent.state.messages.push(message)`
-
   - `agent.clearMessages()` -> `agent.state.messages = []`
   - `agent.setToolExecution(mode)` -> `agent.toolExecution = mode`
-
   - `agent.setBeforeToolCall(fn)` -> `agent.beforeToolCall = fn`
   - `agent.setAfterToolCall(fn)` -> `agent.afterToolCall = fn`
   - `agent.setTransport(transport)` -> `agent.transport = transport`
@@ -31,11 +27,11 @@
   - `agent.setSteeringMode(mode)` -> `agent.steeringMode = mode`
   - `agent.getSteeringMode()` -> `agent.steeringMode`
   - `agent.setFollowUpMode(mode)` -> `agent.followUpMode = mode`
-  - `agent.getFollowUpMode()` -> `agent.followUpMode`  
+  - `agent.getFollowUpMode()` -> `agent.followUpMode`
 - `Agent.subscribe()` listeners are now awaited and receive the active `AbortSignal`:
   - `agent.subscribe((event) => { ... })` -> `agent.subscribe(async (event, signal) => { ... })`
   - `agent_end` is now the final emitted event for a run, but not the idle boundary
-  - `agent.waitForIdle()`, `agent.prompt(...)`, and `agent.continue()` now settle only after awaited `agent_end` listeners finish  
+  - `agent.waitForIdle()`, `agent.prompt(...)`, and `agent.continue()` now settle only after awaited `agent_end` listeners finish
   - `agent.state.isStreaming` remains `true` until that settlement completes
 
 ## [0.64.0] - 2026-03-29
@@ -84,15 +80,15 @@
 
 ### Changed
 
-- Added configurable tool execution mode to `Agent` and `agentLoop` via `toolExecution: "parallel" | "sequential"`, with `parallel` as the default. Parallel mode preflights tool calls sequentially, executes allowed tools concurrently, and emits final tool results in assistant source order.  
+- Added configurable tool execution mode to `Agent` and `agentLoop` via `toolExecution: "parallel" | "sequential"`, with `parallel` as the default. Parallel mode preflights tool calls sequentially, executes allowed tools concurrently, and emits final tool results in assistant source order.
 
 ## [0.57.1] - 2026-03-07
 
 ## [0.57.0] - 2026-03-07
 
-## [0.56.3] - 2026-03-06  
+## [0.56.3] - 2026-03-06
 
-## [0.56.2] - 2026-03-05 
+## [0.56.2] - 2026-03-05
 
 ## [0.56.1] - 2026-03-05
 
@@ -180,7 +176,7 @@
 
 ## [0.50.5] - 2026-01-30
 
-## [0.50.3] - 2026-01-29   
+## [0.50.3] - 2026-01-29
 
 ## [0.50.2] - 2026-01-29
 
@@ -188,13 +184,13 @@
 
 ## [0.50.0] - 2026-01-26
 
-## [0.49.3] - 2026-01-22 
+## [0.49.3] - 2026-01-22
 
 ## [0.49.2] - 2026-01-19
 
 ## [0.49.1] - 2026-01-18
 
-## [0.49.0] - 2026-01-17 
+## [0.49.0] - 2026-01-17
 
 ## [0.48.0] - 2026-01-16
 
@@ -202,7 +198,7 @@
 
 ## [0.46.0] - 2026-01-15
 
-## [0.45.7] - 2026-01-13   
+## [0.45.7] - 2026-01-13
 
 ## [0.45.6] - 2026-01-13
 
@@ -214,7 +210,7 @@
 
 ## [0.45.2] - 2026-01-13
 
-## [0.45.1] - 2026-01-13 
+## [0.45.1] - 2026-01-13
 
 ## [0.45.0] - 2026-01-13
 
@@ -238,7 +234,7 @@
 
 ## [0.40.1] - 2026-01-09
 
-## [0.40.0] - 2026-01-08 
+## [0.40.0] - 2026-01-08
 
 ## [0.39.1] - 2026-01-08
 
@@ -258,7 +254,7 @@
 
 ## [0.37.5] - 2026-01-06
 
-## [0.37.4] - 2026-01-06  
+## [0.37.4] - 2026-01-06
 
 ## [0.37.3] - 2026-01-06
 
@@ -266,23 +262,23 @@
 
 - `sessionId` option on `Agent` to forward session identifiers to LLM providers for session-based caching.
 
-## [0.37.2] - 2026-01-05 
+## [0.37.2] - 2026-01-05
 
 ## [0.37.1] - 2026-01-05
 
-## [0.37.0] - 2026-01-05  
+## [0.37.0] - 2026-01-05
 
 ### Fixed
 
 - `minimal` thinking level now maps to `minimal` reasoning effort instead of being treated as `low`.
 
-## [0.36.0] - 2026-01-05 
+## [0.36.0] - 2026-01-05
 
 ## [0.35.0] - 2026-01-05
 
 ## [0.34.2] - 2026-01-04
 
-## [0.34.1] - 2026-01-04  
+## [0.34.1] - 2026-01-04
 
 ## [0.34.0] - 2026-01-04
 
@@ -301,8 +297,7 @@
 - **Queue API replaced with steer/followUp**: The `queueMessage()` method has been split into two methods with different delivery semantics ([#403](https://github.com/badlogic/pi-mono/issues/403)):
   - `steer(msg)`: Interrupts the agent mid-run. Delivered after current tool execution, skips remaining tools.
   - `followUp(msg)`: Waits until the agent finishes. Delivered only when there are no more tool calls or steering messages.
-
-- **Queue mode renamed**: `queueMode` option renamed to `steeringMode`. Added new `followUpMode` option. Both control whether messages are delivered one-at-a-time or all at once. 
+- **Queue mode renamed**: `queueMode` option renamed to `steeringMode`. Added new `followUpMode` option. Both control whether messages are delivered one-at-a-time or all at once.
 - **AgentLoopConfig callbacks renamed**: `getQueuedMessages` split into `getSteeringMessages` and `getFollowUpMessages`.
 - **Agent methods renamed**:
   - `queueMessage()` → `steer()` and `followUp()`
@@ -322,7 +317,7 @@
 - **Transport abstraction removed**: `ProviderTransport`, `AppTransport`, and `AgentTransport` interface have been removed. Use the `streamFn` option directly for custom streaming implementations.
 
 - **Agent options renamed**:
-  - `transport` → removed (use `streamFn` instead)   
+  - `transport` → removed (use `streamFn` instead)
   - `messageTransformer` → `convertToLlm`
   - `preprocessor` → `transformContext`
 
@@ -338,7 +333,7 @@
 
 - `streamFn` option on `Agent` for custom stream implementations. Default uses `streamSimple` from pi-ai.
 
-- `streamProxy()` utility function for browser apps that need to proxy LLM calls through a backend server. Replaces the removed `AppTransport`.   
+- `streamProxy()` utility function for browser apps that need to proxy LLM calls through a backend server. Replaces the removed `AppTransport`.
 
 - `getApiKey` option for dynamic API key resolution (useful for expiring OAuth tokens like GitHub Copilot).
 

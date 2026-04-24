@@ -1,1 +1,1 @@
-export * from "./dist/bedrock-provider.js"; 
+export * from "./dist/bedrock-provider.js";

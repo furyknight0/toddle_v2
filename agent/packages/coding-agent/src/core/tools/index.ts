@@ -3,7 +3,7 @@ export {
 	type BashSpawnContext,
 	type BashSpawnHook,
 	type BashToolDetails,
-	type BashToolInput,  
+	type BashToolInput,
 	type BashToolOptions,
 	bashTool,
 	bashToolDefinition,
@@ -16,29 +16,26 @@ export {
 	createEditToolDefinition,
 	type EditOperations,
 	type EditToolDetails,
-
-	type EditToolInput,   
+	type EditToolInput,
 	type EditToolOptions,
 	editTool,
-	editToolDefinition,  
-
+	editToolDefinition,
 } from "./edit.js";
-export { withFileMutationQueue } from "./file-mutation-queue.js";   
-export {  
+export { withFileMutationQueue } from "./file-mutation-queue.js";
+export {
 	createFindTool,
 	createFindToolDefinition,
-	type FindOperations,   
+	type FindOperations,
 	type FindToolDetails,
 	type FindToolInput,
 	type FindToolOptions,
 	findTool,
 	findToolDefinition,
-} from "./find.js"; 
+} from "./find.js";
 export {
 	createGrepTool,
-
 	createGrepToolDefinition,
-	type GrepOperations, 
+	type GrepOperations,
 	type GrepToolDetails,
 	type GrepToolInput,
 	type GrepToolOptions,
@@ -56,12 +53,11 @@ export {
 	lsToolDefinition,
 } from "./ls.js";
 export {
-	createReadTool,   
+	createReadTool,
 	createReadToolDefinition,
-	type ReadOperations,  
+	type ReadOperations,
 	type ReadToolDetails,
 	type ReadToolInput,
-
 	type ReadToolOptions,
 	readTool,
 	readToolDefinition,
@@ -74,7 +70,6 @@ export {
 	type TruncationResult,
 	truncateHead,
 	truncateLine,
-
 	truncateTail,
 } from "./truncate.js";
 export {
@@ -89,8 +84,7 @@ export {
 
 import type { AgentTool } from "@mariozechner/pi-agent-core";
 import type { ToolDefinition } from "../extensions/types.js";
-import { 
-
+import {
 	type BashToolOptions,
 	bashTool,
 	bashToolDefinition,
@@ -101,7 +95,6 @@ import { createEditTool, createEditToolDefinition, editTool, editToolDefinition 
 import { createFindTool, createFindToolDefinition, findTool, findToolDefinition } from "./find.js";
 import { createGrepTool, createGrepToolDefinition, grepTool, grepToolDefinition } from "./grep.js";
 import { createLsTool, createLsToolDefinition, lsTool, lsToolDefinition } from "./ls.js";
-
 import {
 	createReadTool,
 	createReadToolDefinition,
@@ -112,7 +105,6 @@ import {
 import { createWriteTool, createWriteToolDefinition, writeTool, writeToolDefinition } from "./write.js";
 
 export type Tool = AgentTool<any>;
-
 export type ToolDef = ToolDefinition<any, any>;
 
 export const codingTools: Tool[] = [readTool, bashTool, editTool, writeTool];
@@ -124,8 +116,7 @@ export const allTools = {
 	edit: editTool,
 	write: writeTool,
 	grep: grepTool,
-
-	find: findTool, 
+	find: findTool,
 	ls: lsTool,
 };
 
@@ -142,9 +133,8 @@ export const allToolDefinitions = {
 export type ToolName = keyof typeof allTools;
 
 export interface ToolsOptions {
-	read?: ReadToolOptions; 
+	read?: ReadToolOptions;
 	bash?: BashToolOptions;
-
 }
 
 export function createCodingToolDefinitions(cwd: string, options?: ToolsOptions): ToolDef[] {
@@ -157,15 +147,15 @@ export function createCodingToolDefinitions(cwd: string, options?: ToolsOptions)
 }
 
 export function createReadOnlyToolDefinitions(cwd: string, options?: ToolsOptions): ToolDef[] {
-	return [ 
-		createReadToolDefinition(cwd, options?.read),  
+	return [
+		createReadToolDefinition(cwd, options?.read),
 		createGrepToolDefinition(cwd),
 		createFindToolDefinition(cwd),
 		createLsToolDefinition(cwd),
 	];
 }
 
-export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): Record<ToolName, ToolDef> {   
+export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): Record<ToolName, ToolDef> {
 	return {
 		read: createReadToolDefinition(cwd, options?.read),
 		bash: createBashToolDefinition(cwd, options?.bash),
@@ -180,7 +170,6 @@ export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): R
 export function createCodingTools(cwd: string, options?: ToolsOptions): Tool[] {
 	return [
 		createReadTool(cwd, options?.read),
-
 		createBashTool(cwd, options?.bash),
 		createEditTool(cwd),
 		createWriteTool(cwd),

@@ -8,7 +8,7 @@ import { theme } from "../theme/theme.js";
  * because jiti creates a separate module cache. Always pass an explicit color
  * function when using DynamicBorder in components exported for extension use.
  */
-export class DynamicBorder implements Component { 
+export class DynamicBorder implements Component {
 	private color: (str: string) => string;
 
 	constructor(color: (str: string) => string = (str) => theme.fg("border", str)) {
@@ -16,7 +16,7 @@ export class DynamicBorder implements Component {
 	}
 
 	invalidate(): void {
-		// No cached state to invalidate currently   
+		// No cached state to invalidate currently
 	}
 
 	render(width: number): string[] {

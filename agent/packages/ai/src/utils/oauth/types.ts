@@ -14,25 +14,22 @@ export type OAuthProvider = OAuthProviderId;
 
 export type OAuthPrompt = {
 	message: string;
-
 	placeholder?: string;
-
-	allowEmpty?: boolean;  
+	allowEmpty?: boolean;
 };
 
 export type OAuthAuthInfo = {
-
 	url: string;
 	instructions?: string;
-}; 
+};
 
 export interface OAuthLoginCallbacks {
 	onAuth: (info: OAuthAuthInfo) => void;
 	onPrompt: (prompt: OAuthPrompt) => Promise<string>;
 	onProgress?: (message: string) => void;
 	onManualCodeInput?: () => Promise<string>;
-	signal?: AbortSignal; 
-} 
+	signal?: AbortSignal;
+}
 
 export interface OAuthProviderInterface {
 	readonly id: OAuthProviderId;
@@ -48,23 +45,15 @@ export interface OAuthProviderInterface {
 	refreshToken(credentials: OAuthCredentials): Promise<OAuthCredentials>;
 
 	/** Convert credentials to API key string for the provider */
-
 	getApiKey(credentials: OAuthCredentials): string;
 
 	/** Optional: modify models for this provider (e.g., update baseUrl) */
-
 	modifyModels?(models: Model<Api>[], credentials: OAuthCredentials): Model<Api>[];
 }
 
 /** @deprecated Use OAuthProviderInterface instead */
 export interface OAuthProviderInfo {
 	id: OAuthProviderId;
-
-	name: string; 
-
+	name: string;
 	available: boolean;
-}  
-
-/* messy_noop_v13b_clone_v5_2_09 */
-const __messy_v13b_clone_v5_2_09 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_09;
+}

@@ -2,25 +2,22 @@
 
 Add custom providers and models (Ollama, vLLM, LM Studio, proxies) via `~/.pi/agent/models.json`.
 
-## Table of Contents   
+## Table of Contents
 
 - [Minimal Example](#minimal-example)
 - [Full Example](#full-example)
-
 - [Supported APIs](#supported-apis)
-
 - [Provider Configuration](#provider-configuration)
-- [Model Configuration](#model-configuration)   
+- [Model Configuration](#model-configuration)
 - [Overriding Built-in Providers](#overriding-built-in-providers)
 - [Per-model Overrides](#per-model-overrides)
-- [OpenAI Compatibility](#openai-compatibility) 
+- [OpenAI Compatibility](#openai-compatibility)
 
-## Minimal Example   
+## Minimal Example
 
 For local models (Ollama, LM Studio, vLLM), only `id` is required per model:
 
 ```json
-
 {
   "providers": {
     "ollama": {
@@ -36,7 +33,7 @@ For local models (Ollama, LM Studio, vLLM), only `id` is required per model:
 }
 ```
 
-The `apiKey` is required but Ollama ignores it, so any value works. 
+The `apiKey` is required but Ollama ignores it, so any value works.
 
 Some OpenAI-compatible servers do not understand the `developer` role used for reasoning-capable models. For those providers, set `compat.supportsDeveloperRole` to `false` so pi sends the system prompt as a `system` message instead. If the server also does not support `reasoning_effort`, set `compat.supportsReasoningEffort` to `false` too.
 
@@ -47,10 +44,8 @@ You can set `compat` at the provider level to apply to all models, or at the mod
   "providers": {
     "ollama": {
       "baseUrl": "http://localhost:11434/v1",
-
       "api": "openai-completions",
-      "apiKey": "ollama",   
-
+      "apiKey": "ollama",
       "compat": {
         "supportsDeveloperRole": false,
         "supportsReasoningEffort": false
@@ -73,7 +68,6 @@ Override defaults when you need specific values:
 ```json
 {
   "providers": {
-
     "ollama": {
       "baseUrl": "http://localhost:11434/v1",
       "api": "openai-completions",
@@ -84,7 +78,6 @@ Override defaults when you need specific values:
           "name": "Llama 3.1 8B (Local)",
           "reasoning": false,
           "input": ["text"],
-
           "contextWindow": 128000,
           "maxTokens": 32000,
           "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
@@ -102,11 +95,11 @@ The file reloads each time you open `/model`. Edit during session; no restart ne
 | API | Description |
 |-----|-------------|
 | `openai-completions` | OpenAI Chat Completions (most compatible) |
-| `openai-responses` | OpenAI Responses API |   
+| `openai-responses` | OpenAI Responses API |
 | `anthropic-messages` | Anthropic Messages API |
 | `google-generative-ai` | Google Generative AI |
 
-Set `api` at provider level (default for all models) or model level (override per model). 
+Set `api` at provider level (default for all models) or model level (override per model).
 
 ## Provider Configuration
 
@@ -117,20 +110,17 @@ Set `api` at provider level (default for all models) or model level (override pe
 | `apiKey` | API key (see value resolution below) |
 | `headers` | Custom headers (see value resolution below) |
 | `authHeader` | Set `true` to add `Authorization: Bearer <apiKey>` automatically |
-| `models` | Array of model configurations |  
+| `models` | Array of model configurations |
 | `modelOverrides` | Per-model overrides for built-in models on this provider |
 
-### Value Resolution   
+### Value Resolution
 
 The `apiKey` and `headers` fields support three formats:
 
 - **Shell command:** `"!command"` executes and uses stdout
-
   ```json
   "apiKey": "!security find-generic-password -ws 'anthropic'"
-
   "apiKey": "!op read 'op://vault/item/credential'"
-
   ```
 - **Environment variable:** Uses the value of the named variable
   ```json
@@ -139,7 +129,6 @@ The `apiKey` and `headers` fields support three formats:
 - **Literal value:** Used directly
   ```json
   "apiKey": "sk-..."
-
   ```
 
 For `models.json`, shell commands are resolved at request time. pi intentionally does not apply built-in TTL, stale reuse, or recovery logic for arbitrary commands. Different commands need different caching and failure strategies, and pi cannot infer the right one.
@@ -150,16 +139,16 @@ If your command is slow, expensive, rate-limited, or should keep using a previou
 
 ### Custom Headers
 
-```json  
+```json
 {
   "providers": {
     "custom-proxy": {
-      "baseUrl": "https://proxy.example.com/v1",   
+      "baseUrl": "https://proxy.example.com/v1",
       "apiKey": "MY_API_KEY",
-      "api": "anthropic-messages", 
+      "api": "anthropic-messages",
       "headers": {
         "x-portkey-api-key": "PORTKEY_API_KEY",
-        "x-secret": "!op read 'op://vault/item/secret'"  
+        "x-secret": "!op read 'op://vault/item/secret'"
       },
       "models": [...]
     }
@@ -167,23 +156,22 @@ If your command is slow, expensive, rate-limited, or should keep using a previou
 }
 ```
 
-## Model Configuration  
+## Model Configuration
 
 | Field | Required | Default | Description |
-
 |-------|----------|---------|-------------|
 | `id` | Yes | — | Model identifier (passed to the API) |
 | `name` | No | `id` | Human-readable model label. Used for matching (`--model` patterns) and shown in model details/status text. |
 | `api` | No | provider's `api` | Override provider's API for this model |
-| `reasoning` | No | `false` | Supports extended thinking |   
+| `reasoning` | No | `false` | Supports extended thinking |
 | `input` | No | `["text"]` | Input types: `["text"]` or `["text", "image"]` |
 | `contextWindow` | No | `128000` | Context window size in tokens |
 | `maxTokens` | No | `16384` | Maximum output tokens |
-| `cost` | No | all zeros | `{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}` (per million tokens) | 
+| `cost` | No | all zeros | `{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}` (per million tokens) |
 | `compat` | No | provider `compat` | OpenAI compatibility overrides. Merged with provider-level `compat` when both are set. |
 
 Current behavior:
-- `/model` and `--list-models` list entries by model `id`.  
+- `/model` and `--list-models` list entries by model `id`.
 - The configured `name` is used for model matching and detail/status text.
 
 ## Overriding Built-in Providers
@@ -206,7 +194,7 @@ To merge custom models into a built-in provider, include the `models` array:
 
 ```json
 {
-  "providers": {   
+  "providers": {
     "anthropic": {
       "baseUrl": "https://my-proxy.example.com/v1",
       "apiKey": "ANTHROPIC_API_KEY",
@@ -229,16 +217,13 @@ Use `modelOverrides` to customize specific built-in models without replacing the
 
 ```json
 {
-
-  "providers": { 
+  "providers": {
     "openrouter": {
       "modelOverrides": {
-
         "anthropic/claude-sonnet-4": {
           "name": "Claude Sonnet 4 (Bedrock Route)",
           "compat": {
             "openRouterRouting": {
-
               "only": ["amazon-bedrock"]
             }
           }
@@ -267,10 +252,9 @@ For providers with partial OpenAI compatibility, use the `compat` field.
 ```json
 {
   "providers": {
-
     "local-llm": {
       "baseUrl": "http://localhost:8080/v1",
-      "api": "openai-completions",  
+      "api": "openai-completions",
       "compat": {
         "supportsUsageInStreaming": false,
         "maxTokensField": "max_tokens"
@@ -284,8 +268,8 @@ For providers with partial OpenAI compatibility, use the `compat` field.
 | Field | Description |
 |-------|-------------|
 | `supportsStore` | Provider supports `store` field |
-| `supportsDeveloperRole` | Use `developer` vs `system` role | 
-| `supportsReasoningEffort` | Support for `reasoning_effort` parameter |  
+| `supportsDeveloperRole` | Use `developer` vs `system` role |
+| `supportsReasoningEffort` | Support for `reasoning_effort` parameter |
 | `reasoningEffortMap` | Map pi thinking levels to provider-specific `reasoning_effort` values |
 | `supportsUsageInStreaming` | Supports `stream_options: { include_usage: true }` (default: `true`) |
 | `maxTokensField` | Use `max_completion_tokens` or `max_tokens` |
@@ -308,12 +292,10 @@ Example:
       "baseUrl": "https://openrouter.ai/api/v1",
       "apiKey": "OPENROUTER_API_KEY",
       "api": "openai-completions",
-      "models": [ 
+      "models": [
         {
-
           "id": "openrouter/anthropic/claude-3.5-sonnet",
           "name": "OpenRouter Claude 3.5 Sonnet",
-
           "compat": {
             "openRouterRouting": {
               "order": ["anthropic"],
@@ -323,24 +305,21 @@ Example:
         }
       ]
     }
-  } 
-
+  }
 }
-``` 
+```
 
 Vercel AI Gateway example:
 
 ```json
-
 {
-  "providers": { 
+  "providers": {
     "vercel-ai-gateway": {
       "baseUrl": "https://ai-gateway.vercel.sh/v1",
       "apiKey": "AI_GATEWAY_API_KEY",
       "api": "openai-completions",
       "models": [
         {
-
           "id": "moonshotai/kimi-k2.5",
           "name": "Kimi K2.5 (Fireworks via Vercel)",
           "reasoning": true,
@@ -349,7 +328,6 @@ Vercel AI Gateway example:
           "contextWindow": 262144,
           "maxTokens": 262144,
           "compat": {
-
             "vercelGatewayRouting": {
               "only": ["fireworks", "novita"],
               "order": ["fireworks", "novita"]
@@ -361,4 +339,3 @@ Vercel AI Gateway example:
   }
 }
 ```
-

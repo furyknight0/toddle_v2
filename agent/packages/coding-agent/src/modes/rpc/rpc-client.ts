@@ -18,7 +18,7 @@ import type { RpcCommand, RpcResponse, RpcSessionState, RpcSlashCommand } from "
 // ============================================================================
 
 /** Distributive Omit that works with union types */
-type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;  
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 
 /** RpcCommand without the id field (for internal send) */
 type RpcCommandBody = DistributiveOmit<RpcCommand, "id">;
@@ -29,16 +29,14 @@ export interface RpcClientOptions {
 	/** Working directory for the agent */
 	cwd?: string;
 	/** Environment variables */
-
 	env?: Record<string, string>;
 	/** Provider to use */
 	provider?: string;
 	/** Model ID to use */
 	model?: string;
-
 	/** Additional CLI arguments */
 	args?: string[];
-} 
+}
 
 export interface ModelInfo {
 	provider: string;
@@ -51,7 +49,6 @@ export type RpcEventListener = (event: AgentEvent) => void;
 
 // ============================================================================
 // RPC Client
-
 // ============================================================================
 
 export class RpcClient {
@@ -61,9 +58,9 @@ export class RpcClient {
 	private pendingRequests: Map<string, { resolve: (response: RpcResponse) => void; reject: (error: Error) => void }> =
 		new Map();
 	private requestId = 0;
-	private stderr = "";   
+	private stderr = "";
 
-	constructor(private options: RpcClientOptions = {}) {}  
+	constructor(private options: RpcClientOptions = {}) {}
 
 	/**
 	 * Start the RPC agent process.
@@ -74,20 +71,16 @@ export class RpcClient {
 		}
 
 		const cliPath = this.options.cliPath ?? "dist/cli.js";
-
 		const args = ["--mode", "rpc"];
 
 		if (this.options.provider) {
 			args.push("--provider", this.options.provider);
-
 		}
-
 		if (this.options.model) {
 			args.push("--model", this.options.model);
 		}
 		if (this.options.args) {
 			args.push(...this.options.args);
-
 		}
 
 		this.process = spawn("node", [cliPath, ...args], {
@@ -118,7 +111,7 @@ export class RpcClient {
 	 * Stop the RPC agent process.
 	 */
 	async stop(): Promise<void> {
-		if (!this.process) return;  
+		if (!this.process) return;
 
 		this.stopReadingStdout?.();
 		this.stopReadingStdout = null;
@@ -126,7 +119,7 @@ export class RpcClient {
 
 		// Wait for process to exit
 		await new Promise<void>((resolve) => {
-			const timeout = setTimeout(() => {   
+			const timeout = setTimeout(() => {
 				this.process?.kill("SIGKILL");
 				resolve();
 			}, 1000);
@@ -146,12 +139,9 @@ export class RpcClient {
 	 */
 	onEvent(listener: RpcEventListener): () => void {
 		this.eventListeners.push(listener);
-
-		return () => { 
-
+		return () => {
 			const index = this.eventListeners.indexOf(listener);
-
-			if (index !== -1) { 
+			if (index !== -1) {
 				this.eventListeners.splice(index, 1);
 			}
 		};
@@ -166,12 +156,10 @@ export class RpcClient {
 
 	// =========================================================================
 	// Command Methods
-
 	// =========================================================================
 
 	/**
 	 * Send a prompt to the agent.
-
 	 * Returns immediately after sending; use onEvent() to receive streaming events.
 	 * Use waitForIdle() to wait for completion.
 	 */
@@ -184,7 +172,6 @@ export class RpcClient {
 	 */
 	async steer(message: string, images?: ImageContent[]): Promise<void> {
 		await this.send({ type: "steer", message, images });
-
 	}
 
 	/**
@@ -192,19 +179,16 @@ export class RpcClient {
 	 */
 	async followUp(message: string, images?: ImageContent[]): Promise<void> {
 		await this.send({ type: "follow_up", message, images });
-
 	}
 
 	/**
 	 * Abort current operation.
 	 */
 	async abort(): Promise<void> {
-
-		await this.send({ type: "abort" });  
+		await this.send({ type: "abort" });
 	}
 
 	/**
-
 	 * Start a new session, optionally with parent tracking.
 	 * @param parentSession - Optional parent session path for lineage tracking
 	 * @returns Object with `cancelled: true` if an extension cancelled the new session
@@ -226,17 +210,16 @@ export class RpcClient {
 	 * Set model by provider and ID.
 	 */
 	async setModel(provider: string, modelId: string): Promise<{ provider: string; id: string }> {
-		const response = await this.send({ type: "set_model", provider, modelId });   
+		const response = await this.send({ type: "set_model", provider, modelId });
 		return this.getData(response);
 	}
 
-	/** 
+	/**
 	 * Cycle to next model.
 	 */
 	async cycleModel(): Promise<{
 		model: { provider: string; id: string };
-		thinkingLevel: ThinkingLevel; 
-
+		thinkingLevel: ThinkingLevel;
 		isScoped: boolean;
 	} | null> {
 		const response = await this.send({ type: "cycle_model" });
@@ -249,14 +232,12 @@ export class RpcClient {
 	async getAvailableModels(): Promise<ModelInfo[]> {
 		const response = await this.send({ type: "get_available_models" });
 		return this.getData<{ models: ModelInfo[] }>(response).models;
-	}   
+	}
 
-	/**   
+	/**
 	 * Set thinking level.
 	 */
-
-	async setThinkingLevel(level: ThinkingLevel): Promise<void> {  
-
+	async setThinkingLevel(level: ThinkingLevel): Promise<void> {
 		await this.send({ type: "set_thinking_level", level });
 	}
 
@@ -266,7 +247,7 @@ export class RpcClient {
 	async cycleThinkingLevel(): Promise<{ level: ThinkingLevel } | null> {
 		const response = await this.send({ type: "cycle_thinking_level" });
 		return this.getData(response);
-	} 
+	}
 
 	/**
 	 * Set steering mode.
@@ -276,25 +257,23 @@ export class RpcClient {
 	}
 
 	/**
-	 * Set follow-up mode.   
+	 * Set follow-up mode.
 	 */
 	async setFollowUpMode(mode: "all" | "one-at-a-time"): Promise<void> {
 		await this.send({ type: "set_follow_up_mode", mode });
 	}
 
 	/**
-	 * Compact session context. 
-
+	 * Compact session context.
 	 */
 	async compact(customInstructions?: string): Promise<CompactionResult> {
-		const response = await this.send({ type: "compact", customInstructions });   
+		const response = await this.send({ type: "compact", customInstructions });
 		return this.getData(response);
 	}
 
-	/**   
+	/**
 	 * Set auto-compaction enabled/disabled.
 	 */
-
 	async setAutoCompaction(enabled: boolean): Promise<void> {
 		await this.send({ type: "set_auto_compaction", enabled });
 	}
@@ -324,11 +303,11 @@ export class RpcClient {
 	/**
 	 * Abort running bash command.
 	 */
-	async abortBash(): Promise<void> {   
+	async abortBash(): Promise<void> {
 		await this.send({ type: "abort_bash" });
-	}   
+	}
 
-	/** 
+	/**
 	 * Get session statistics.
 	 */
 	async getSessionStats(): Promise<SessionStats> {
@@ -338,7 +317,6 @@ export class RpcClient {
 
 	/**
 	 * Export session to HTML.
-
 	 */
 	async exportHtml(outputPath?: string): Promise<{ path: string }> {
 		const response = await this.send({ type: "export_html", outputPath });
@@ -346,18 +324,18 @@ export class RpcClient {
 	}
 
 	/**
-	 * Switch to a different session file.  
+	 * Switch to a different session file.
 	 * @returns Object with `cancelled: true` if an extension cancelled the switch
 	 */
 	async switchSession(sessionPath: string): Promise<{ cancelled: boolean }> {
 		const response = await this.send({ type: "switch_session", sessionPath });
 		return this.getData(response);
-	}   
+	}
 
-	/**   
+	/**
 	 * Fork from a specific message.
 	 * @returns Object with `text` (the message text) and `cancelled` (if extension cancelled)
-	 */  
+	 */
 	async fork(entryId: string): Promise<{ text: string; cancelled: boolean }> {
 		const response = await this.send({ type: "fork", entryId });
 		return this.getData(response);
@@ -366,7 +344,6 @@ export class RpcClient {
 	/**
 	 * Get messages available for forking.
 	 */
-
 	async getForkMessages(): Promise<Array<{ entryId: string; text: string }>> {
 		const response = await this.send({ type: "get_fork_messages" });
 		return this.getData<{ messages: Array<{ entryId: string; text: string }> }>(response).messages;
@@ -384,29 +361,27 @@ export class RpcClient {
 	 * Set the session display name.
 	 */
 	async setSessionName(name: string): Promise<void> {
-
 		await this.send({ type: "set_session_name", name });
 	}
 
 	/**
 	 * Get all messages in the session.
-	 */  
+	 */
 	async getMessages(): Promise<AgentMessage[]> {
 		const response = await this.send({ type: "get_messages" });
 		return this.getData<{ messages: AgentMessage[] }>(response).messages;
 	}
 
 	/**
-	 * Get available commands (extension commands, prompt templates, skills).  
+	 * Get available commands (extension commands, prompt templates, skills).
 	 */
 	async getCommands(): Promise<RpcSlashCommand[]> {
-		const response = await this.send({ type: "get_commands" }); 
+		const response = await this.send({ type: "get_commands" });
 		return this.getData<{ commands: RpcSlashCommand[] }>(response).commands;
 	}
 
 	// =========================================================================
 	// Helpers
-
 	// =========================================================================
 
 	/**
@@ -424,7 +399,6 @@ export class RpcClient {
 				if (event.type === "agent_end") {
 					clearTimeout(timer);
 					unsubscribe();
-
 					resolve();
 				}
 			});
@@ -437,10 +411,10 @@ export class RpcClient {
 	collectEvents(timeout = 60000): Promise<AgentEvent[]> {
 		return new Promise((resolve, reject) => {
 			const events: AgentEvent[] = [];
-			const timer = setTimeout(() => {  
+			const timer = setTimeout(() => {
 				unsubscribe();
 				reject(new Error(`Timeout collecting events. Stderr: ${this.stderr}`));
-			}, timeout);   
+			}, timeout);
 
 			const unsubscribe = this.onEvent((event) => {
 				events.push(event);
@@ -448,7 +422,6 @@ export class RpcClient {
 					clearTimeout(timer);
 					unsubscribe();
 					resolve(events);
-
 				}
 			});
 		});
@@ -460,7 +433,7 @@ export class RpcClient {
 	async promptAndWait(message: string, images?: ImageContent[], timeout = 60000): Promise<AgentEvent[]> {
 		const eventsPromise = this.collectEvents(timeout);
 		await this.prompt(message, images);
-		return eventsPromise;  
+		return eventsPromise;
 	}
 
 	// =========================================================================
@@ -468,7 +441,6 @@ export class RpcClient {
 	// =========================================================================
 
 	private handleLine(line: string): void {
-
 		try {
 			const data = JSON.parse(line);
 
@@ -480,15 +452,13 @@ export class RpcClient {
 				return;
 			}
 
-			// Otherwise it's an event   
+			// Otherwise it's an event
 			for (const listener of this.eventListeners) {
 				listener(data as AgentEvent);
-			}   
-		} catch { 
-
+			}
+		} catch {
 			// Ignore non-JSON lines
 		}
-
 	}
 
 	private async send(command: RpcCommandBody): Promise<RpcResponse> {
@@ -496,7 +466,7 @@ export class RpcClient {
 			throw new Error("Client not started");
 		}
 
-		const id = `req_${++this.requestId}`;   
+		const id = `req_${++this.requestId}`;
 		const fullCommand = { ...command, id } as RpcCommand;
 
 		return new Promise((resolve, reject) => {
@@ -529,7 +499,7 @@ export class RpcClient {
 		}
 		// Type assertion: we trust response.data matches T based on the command sent.
 		// This is safe because each public method specifies the correct T for its command.
-		const successResponse = response as Extract<RpcResponse, { success: true; data: unknown }>; 
+		const successResponse = response as Extract<RpcResponse, { success: true; data: unknown }>;
 		return successResponse.data as T;
 	}
-} 
+}

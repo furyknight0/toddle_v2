@@ -5,7 +5,6 @@ import { getAgentDir, getDocsPath } from "../config.js";
 import { AgentSession } from "./agent-session.js";
 import { AuthStorage } from "./auth-storage.js";
 import { DEFAULT_THINKING_LEVEL } from "./defaults.js";
-
 import type { ExtensionRunner, LoadExtensionsResult, SessionStartEvent, ToolDefinition } from "./extensions/index.js";
 import { convertToLlm } from "./messages.js";
 import { ModelRegistry } from "./model-registry.js";
@@ -16,9 +15,8 @@ import { getDefaultSessionDir, SessionManager } from "./session-manager.js";
 import { SettingsManager } from "./settings-manager.js";
 import { time } from "./timings.js";
 import {
-	allTools,   
+	allTools,
 	bashTool,
-
 	codingTools,
 	createBashTool,
 	createCodingTools,
@@ -34,18 +32,17 @@ import {
 	grepTool,
 	lsTool,
 	readOnlyTools,
-
 	readTool,
 	type Tool,
 	type ToolName,
-	withFileMutationQueue,  
+	withFileMutationQueue,
 	writeTool,
 } from "./tools/index.js";
 
 export interface CreateAgentSessionOptions {
 	/** Working directory for project-local discovery. Default: process.cwd() */
 	cwd?: string;
-	/** Global config directory. Default: ~/.pi/agent */  
+	/** Global config directory. Default: ~/.pi/agent */
 	agentDir?: string;
 
 	/** Auth storage for credentials. Default: AuthStorage.create(agentDir/auth.json) */
@@ -54,7 +51,6 @@ export interface CreateAgentSessionOptions {
 	modelRegistry?: ModelRegistry;
 
 	/** Model to use. Default: from settings, else first available */
-
 	model?: Model<any>;
 	/** Thinking level. Default: from settings, else 'medium' (clamped to model capabilities) */
 	thinkingLevel?: ThinkingLevel;
@@ -67,7 +63,7 @@ export interface CreateAgentSessionOptions {
 	customTools?: ToolDefinition[];
 
 	/** Resource loader. When omitted, DefaultResourceLoader is used. */
-	resourceLoader?: ResourceLoader; 
+	resourceLoader?: ResourceLoader;
 
 	/** Session manager. Default: SessionManager.create(cwd) */
 	sessionManager?: SessionManager;
@@ -80,13 +76,13 @@ export interface CreateAgentSessionOptions {
 
 /** Result from createAgentSession */
 export interface CreateAgentSessionResult {
-	/** The created session */   
+	/** The created session */
 	session: AgentSession;
 	/** Extensions result (for UI context setup in interactive mode) */
 	extensionsResult: LoadExtensionsResult;
 	/** Warning if session was restored with a different model than saved */
 	modelFallbackMessage?: string;
-} 
+}
 
 // Re-exports
 
@@ -95,36 +91,34 @@ export {
 	AgentSessionRuntimeHost,
 	type CreateAgentSessionRuntimeOptions,
 	createAgentSessionRuntime,
-
 } from "./agent-session-runtime.js";
 export type {
 	ExtensionAPI,
 	ExtensionCommandContext,
 	ExtensionContext,
-	ExtensionFactory,   
+	ExtensionFactory,
 	SlashCommandInfo,
 	SlashCommandSource,
-	ToolDefinition, 
-} from "./extensions/index.js"; 
+	ToolDefinition,
+} from "./extensions/index.js";
 export type { PromptTemplate } from "./prompt-templates.js";
 export type { Skill } from "./skills.js";
 export type { Tool } from "./tools/index.js";
 
 export {
-	// Pre-built tools (use process.cwd())  
+	// Pre-built tools (use process.cwd())
 	readTool,
 	bashTool,
 	editTool,
 	writeTool,
-	grepTool,   
-	findTool,  
-
+	grepTool,
+	findTool,
 	lsTool,
 	codingTools,
 	readOnlyTools,
 	allTools as allBuiltInTools,
 	withFileMutationQueue,
-	// Tool factories (for custom cwd)   
+	// Tool factories (for custom cwd)
 	createCodingTools,
 	createReadOnlyTools,
 	createReadTool,
@@ -132,20 +126,18 @@ export {
 	createEditTool,
 	createWriteTool,
 	createGrepTool,
-
 	createFindTool,
 	createLsTool,
 };
 
-// Helper Functions   
+// Helper Functions
 
 function getDefaultAgentDir(): string {
-	return getAgentDir();   
+	return getAgentDir();
 }
 
 /**
- * Create an AgentSession with the specified options.  
-
+ * Create an AgentSession with the specified options.
  *
  * @example
  * ```typescript
@@ -153,12 +145,11 @@ function getDefaultAgentDir(): string {
  * const { session } = await createAgentSession();
  *
  * // With explicit model
-
  * import { getModel } from '@mariozechner/pi-ai';
- * const { session } = await createAgentSession({   
- *   model: getModel('anthropic', 'claude-opus-4-5'),  
+ * const { session } = await createAgentSession({
+ *   model: getModel('anthropic', 'claude-opus-4-5'),
  *   thinkingLevel: 'high',
- * });  
+ * });
  *
  * // Continue previous session
  * const { session, modelFallbackMessage } = await createAgentSession({
@@ -168,21 +159,19 @@ function getDefaultAgentDir(): string {
  * // Full control
  * const loader = new DefaultResourceLoader({
  *   cwd: process.cwd(),
-
  *   agentDir: getAgentDir(),
  *   settingsManager: SettingsManager.create(),
  * });
- * await loader.reload(); 
+ * await loader.reload();
  * const { session } = await createAgentSession({
-
  *   model: myModel,
  *   tools: [readTool, bashTool],
  *   resourceLoader: loader,
  *   sessionManager: SessionManager.inMemory(),
- * });  
- * ```  
+ * });
+ * ```
  */
-export async function createAgentSession(options: CreateAgentSessionOptions = {}): Promise<CreateAgentSessionResult> {   
+export async function createAgentSession(options: CreateAgentSessionOptions = {}): Promise<CreateAgentSessionResult> {
 	const cwd = options.cwd ?? process.cwd();
 	const agentDir = options.agentDir ?? getDefaultAgentDir();
 	let resourceLoader = options.resourceLoader;
@@ -190,40 +179,38 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 	// Use provided or create AuthStorage and ModelRegistry
 	const authPath = options.agentDir ? join(agentDir, "auth.json") : undefined;
 	const modelsPath = options.agentDir ? join(agentDir, "models.json") : undefined;
-
 	const authStorage = options.authStorage ?? AuthStorage.create(authPath);
 	const modelRegistry = options.modelRegistry ?? ModelRegistry.create(authStorage, modelsPath);
 
 	const settingsManager = options.settingsManager ?? SettingsManager.create(cwd, agentDir);
 	const sessionManager = options.sessionManager ?? SessionManager.create(cwd, getDefaultSessionDir(cwd, agentDir));
 
-	if (!resourceLoader) {   
+	if (!resourceLoader) {
 		resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager });
 		await resourceLoader.reload();
-		time("resourceLoader.reload");  
+		time("resourceLoader.reload");
 	}
 
-	// Check if session has existing data to restore 
+	// Check if session has existing data to restore
 	const existingSession = sessionManager.buildSessionContext();
 	const hasExistingSession = existingSession.messages.length > 0;
-	const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === "thinking_level_change"); 
+	const hasThinkingEntry = sessionManager.getBranch().some((entry) => entry.type === "thinking_level_change");
 
 	let model = options.model;
 	let modelFallbackMessage: string | undefined;
 
-	// If session has data, try to restore model from it 
-	if (!model && hasExistingSession && existingSession.model) {  
+	// If session has data, try to restore model from it
+	if (!model && hasExistingSession && existingSession.model) {
 		const restoredModel = modelRegistry.find(existingSession.model.provider, existingSession.model.modelId);
 		if (restoredModel && modelRegistry.hasConfiguredAuth(restoredModel)) {
 			model = restoredModel;
 		}
-		if (!model) {   
-
+		if (!model) {
 			modelFallbackMessage = `Could not restore model ${existingSession.model.provider}/${existingSession.model.modelId}`;
 		}
 	}
 
-	// If still no model, use findInitialModel (checks settings default, then provider defaults)   
+	// If still no model, use findInitialModel (checks settings default, then provider defaults)
 	if (!model) {
 		const result = await findInitialModel({
 			scopedModels: [],
@@ -231,7 +218,6 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 			defaultProvider: settingsManager.getDefaultProvider(),
 			defaultModelId: settingsManager.getDefaultModel(),
 			defaultThinkingLevel: settingsManager.getDefaultThinkingLevel(),
-
 			modelRegistry,
 		});
 		model = result.model;
@@ -246,13 +232,12 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 
 	// If session has data, restore thinking level from it
 	if (thinkingLevel === undefined && hasExistingSession) {
-
 		thinkingLevel = hasThinkingEntry
 			? (existingSession.thinkingLevel as ThinkingLevel)
 			: (settingsManager.getDefaultThinkingLevel() ?? DEFAULT_THINKING_LEVEL);
 	}
 
-	// Fall back to settings default 
+	// Fall back to settings default
 	if (thinkingLevel === undefined) {
 		thinkingLevel = settingsManager.getDefaultThinkingLevel() ?? DEFAULT_THINKING_LEVEL;
 	}
@@ -263,35 +248,29 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 	}
 
 	const defaultActiveToolNames: ToolName[] = ["read", "bash", "grep", "find", "ls", "edit", "write"];
-
 	const initialActiveToolNames: ToolName[] = options.tools
 		? options.tools.map((t) => t.name).filter((n): n is ToolName => n in allTools)
 		: defaultActiveToolNames;
 
 	let agent: Agent;
 
-	// Create convertToLlm wrapper that filters images if blockImages is enabled (defense-in-depth) 
-
+	// Create convertToLlm wrapper that filters images if blockImages is enabled (defense-in-depth)
 	const convertToLlmWithBlockImages = (messages: AgentMessage[]): Message[] => {
 		const converted = convertToLlm(messages);
 		// Check setting dynamically so mid-session changes take effect
-		if (!settingsManager.getBlockImages()) { 
+		if (!settingsManager.getBlockImages()) {
 			return converted;
-
 		}
-		// Filter out ImageContent from all messages, replacing with text placeholder  
+		// Filter out ImageContent from all messages, replacing with text placeholder
 		return converted.map((msg) => {
-			if (msg.role === "user" || msg.role === "toolResult") { 
-				const content = msg.content;  
-
+			if (msg.role === "user" || msg.role === "toolResult") {
+				const content = msg.content;
 				if (Array.isArray(content)) {
 					const hasImages = content.some((c) => c.type === "image");
 					if (hasImages) {
-
 						const filteredContent = content
 							.map((c) =>
 								c.type === "image" ? { type: "text" as const, text: "Image reading is disabled." } : c,
-
 							)
 							.filter(
 								(c, i, arr) =>
@@ -300,14 +279,13 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 										c.type === "text" &&
 										c.text === "Image reading is disabled." &&
 										i > 0 &&
-										arr[i - 1].type === "text" &&  
+										arr[i - 1].type === "text" &&
 										(arr[i - 1] as { type: "text"; text: string }).text === "Image reading is disabled."
 									),
 							);
 						return { ...msg, content: filteredContent };
 					}
 				}
-
 			}
 			return msg;
 		});
@@ -315,48 +293,41 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 
 	const extensionRunnerRef: { current?: ExtensionRunner } = {};
 
-	agent = new Agent({   
+	agent = new Agent({
 		initialState: {
 			systemPrompt: "",
 			model,
 			thinkingLevel,
 			tools: [],
 		},
-
 		convertToLlm: convertToLlmWithBlockImages,
 		streamFn: async (model, context, options) => {
-			const auth = await modelRegistry.getApiKeyAndHeaders(model);   
+			const auth = await modelRegistry.getApiKeyAndHeaders(model);
 			if (!auth.ok) {
 				throw new Error(auth.error);
-
 			}
 			return streamSimple(model, context, {
 				...options,
-
 				apiKey: auth.apiKey,
 				headers: auth.headers || options?.headers ? { ...auth.headers, ...options?.headers } : undefined,
-
 			});
 		},
-
-		onPayload: async (payload, _model) => {   
+		onPayload: async (payload, _model) => {
 			const runner = extensionRunnerRef.current;
 			if (!runner?.hasHandlers("before_provider_request")) {
 				return payload;
 			}
 			return runner.emitBeforeProviderRequest(payload);
-		},   
+		},
 		sessionId: sessionManager.getSessionId(),
-		transformContext: async (messages) => {   
+		transformContext: async (messages) => {
 			const runner = extensionRunnerRef.current;
-
 			if (!runner) return messages;
 			return runner.emitContext(messages);
 		},
-		steeringMode: settingsManager.getSteeringMode(),   
-
+		steeringMode: settingsManager.getSteeringMode(),
 		followUpMode: settingsManager.getFollowUpMode(),
-		transport: settingsManager.getTransport(), 
+		transport: settingsManager.getTransport(),
 		thinkingBudgets: settingsManager.getThinkingBudgets(),
 		maxRetryDelayMs: settingsManager.getRetrySettings().maxDelayMs,
 	});
@@ -365,14 +336,13 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 	if (hasExistingSession) {
 		agent.state.messages = existingSession.messages;
 		if (!hasThinkingEntry) {
-			sessionManager.appendThinkingLevelChange(thinkingLevel); 
+			sessionManager.appendThinkingLevelChange(thinkingLevel);
 		}
 	} else {
 		// Save initial model and thinking level for new sessions so they can be restored on resume
-		if (model) {  
+		if (model) {
 			sessionManager.appendModelChange(model.provider, model.id);
 		}
-
 		sessionManager.appendThinkingLevelChange(thinkingLevel);
 	}
 
@@ -388,7 +358,7 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		initialActiveToolNames,
 		extensionRunnerRef,
 		sessionStartEvent: options.sessionStartEvent,
-	});   
+	});
 	const extensionsResult = resourceLoader.getExtensions();
 
 	return {
@@ -397,4 +367,3 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		modelFallbackMessage,
 	};
 }
-

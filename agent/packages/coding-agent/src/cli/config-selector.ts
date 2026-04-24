@@ -5,13 +5,12 @@
 import { ProcessTerminal, TUI } from "@mariozechner/pi-tui";
 import type { ResolvedPaths } from "../core/package-manager.js";
 import type { SettingsManager } from "../core/settings-manager.js";
-
 import { ConfigSelectorComponent } from "../modes/interactive/components/config-selector.js";
 import { initTheme, stopThemeWatcher } from "../modes/interactive/theme/theme.js";
 
 export interface ConfigSelectorOptions {
 	resolvedPaths: ResolvedPaths;
-	settingsManager: SettingsManager;   
+	settingsManager: SettingsManager;
 	cwd: string;
 	agentDir: string;
 }
@@ -38,16 +37,15 @@ export async function selectConfig(options: ConfigSelectorOptions): Promise<void
 					resolve();
 				}
 			},
-
 			() => {
 				ui.stop();
 				stopThemeWatcher();
 				process.exit(0);
 			},
-			() => ui.requestRender(), 
+			() => ui.requestRender(),
 		);
 
-		ui.addChild(selector); 
+		ui.addChild(selector);
 		ui.setFocus(selector.getResourceList());
 		ui.start();
 	});

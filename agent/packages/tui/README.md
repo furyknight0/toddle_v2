@@ -11,28 +11,26 @@ Minimal terminal UI framework with differential rendering and synchronized outpu
 - **Theme Support**: Components accept theme interfaces for customizable styling
 - **Built-in Components**: Text, TruncatedText, Input, Editor, Markdown, Loader, SelectList, SettingsList, Spacer, Image, Box, Container
 - **Inline Images**: Renders images in terminals that support Kitty or iTerm2 graphics protocols
-
 - **Autocomplete Support**: File paths and slash commands
 
 ## Quick Start
 
-```typescript 
+```typescript
 import { TUI, Text, Editor, ProcessTerminal } from "@mariozechner/pi-tui";
 
 // Create terminal
-const terminal = new ProcessTerminal();  
+const terminal = new ProcessTerminal();
 
 // Create TUI
-const tui = new TUI(terminal);   
+const tui = new TUI(terminal);
 
 // Add components
 tui.addChild(new Text("Welcome to my app!"));
 
 const editor = new Editor(tui, editorTheme);
-
 editor.onSubmit = (text) => {
   console.log("Submitted:", text);
-  tui.addChild(new Text(`You said: ${text}`)); 
+  tui.addChild(new Text(`You said: ${text}`));
 };
 tui.addChild(editor);
 
@@ -58,7 +56,7 @@ tui.requestRender(); // Request a re-render
 tui.onDebug = () => console.log("Debug triggered");
 ```
 
-### Overlays  
+### Overlays
 
 Overlays render components on top of existing content without replacing it. Useful for dialogs, menus, and modal UI.
 
@@ -69,18 +67,15 @@ const handle = tui.showOverlay(component);
 // Show overlay with custom positioning and sizing
 // Values can be numbers (absolute) or percentage strings (e.g., "50%")
 const handle = tui.showOverlay(component, {
-
   // Sizing
   width: 60,              // Fixed width in columns
   width: "80%",           // Width as percentage of terminal
-
   minWidth: 40,           // Minimum width floor
-
   maxHeight: 20,          // Maximum height in rows
   maxHeight: "50%",       // Maximum height as percentage of terminal
 
   // Anchor-based positioning (default: 'center')
-  anchor: 'bottom-right', // Position relative to anchor point 
+  anchor: 'bottom-right', // Position relative to anchor point
   offsetX: 2,             // Horizontal offset from anchor
   offsetY: -1,            // Vertical offset from anchor
 
@@ -96,13 +91,11 @@ const handle = tui.showOverlay(component, {
   margin: 2,              // All sides
   margin: { top: 1, right: 2, bottom: 1, left: 2 },
 
-  // Responsive visibility   
+  // Responsive visibility
   visible: (termWidth, termHeight) => termWidth >= 100  // Hide on narrow terminals
 
   // Focus behavior
-
   nonCapturing: true       // Don't auto-focus when shown
-
 });
 
 // OverlayHandle methods
@@ -111,7 +104,7 @@ handle.setHidden(true);     // Temporarily hide (can show again)
 handle.setHidden(false);    // Show again after hiding
 handle.isHidden();          // Check if temporarily hidden
 handle.focus();             // Focus and bring to visual front
-handle.unfocus();           // Release focus to previous target   
+handle.unfocus();           // Release focus to previous target
 handle.isFocused();         // Check if overlay has focus
 
 // Hide topmost overlay
@@ -121,21 +114,20 @@ tui.hideOverlay();
 tui.hasOverlay();
 ```
 
-**Anchor values**: `'center'`, `'top-left'`, `'top-right'`, `'bottom-left'`, `'bottom-right'`, `'top-center'`, `'bottom-center'`, `'left-center'`, `'right-center'` 
+**Anchor values**: `'center'`, `'top-left'`, `'top-right'`, `'bottom-left'`, `'bottom-right'`, `'top-center'`, `'bottom-center'`, `'left-center'`, `'right-center'`
 
 **Resolution order**:
 1. `minWidth` is applied as a floor after width calculation
-2. For position: absolute `row`/`col` > percentage `row`/`col` > `anchor` 
+2. For position: absolute `row`/`col` > percentage `row`/`col` > `anchor`
 3. `margin` clamps final position to stay within terminal bounds
 4. `visible` callback controls whether overlay renders (called each frame)
 
 ### Component Interface
 
-All components implement: 
+All components implement:
 
 ```typescript
 interface Component {
-
   render(width: number): string[];
   handleInput?(data: string): void;
   invalidate?(): void;
@@ -145,10 +137,10 @@ interface Component {
 | Method | Description |
 |--------|-------------|
 | `render(width)` | Returns an array of strings, one per line. Each line **must not exceed `width`** or the TUI will error. Use `truncateToWidth()` or manual wrapping to ensure this. |
-| `handleInput?(data)` | Called when the component has focus and receives keyboard input. The `data` string contains raw terminal input (may include ANSI escape sequences). |  
+| `handleInput?(data)` | Called when the component has focus and receives keyboard input. The `data` string contains raw terminal input (may include ANSI escape sequences). |
 | `invalidate?()` | Called to clear any cached render state. Components should re-render from scratch on the next `render()` call. |
 
-The TUI appends a full SGR reset and OSC 8 reset at the end of each rendered line. Styles do not carry across lines. If you emit multi-line text with styling, reapply styles per line or use `wrapTextWithAnsi()` so styles are preserved for each wrapped line.   
+The TUI appends a full SGR reset and OSC 8 reset at the end of each rendered line. Styles do not carry across lines. If you emit multi-line text with styling, reapply styles per line or use `wrapTextWithAnsi()` so styles are preserved for each wrapped line.
 
 ### Focusable Interface (IME Support)
 
@@ -160,23 +152,21 @@ import { CURSOR_MARKER, type Component, type Focusable } from "@mariozechner/pi-
 class MyInput implements Component, Focusable {
   focused: boolean = false;  // Set by TUI when focus changes
   
-  render(width: number): string[] { 
-
+  render(width: number): string[] {
     const marker = this.focused ? CURSOR_MARKER : "";
-
-    // Emit marker right before the fake cursor  
+    // Emit marker right before the fake cursor
     return [`> ${beforeCursor}${marker}\x1b[7m${atCursor}\x1b[27m${afterCursor}`];
   }
 }
 ```
 
-When a `Focusable` component has focus, TUI:   
+When a `Focusable` component has focus, TUI:
 1. Sets `focused = true` on the component
 2. Scans rendered output for `CURSOR_MARKER` (a zero-width APC escape sequence)
 3. Positions the hardware terminal cursor at that location
 4. Shows the hardware cursor
 
-This enables IME candidate windows to appear at the correct position for CJK input methods. The `Editor` and `Input` built-in components already implement this interface. 
+This enables IME candidate windows to appear at the correct position for CJK input methods. The `Editor` and `Input` built-in components already implement this interface.
 
 **Container components with embedded inputs:** When a container component (dialog, selector, etc.) contains an `Input` or `Editor` child, the container must implement `Focusable` and propagate the focus state to the child:
 
@@ -187,7 +177,7 @@ class SearchDialog extends Container implements Focusable {
   private searchInput: Input;
 
   // Propagate focus to child input for IME cursor positioning
-  private _focused = false;   
+  private _focused = false;
   get focused(): boolean { return this._focused; }
   set focused(value: boolean) {
     this._focused = value;
@@ -197,15 +187,14 @@ class SearchDialog extends Container implements Focusable {
   constructor() {
     super();
     this.searchInput = new Input();
-    this.addChild(this.searchInput);   
-  }  
-
+    this.addChild(this.searchInput);
+  }
 }
 ```
 
 Without this propagation, typing with an IME (Chinese, Japanese, Korean, etc.) will show the candidate window in the wrong position.
 
-## Built-in Components   
+## Built-in Components
 
 ### Container
 
@@ -215,7 +204,6 @@ Groups child components.
 const container = new Container();
 container.addChild(component);
 container.removeChild(component);
-
 ```
 
 ### Box
@@ -224,9 +212,8 @@ Container that applies padding and background color to all children.
 
 ```typescript
 const box = new Box(
-  1,                              // paddingX (default: 1)   
+  1,                              // paddingX (default: 1)
   1,                              // paddingY (default: 1)
-
   (text) => chalk.bgGray(text)   // optional background function
 );
 box.addChild(new Text("Content"));
@@ -242,12 +229,11 @@ const text = new Text(
   "Hello World",                  // text content
   1,                              // paddingX (default: 1)
   1,                              // paddingY (default: 1)
-
-  (text) => chalk.bgGray(text)   // optional background function  
+  (text) => chalk.bgGray(text)   // optional background function
 );
 text.setText("Updated text");
 text.setCustomBgFn((text) => chalk.bgBlue(text));
-``` 
+```
 
 ### TruncatedText
 
@@ -257,7 +243,6 @@ Single-line text that truncates to fit viewport width. Useful for status lines a
 const truncated = new TruncatedText(
   "This is a very long line that will be truncated...",
   0,  // paddingX (default: 0)
-
   0   // paddingY (default: 0)
 );
 ```
@@ -275,9 +260,8 @@ input.getValue();
 
 **Key Bindings:**
 - `Enter` - Submit
-
 - `Ctrl+A` / `Ctrl+E` - Line start/end
-- `Ctrl+W` or `Alt+Backspace` - Delete word backwards 
+- `Ctrl+W` or `Alt+Backspace` - Delete word backwards
 - `Ctrl+U` - Delete to start of line
 - `Ctrl+K` - Delete to end of line
 - `Ctrl+Left` / `Ctrl+Right` - Word navigation
@@ -291,7 +275,6 @@ Multi-line text editor with autocomplete, file completion, paste handling, and v
 ```typescript
 interface EditorTheme {
   borderColor: (str: string) => string;
-
   selectList: SelectListTheme;
 }
 
@@ -302,30 +285,27 @@ interface EditorOptions {
 const editor = new Editor(tui, theme, options?);  // tui is required for height-aware scrolling
 editor.onSubmit = (text) => console.log(text);
 editor.onChange = (text) => console.log("Changed:", text);
-editor.disableSubmit = true; // Disable submit temporarily 
-editor.setAutocompleteProvider(provider);   
-
+editor.disableSubmit = true; // Disable submit temporarily
+editor.setAutocompleteProvider(provider);
 editor.borderColor = (s) => chalk.blue(s); // Change border dynamically
-editor.setPaddingX(1); // Update horizontal padding dynamically   
+editor.setPaddingX(1); // Update horizontal padding dynamically
 editor.getPaddingX();  // Get current padding
 ```
 
 **Features:**
 - Multi-line editing with word wrap
-- Slash command autocomplete (type `/`) 
+- Slash command autocomplete (type `/`)
 - File path autocomplete (press `Tab`)
 - Large paste handling (>10 lines creates `[paste #1 +50 lines]` marker)
 - Horizontal lines above/below editor
 - Fake cursor rendering (hidden real cursor)
 
 **Key Bindings:**
-
-- `Enter` - Submit  
+- `Enter` - Submit
 - `Shift+Enter`, `Ctrl+Enter`, or `Alt+Enter` - New line (terminal-dependent, Alt+Enter most reliable)
 - `Tab` - Autocomplete
 - `Ctrl+K` - Delete to end of line
-- `Ctrl+U` - Delete to start of line 
-
+- `Ctrl+U` - Delete to start of line
 - `Ctrl+W` or `Alt+Backspace` - Delete word backwards
 - `Alt+D` or `Alt+Delete` - Delete word forwards
 - `Ctrl+A` / `Ctrl+E` - Line start/end
@@ -337,21 +317,19 @@ editor.getPaddingX();  // Get current padding
 
 Renders markdown with syntax highlighting and theming support.
 
-```typescript  
-interface MarkdownTheme {   
+```typescript
+interface MarkdownTheme {
   heading: (text: string) => string;
   link: (text: string) => string;
-
   linkUrl: (text: string) => string;
   code: (text: string) => string;
   codeBlock: (text: string) => string;
   codeBlockBorder: (text: string) => string;
-  quote: (text: string) => string;  
+  quote: (text: string) => string;
   quoteBorder: (text: string) => string;
   hr: (text: string) => string;
-  listBullet: (text: string) => string;  
+  listBullet: (text: string) => string;
   bold: (text: string) => string;
-
   italic: (text: string) => string;
   strikethrough: (text: string) => string;
   underline: (text: string) => string;
@@ -359,14 +337,12 @@ interface MarkdownTheme {
 }
 
 interface DefaultTextStyle {
-  color?: (text: string) => string; 
+  color?: (text: string) => string;
   bgColor?: (text: string) => string;
   bold?: boolean;
   italic?: boolean;
-
   strikethrough?: boolean;
   underline?: boolean;
-
 }
 
 const md = new Markdown(
@@ -377,31 +353,29 @@ const md = new Markdown(
   defaultStyle    // optional DefaultTextStyle
 );
 md.setText("Updated markdown");
-
-```  
+```
 
 **Features:**
 - Headings, bold, italic, code blocks, lists, links, blockquotes
 - HTML tags rendered as plain text
 - Optional syntax highlighting via `highlightCode`
 - Padding support
+- Render caching for performance
 
-- Render caching for performance  
-
-### Loader  
+### Loader
 
 Animated loading spinner.
 
 ```typescript
-const loader = new Loader(   
+const loader = new Loader(
   tui,                              // TUI instance for render updates
   (s) => chalk.cyan(s),            // spinner color function
   (s) => chalk.gray(s),            // message color function
-  "Loading..."                      // message (default: "Loading...") 
+  "Loading..."                      // message (default: "Loading...")
 );
 loader.start();
 loader.setMessage("Still loading...");
-loader.stop();   
+loader.stop();
 ```
 
 ### CancellableLoader
@@ -410,8 +384,7 @@ Extends Loader with Escape key handling and an AbortSignal for cancelling async 
 
 ```typescript
 const loader = new CancellableLoader(
-
-  tui,                              // TUI instance for render updates 
+  tui,                              // TUI instance for render updates
   (s) => chalk.cyan(s),            // spinner color function
   (s) => chalk.gray(s),            // message color function
   "Working..."                      // message
@@ -423,7 +396,6 @@ doAsyncWork(loader.signal).then(done);
 **Properties:**
 - `signal: AbortSignal` - Aborted when user presses Escape
 - `aborted: boolean` - Whether the loader was aborted
-
 - `onAbort?: () => void` - Callback when user presses Escape
 
 ### SelectList
@@ -442,15 +414,14 @@ interface SelectListTheme {
   selectedText: (text: string) => string;
   description: (text: string) => string;
   scrollInfo: (text: string) => string;
-  noMatch: (text: string) => string;  
-}   
+  noMatch: (text: string) => string;
+}
 
 const list = new SelectList(
   [
     { value: "opt1", label: "Option 1", description: "First option" },
     { value: "opt2", label: "Option 2", description: "Second option" },
   ],
-
   5,      // maxVisible
   theme   // SelectListTheme
 );
@@ -464,16 +435,15 @@ list.setFilter("opt"); // Filter items
 **Controls:**
 - Arrow keys: Navigate
 - Enter: Select
-- Escape: Cancel 
+- Escape: Cancel
 
 ### SettingsList
 
 Settings panel with value cycling and submenus.
 
 ```typescript
-
 interface SettingItem {
-  id: string; 
+  id: string;
   label: string;
   description?: string;
   currentValue: string;
@@ -483,9 +453,8 @@ interface SettingItem {
 
 interface SettingsListTheme {
   label: (text: string, selected: boolean) => string;
-
   value: (text: string, selected: boolean) => string;
-  description: (text: string) => string;  
+  description: (text: string) => string;
   cursor: string;
   hint: (text: string) => string;
 }
@@ -495,22 +464,22 @@ const settings = new SettingsList(
     { id: "theme", label: "Theme", currentValue: "dark", values: ["dark", "light"] },
     { id: "model", label: "Model", currentValue: "gpt-4", submenu: (val, done) => modelSelector },
   ],
-  10,      // maxVisible 
+  10,      // maxVisible
   theme,   // SettingsListTheme
-  (id, newValue) => console.log(`${id} changed to ${newValue}`),   
+  (id, newValue) => console.log(`${id} changed to ${newValue}`),
   () => console.log("Cancelled")
 );
 settings.updateValue("theme", "light");
 ```
 
 **Controls:**
-- Arrow keys: Navigate 
+- Arrow keys: Navigate
 - Enter/Space: Activate (cycle value or open submenu)
 - Escape: Cancel
 
 ### Spacer
 
-Empty lines for vertical spacing.  
+Empty lines for vertical spacing.
 
 ```typescript
 const spacer = new Spacer(2); // 2 empty lines (default: 1)
@@ -521,7 +490,6 @@ const spacer = new Spacer(2); // 2 empty lines (default: 1)
 Renders images inline for terminals that support the Kitty graphics protocol (Kitty, Ghostty, WezTerm) or iTerm2 inline images. Falls back to a text placeholder on unsupported terminals.
 
 ```typescript
-
 interface ImageTheme {
   fallbackColor: (str: string) => string;
 }
@@ -534,13 +502,11 @@ interface ImageOptions {
 
 const image = new Image(
   base64Data,       // base64-encoded image data
-  "image/png",      // MIME type   
+  "image/png",      // MIME type
   theme,            // ImageTheme
   options           // optional ImageOptions
-
 );
 tui.addChild(image);
-
 ```
 
 Supported formats: PNG, JPEG, GIF, WebP. Dimensions are parsed from the image headers automatically.
@@ -552,26 +518,24 @@ Supported formats: PNG, JPEG, GIF, WebP. Dimensions are parsed from the image he
 Supports both slash commands and file paths.
 
 ```typescript
-import { CombinedAutocompleteProvider } from "@mariozechner/pi-tui"; 
+import { CombinedAutocompleteProvider } from "@mariozechner/pi-tui";
 
 const provider = new CombinedAutocompleteProvider(
-  [  
-
+  [
     { name: "help", description: "Show help" },
     { name: "clear", description: "Clear screen" },
     { name: "delete", description: "Delete last message" },
   ],
   process.cwd() // base path for file completion
-);  
+);
 
-editor.setAutocompleteProvider(provider);  
-
+editor.setAutocompleteProvider(provider);
 ```
 
 **Features:**
 - Type `/` to see slash commands
 - Press `Tab` for file path completion
-- Works with `~/`, `./`, `../`, and `@` prefix 
+- Works with `~/`, `./`, `../`, and `@` prefix
 - Filters to attachable files for `@` prefix
 
 ## Key Detection
@@ -585,7 +549,7 @@ if (matchesKey(data, Key.ctrl("c"))) {
   process.exit(0);
 }
 
-if (matchesKey(data, Key.enter)) { 
+if (matchesKey(data, Key.enter)) {
   submit();
 } else if (matchesKey(data, Key.escape)) {
   cancel();
@@ -596,9 +560,8 @@ if (matchesKey(data, Key.enter)) {
 
 **Key identifiers** (use `Key.*` for autocomplete, or string literals):
 - Basic keys: `Key.enter`, `Key.escape`, `Key.tab`, `Key.space`, `Key.backspace`, `Key.delete`, `Key.home`, `Key.end`
-- Arrow keys: `Key.up`, `Key.down`, `Key.left`, `Key.right`  
+- Arrow keys: `Key.up`, `Key.down`, `Key.left`, `Key.right`
 - With modifiers: `Key.ctrl("c")`, `Key.shift("tab")`, `Key.alt("left")`, `Key.ctrlShift("p")`
-
 - String format also works: `"enter"`, `"ctrl+c"`, `"shift+tab"`, `"ctrl+shift+p"`
 
 ## Differential Rendering
@@ -606,7 +569,6 @@ if (matchesKey(data, Key.enter)) {
 The TUI uses three rendering strategies:
 
 1. **First Render**: Output all lines without clearing scrollback
-
 2. **Width Changed or Change Above Viewport**: Clear screen and full re-render
 3. **Normal Update**: Move cursor to first changed line, clear to end, render changed lines
 
@@ -617,14 +579,12 @@ All updates are wrapped in **synchronized output** (`\x1b[?2026h` ... `\x1b[?202
 The TUI works with any object implementing the `Terminal` interface:
 
 ```typescript
-
 interface Terminal {
-
   start(onInput: (data: string) => void, onResize: () => void): void;
   stop(): void;
   write(data: string): void;
   get columns(): number;
-  get rows(): number; 
+  get rows(): number;
   moveBy(lines: number): void;
   hideCursor(): void;
   showCursor(): void;
@@ -634,7 +594,7 @@ interface Terminal {
 }
 ```
 
-**Built-in implementations:**   
+**Built-in implementations:**
 - `ProcessTerminal` - Uses `process.stdin/stdout`
 - `VirtualTerminal` - For testing (uses `@xterm/headless`)
 
@@ -643,19 +603,18 @@ interface Terminal {
 ```typescript
 import { visibleWidth, truncateToWidth, wrapTextWithAnsi } from "@mariozechner/pi-tui";
 
-// Get visible width of string (ignoring ANSI codes) 
-
+// Get visible width of string (ignoring ANSI codes)
 const width = visibleWidth("\x1b[31mHello\x1b[0m"); // 5
 
 // Truncate string to width (preserving ANSI codes, adds ellipsis)
 const truncated = truncateToWidth("Hello World", 8); // "Hello..."
 
 // Truncate without ellipsis
-const truncatedNoEllipsis = truncateToWidth("Hello World", 8, ""); // "Hello Wo"   
+const truncatedNoEllipsis = truncateToWidth("Hello World", 8, ""); // "Hello Wo"
 
 // Wrap text to width (preserving ANSI codes across line breaks)
 const lines = wrapTextWithAnsi("This is a long line that needs wrapping", 20);
-// ["This is a long line", "that needs wrapping"]  
+// ["This is a long line", "that needs wrapping"]
 ```
 
 ## Creating Custom Components
@@ -667,7 +626,6 @@ When creating custom components, **each line returned by `render()` must not exc
 Use `matchesKey()` with the `Key` helper for keyboard input:
 
 ```typescript
-
 import { matchesKey, Key, truncateToWidth } from "@mariozechner/pi-tui";
 import type { Component } from "@mariozechner/pi-tui";
 
@@ -676,33 +634,30 @@ class MyInteractiveComponent implements Component {
   private items = ["Option 1", "Option 2", "Option 3"];
   
   public onSelect?: (index: number) => void;
-
   public onCancel?: () => void;
 
   handleInput(data: string): void {
     if (matchesKey(data, Key.up)) {
       this.selectedIndex = Math.max(0, this.selectedIndex - 1);
     } else if (matchesKey(data, Key.down)) {
-      this.selectedIndex = Math.min(this.items.length - 1, this.selectedIndex + 1);  
+      this.selectedIndex = Math.min(this.items.length - 1, this.selectedIndex + 1);
     } else if (matchesKey(data, Key.enter)) {
       this.onSelect?.(this.selectedIndex);
     } else if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c"))) {
-      this.onCancel?.(); 
+      this.onCancel?.();
     }
-  }   
+  }
 
   render(width: number): string[] {
     return this.items.map((item, i) => {
       const prefix = i === this.selectedIndex ? "> " : "  ";
       return truncateToWidth(prefix + item, width);
-
-    });   
+    });
   }
 }
-
 ```
 
-### Handling Line Width  
+### Handling Line Width
 
 Use the provided utilities to ensure lines fit:
 
@@ -722,18 +677,15 @@ class MyComponent implements Component {
     return [truncateToWidth(this.text, width)];
 
     // Option 2: Check and pad to exact width
-    const line = this.text; 
+    const line = this.text;
     const visible = visibleWidth(line);
-
     if (visible > width) {
       return [truncateToWidth(line, width)];
     }
     // Pad to exact width (optional, for backgrounds)
     return [line + " ".repeat(width - visible)];
-
   }
 }
-
 ```
 
 ### ANSI Code Considerations
@@ -744,18 +696,16 @@ Both `visibleWidth()` and `truncateToWidth()` correctly handle ANSI escape codes
 - `truncateToWidth()` preserves ANSI codes and properly closes them when truncating
 
 ```typescript
-
-import chalk from "chalk";   
+import chalk from "chalk";
 
 const styled = chalk.red("Hello") + " " + chalk.blue("World");
 const width = visibleWidth(styled); // 11 (not counting ANSI codes)
-
 const truncated = truncateToWidth(styled, 8); // Red "Hello" + " W..." with proper reset
 ```
 
 ### Caching
 
-For performance, components should cache their rendered output and only re-render when necessary:   
+For performance, components should cache their rendered output and only re-render when necessary:
 
 ```typescript
 class CachedComponent implements Component {
@@ -777,18 +727,18 @@ class CachedComponent implements Component {
 
   invalidate(): void {
     this.cachedWidth = undefined;
-    this.cachedLines = undefined;  
+    this.cachedLines = undefined;
   }
-} 
-```   
+}
+```
 
 ## Example
 
 See `test/chat-simple.ts` for a complete chat interface example with:
-- Markdown messages with custom background colors   
+- Markdown messages with custom background colors
 - Loading spinner during responses
 - Editor with autocomplete and slash commands
-- Spacers between messages 
+- Spacers between messages
 
 Run it:
 ```bash
@@ -798,12 +748,10 @@ npx tsx test/chat-simple.ts
 ## Development
 
 ```bash
-
 # Install dependencies (from monorepo root)
-npm install  
+npm install
 
 # Run type checking
-
 npm run check
 
 # Run the demo
@@ -817,4 +765,3 @@ Set `PI_TUI_WRITE_LOG` to capture the raw ANSI stream written to stdout.
 ```bash
 PI_TUI_WRITE_LOG=/tmp/tui-ansi.log npx tsx test/chat-simple.ts
 ```
-

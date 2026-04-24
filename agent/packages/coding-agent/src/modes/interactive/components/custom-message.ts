@@ -1,6 +1,6 @@
 import type { TextContent } from "@mariozechner/pi-ai";
 import type { Component } from "@mariozechner/pi-tui";
-import { Box, Container, Markdown, type MarkdownTheme, Spacer, Text } from "@mariozechner/pi-tui"; 
+import { Box, Container, Markdown, type MarkdownTheme, Spacer, Text } from "@mariozechner/pi-tui";
 import type { MessageRenderer } from "../../../core/extensions/types.js";
 import type { CustomMessage } from "../../../core/messages.js";
 import { getMarkdownTheme, theme } from "../theme/theme.js";
@@ -10,10 +10,10 @@ import { getMarkdownTheme, theme } from "../theme/theme.js";
  * Uses distinct styling to differentiate from user messages.
  */
 export class CustomMessageComponent extends Container {
-	private message: CustomMessage<unknown>;  
+	private message: CustomMessage<unknown>;
 	private customRenderer?: MessageRenderer;
-	private box: Box;  
-	private customComponent?: Component; 
+	private box: Box;
+	private customComponent?: Component;
 	private markdownTheme: MarkdownTheme;
 	private _expanded = false;
 
@@ -25,7 +25,6 @@ export class CustomMessageComponent extends Container {
 		super();
 		this.message = message;
 		this.customRenderer = customRenderer;
-
 		this.markdownTheme = markdownTheme;
 
 		this.addChild(new Spacer(1));
@@ -37,12 +36,11 @@ export class CustomMessageComponent extends Container {
 	}
 
 	setExpanded(expanded: boolean): void {
-
 		if (this._expanded !== expanded) {
 			this._expanded = expanded;
 			this.rebuild();
 		}
-	}   
+	}
 
 	override invalidate(): void {
 		super.invalidate();
@@ -50,7 +48,7 @@ export class CustomMessageComponent extends Container {
 	}
 
 	private rebuild(): void {
-		// Remove previous content component  
+		// Remove previous content component
 		if (this.customComponent) {
 			this.removeChild(this.customComponent);
 			this.customComponent = undefined;
@@ -70,9 +68,9 @@ export class CustomMessageComponent extends Container {
 			} catch {
 				// Fall through to default rendering
 			}
-		}   
+		}
 
-		// Default rendering uses our box  
+		// Default rendering uses our box
 		this.addChild(this.box);
 		this.box.clear();
 
@@ -86,12 +84,10 @@ export class CustomMessageComponent extends Container {
 		if (typeof this.message.content === "string") {
 			text = this.message.content;
 		} else {
-
 			text = this.message.content
 				.filter((c): c is TextContent => c.type === "text")
 				.map((c) => c.text)
-				.join("\n"); 
-
+				.join("\n");
 		}
 
 		this.box.addChild(

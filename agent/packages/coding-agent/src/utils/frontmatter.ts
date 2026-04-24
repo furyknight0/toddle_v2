@@ -1,13 +1,11 @@
 import { parse } from "yaml";
 
 type ParsedFrontmatter<T extends Record<string, unknown>> = {
-
 	frontmatter: T;
-
 	body: string;
 };
 
-const normalizeNewlines = (value: string): string => value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");  
+const normalizeNewlines = (value: string): string => value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
 const extractFrontmatter = (content: string): { yamlString: string | null; body: string } => {
 	const normalized = normalizeNewlines(content);
@@ -21,7 +19,7 @@ const extractFrontmatter = (content: string): { yamlString: string | null; body:
 		return { yamlString: null, body: normalized };
 	}
 
-	return {  
+	return {
 		yamlString: normalized.slice(4, endIndex),
 		body: normalized.slice(endIndex + 4).trim(),
 	};
@@ -31,8 +29,8 @@ export const parseFrontmatter = <T extends Record<string, unknown> = Record<stri
 	content: string,
 ): ParsedFrontmatter<T> => {
 	const { yamlString, body } = extractFrontmatter(content);
-	if (!yamlString) {  
-		return { frontmatter: {} as T, body }; 
+	if (!yamlString) {
+		return { frontmatter: {} as T, body };
 	}
 	const parsed = parse(yamlString);
 	return { frontmatter: (parsed ?? {}) as T, body };

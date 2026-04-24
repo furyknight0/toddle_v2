@@ -9,42 +9,38 @@ export type KnownApi =
 	| "azure-openai-responses"
 	| "openai-codex-responses"
 	| "anthropic-messages"
-
 	| "bedrock-converse-stream"
-	| "google-generative-ai"   
+	| "google-generative-ai"
 	| "google-gemini-cli"
 	| "google-vertex";
 
 export type Api = KnownApi | (string & {});
 
 export type KnownProvider =
-	| "amazon-bedrock" 
+	| "amazon-bedrock"
 	| "anthropic"
 	| "google"
-
 	| "google-gemini-cli"
 	| "google-antigravity"
 	| "google-vertex"
 	| "openai"
 	| "azure-openai-responses"
 	| "openai-codex"
-	| "github-copilot" 
+	| "github-copilot"
 	| "xai"
 	| "groq"
-	| "cerebras"  
+	| "cerebras"
 	| "openrouter"
-
 	| "vercel-ai-gateway"
-	| "zai" 
-	| "mistral" 
-
-	| "minimax"  
+	| "zai"
+	| "mistral"
+	| "minimax"
 	| "minimax-cn"
 	| "huggingface"
 	| "opencode"
-	| "opencode-go"   
+	| "opencode-go"
 	| "kimi-coding";
-export type Provider = KnownProvider | string; 
+export type Provider = KnownProvider | string;
 
 export type ThinkingLevel = "minimal" | "low" | "medium" | "high" | "xhigh";
 
@@ -57,18 +53,17 @@ export interface ThinkingBudgets {
 }
 
 // Base options all providers share
-export type CacheRetention = "none" | "short" | "long"; 
+export type CacheRetention = "none" | "short" | "long";
 
-export type Transport = "sse" | "websocket" | "auto";   
+export type Transport = "sse" | "websocket" | "auto";
 
 export interface StreamOptions {
 	temperature?: number;
-	maxTokens?: number;   
+	maxTokens?: number;
 	signal?: AbortSignal;
 	apiKey?: string;
 	/**
 	 * Preferred transport for providers that support multiple transports.
-
 	 * Providers that do not support this option ignore it.
 	 */
 	transport?: Transport;
@@ -76,7 +71,7 @@ export interface StreamOptions {
 	 * Prompt cache retention preference. Providers map this to their supported values.
 	 * Default: "short".
 	 */
-	cacheRetention?: CacheRetention;  
+	cacheRetention?: CacheRetention;
 	/**
 	 * Optional session identifier for providers that support session-based caching.
 	 * Providers can use this to enable prompt caching, request routing, or other
@@ -87,7 +82,6 @@ export interface StreamOptions {
 	 * Optional callback for inspecting or replacing provider payloads before sending.
 	 * Return undefined to keep the payload unchanged.
 	 */
-
 	onPayload?: (payload: unknown, model: Model<Api>) => unknown | undefined | Promise<unknown | undefined>;
 	/**
 	 * Optional custom HTTP headers to include in API requests.
@@ -97,24 +91,18 @@ export interface StreamOptions {
 	headers?: Record<string, string>;
 	/**
 	 * Maximum delay in milliseconds to wait for a retry when the server requests a long wait.
-
-	 * If the server's requested delay exceeds this value, the request fails immediately  
-
+	 * If the server's requested delay exceeds this value, the request fails immediately
 	 * with an error containing the requested delay, allowing higher-level retry logic
 	 * to handle it with user visibility.
 	 * Default: 60000 (60 seconds). Set to 0 to disable the cap.
 	 */
 	maxRetryDelayMs?: number;
 	/**
-
 	 * Optional metadata to include in API requests.
 	 * Providers extract the fields they understand and ignore the rest.
-
 	 * For example, Anthropic uses `user_id` for abuse tracking and rate limiting.
-
 	 */
 	metadata?: Record<string, unknown>;
-
 }
 
 export type ProviderStreamOptions = StreamOptions & Record<string, unknown>;
@@ -122,13 +110,13 @@ export type ProviderStreamOptions = StreamOptions & Record<string, unknown>;
 // Unified options with reasoning passed to streamSimple() and completeSimple()
 export interface SimpleStreamOptions extends StreamOptions {
 	reasoning?: ThinkingLevel;
-	/** Custom token budgets for thinking levels (token-based providers only) */ 
+	/** Custom token budgets for thinking levels (token-based providers only) */
 	thinkingBudgets?: ThinkingBudgets;
 }
 
 // Generic StreamFunction with typed options.
-// 
-// Contract:  
+//
+// Contract:
 // - Must return an AssistantMessageEventStream.
 // - Once invoked, request/model/runtime failures should be encoded in the
 //   returned stream, not thrown.
@@ -137,18 +125,17 @@ export interface SimpleStreamOptions extends StreamOptions {
 export type StreamFunction<TApi extends Api = Api, TOptions extends StreamOptions = StreamOptions> = (
 	model: Model<TApi>,
 	context: Context,
-
 	options?: TOptions,
 ) => AssistantMessageEventStream;
 
 export interface TextSignatureV1 {
-	v: 1;   
+	v: 1;
 	id: string;
 	phase?: "commentary" | "final_answer";
 }
 
 export interface TextContent {
-	type: "text";  
+	type: "text";
 	text: string;
 	textSignature?: string; // e.g., for OpenAI responses, message metadata (legacy id string or TextSignatureV1 JSON)
 }
@@ -165,9 +152,8 @@ export interface ThinkingContent {
 
 export interface ImageContent {
 	type: "image";
-	data: string; // base64 encoded image data  
+	data: string; // base64 encoded image data
 	mimeType: string; // e.g., "image/jpeg", "image/png"
-
 }
 
 export interface ToolCall {
@@ -179,12 +165,11 @@ export interface ToolCall {
 }
 
 export interface Usage {
-	input: number;   
-
+	input: number;
 	output: number;
 	cacheRead: number;
 	cacheWrite: number;
-	totalTokens: number; 
+	totalTokens: number;
 	cost: {
 		input: number;
 		output: number;
@@ -192,7 +177,7 @@ export interface Usage {
 		cacheWrite: number;
 		total: number;
 	};
-}   
+}
 
 export type StopReason = "stop" | "length" | "toolUse" | "error" | "aborted";
 
@@ -206,21 +191,21 @@ export interface AssistantMessage {
 	role: "assistant";
 	content: (TextContent | ThinkingContent | ToolCall)[];
 	api: Api;
-	provider: Provider;   
+	provider: Provider;
 	model: string;
 	responseId?: string; // Provider-specific response/message identifier when the upstream API exposes one
 	usage: Usage;
 	stopReason: StopReason;
 	errorMessage?: string;
 	timestamp: number; // Unix timestamp in milliseconds
-}  
+}
 
 export interface ToolResultMessage<TDetails = any> {
 	role: "toolResult";
 	toolCallId: string;
 	toolName: string;
 	content: (TextContent | ImageContent)[]; // Supports text and images
-	details?: TDetails;   
+	details?: TDetails;
 	isError: boolean;
 	timestamp: number; // Unix timestamp in milliseconds
 }
@@ -230,16 +215,14 @@ export type Message = UserMessage | AssistantMessage | ToolResultMessage;
 import type { TSchema } from "@sinclair/typebox";
 
 export interface Tool<TParameters extends TSchema = TSchema> {
-
 	name: string;
 	description: string;
-
 	parameters: TParameters;
 }
 
-export interface Context { 
+export interface Context {
 	systemPrompt?: string;
-	messages: Message[];  
+	messages: Message[];
 	tools?: Tool[];
 }
 
@@ -249,14 +232,12 @@ export interface Context {
  * Streams should emit `start` before partial updates, then terminate with either:
  * - `done` carrying the final successful AssistantMessage, or
  * - `error` carrying the final AssistantMessage with stopReason "error" or "aborted"
- *   and errorMessage. 
+ *   and errorMessage.
  */
 export type AssistantMessageEvent =
-
 	| { type: "start"; partial: AssistantMessage }
 	| { type: "text_start"; contentIndex: number; partial: AssistantMessage }
 	| { type: "text_delta"; contentIndex: number; delta: string; partial: AssistantMessage }
-
 	| { type: "text_end"; contentIndex: number; content: string; partial: AssistantMessage }
 	| { type: "thinking_start"; contentIndex: number; partial: AssistantMessage }
 	| { type: "thinking_delta"; contentIndex: number; delta: string; partial: AssistantMessage }
@@ -287,7 +268,6 @@ export interface OpenAICompletionsCompat {
 	/** Whether tool results require the `name` field. Default: auto-detected from URL. */
 	requiresToolResultName?: boolean;
 	/** Whether a user message after tool results requires an assistant message in between. Default: auto-detected from URL. */
-
 	requiresAssistantAfterToolResult?: boolean;
 	/** Whether thinking blocks must be converted to text blocks with <thinking> delimiters. Default: auto-detected from URL. */
 	requiresThinkingAsText?: boolean;
@@ -300,34 +280,32 @@ export interface OpenAICompletionsCompat {
 	/** Whether z.ai supports top-level `tool_stream: true` for streaming tool call deltas. Default: false. */
 	zaiToolStream?: boolean;
 	/** Whether the provider supports the `strict` field in tool definitions. Default: true. */
-
 	supportsStrictMode?: boolean;
 }
 
 /** Compatibility settings for OpenAI Responses APIs. */
-export interface OpenAIResponsesCompat {   
+export interface OpenAIResponsesCompat {
 	// Reserved for future use
 }
 
-/**  
+/**
  * OpenRouter provider routing preferences.
- * Controls which upstream providers OpenRouter routes requests to.   
+ * Controls which upstream providers OpenRouter routes requests to.
  * @see https://openrouter.ai/docs/provider-routing
  */
 export interface OpenRouterRouting {
 	/** List of provider slugs to exclusively use for this request (e.g., ["amazon-bedrock", "anthropic"]). */
 	only?: string[];
-	/** List of provider slugs to try in order (e.g., ["anthropic", "openai"]). */   
+	/** List of provider slugs to try in order (e.g., ["anthropic", "openai"]). */
 	order?: string[];
-
 }
 
 /**
  * Vercel AI Gateway routing preferences.
- * Controls which upstream providers the gateway routes requests to.   
+ * Controls which upstream providers the gateway routes requests to.
  * @see https://vercel.com/docs/ai-gateway/models-and-providers/provider-options
  */
-export interface VercelGatewayRouting {  
+export interface VercelGatewayRouting {
 	/** List of provider slugs to exclusively use for this request (e.g., ["bedrock", "anthropic"]). */
 	only?: string[];
 	/** List of provider slugs to try in order (e.g., ["anthropic", "openai"]). */
@@ -342,24 +320,20 @@ export interface Model<TApi extends Api> {
 	provider: Provider;
 	baseUrl: string;
 	reasoning: boolean;
-	input: ("text" | "image")[];  
-	cost: {  
-		input: number; // $/million tokens  
-		output: number; // $/million tokens  
-
+	input: ("text" | "image")[];
+	cost: {
+		input: number; // $/million tokens
+		output: number; // $/million tokens
 		cacheRead: number; // $/million tokens
 		cacheWrite: number; // $/million tokens
 	};
 	contextWindow: number;
 	maxTokens: number;
-	headers?: Record<string, string>;   
-
+	headers?: Record<string, string>;
 	/** Compatibility overrides for OpenAI-compatible APIs. If not set, auto-detected from baseUrl. */
 	compat?: TApi extends "openai-completions"
 		? OpenAICompletionsCompat
 		: TApi extends "openai-responses"
 			? OpenAIResponsesCompat
 			: never;
-
 }
-

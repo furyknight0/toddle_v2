@@ -4,21 +4,19 @@ import { eastAsianWidth } from "get-east-asian-width";
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /**
- * Get the shared grapheme segmenter instance.   
+ * Get the shared grapheme segmenter instance.
  */
 export function getSegmenter(): Intl.Segmenter {
 	return segmenter;
 }
 
-/**   
+/**
  * Check if a grapheme cluster (after segmentation) could possibly be an RGI emoji.
  * This is a fast heuristic to avoid the expensive rgiEmojiRegex test.
  * The tested Unicode blocks are deliberately broad to account for future
  * Unicode additions.
  */
-
-function couldBeEmoji(segment: string): boolean {   
-
+function couldBeEmoji(segment: string): boolean {
 	const cp = segment.codePointAt(0)!;
 	return (
 		(cp >= 0x1f000 && cp <= 0x1fbff) || // Emoji and Pictograph
@@ -26,29 +24,28 @@ function couldBeEmoji(segment: string): boolean {
 		(cp >= 0x2600 && cp <= 0x27bf) || // Misc symbols, dingbats
 		(cp >= 0x2b50 && cp <= 0x2b55) || // Specific stars/circles
 		segment.includes("\uFE0F") || // Contains VS16 (emoji presentation selector)
-		segment.length > 2 // Multi-codepoint sequences (ZWJ, skin tones, etc.)   
-	);   
-}  
+		segment.length > 2 // Multi-codepoint sequences (ZWJ, skin tones, etc.)
+	);
+}
 
 // Regexes for character classification (same as string-width library)
-const zeroWidthRegex = /^(?:\p{Default_Ignorable_Code_Point}|\p{Control}|\p{Mark}|\p{Surrogate})+$/v;   
+const zeroWidthRegex = /^(?:\p{Default_Ignorable_Code_Point}|\p{Control}|\p{Mark}|\p{Surrogate})+$/v;
 const leadingNonPrintingRegex = /^[\p{Default_Ignorable_Code_Point}\p{Control}\p{Format}\p{Mark}\p{Surrogate}]+/v;
 const rgiEmojiRegex = /^\p{RGI_Emoji}$/v;
 
 // Cache for non-ASCII strings
 const WIDTH_CACHE_SIZE = 512;
-const widthCache = new Map<string, number>();   
+const widthCache = new Map<string, number>();
 
 function isPrintableAscii(str: string): boolean {
 	for (let i = 0; i < str.length; i++) {
 		const code = str.charCodeAt(i);
-
 		if (code < 0x20 || code > 0x7e) {
 			return false;
 		}
-	}   
+	}
 	return true;
-}   
+}
 
 function truncateFragmentToWidth(text: string, maxWidth: number): { text: string; width: number } {
 	if (maxWidth <= 0 || text.length === 0) {
@@ -56,15 +53,14 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 	}
 
 	if (isPrintableAscii(text)) {
-		const clipped = text.slice(0, maxWidth);   
+		const clipped = text.slice(0, maxWidth);
 		return { text: clipped, width: clipped.length };
-	}   
+	}
 
 	const hasAnsi = text.includes("\x1b");
 	const hasTabs = text.includes("\t");
 	if (!hasAnsi && !hasTabs) {
 		let result = "";
-
 		let width = 0;
 		for (const { segment } of segmenter.segment(text)) {
 			const w = graphemeWidth(segment);
@@ -73,13 +69,12 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 			}
 			result += segment;
 			width += w;
-		}  
+		}
 		return { text: result, width };
 	}
 
 	let result = "";
 	let width = 0;
-
 	let i = 0;
 	let pendingAnsi = "";
 
@@ -87,25 +82,22 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 		const ansi = extractAnsiCode(text, i);
 		if (ansi) {
 			pendingAnsi += ansi.code;
-
-			i += ansi.length;  
+			i += ansi.length;
 			continue;
 		}
 
 		if (text[i] === "\t") {
-			if (width + 3 > maxWidth) { 
-				break;   
-			}  
+			if (width + 3 > maxWidth) {
+				break;
+			}
 			if (pendingAnsi) {
 				result += pendingAnsi;
-
 				pendingAnsi = "";
-			}   
+			}
 			result += "\t";
 			width += 3;
-			i++; 
-			continue;   
-
+			i++;
+			continue;
 		}
 
 		let end = i;
@@ -118,7 +110,6 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 		}
 
 		for (const { segment } of segmenter.segment(text.slice(i, end))) {
-
 			const w = graphemeWidth(segment);
 			if (width + w > maxWidth) {
 				return { text: result, width };
@@ -127,7 +118,7 @@ function truncateFragmentToWidth(text: string, maxWidth: number): { text: string
 				result += pendingAnsi;
 				pendingAnsi = "";
 			}
-			result += segment;   
+			result += segment;
 			width += w;
 		}
 		i = end;
@@ -157,34 +148,31 @@ function finalizeTruncatedResult(
 	return pad ? result + " ".repeat(Math.max(0, maxWidth - visibleWidth)) : result;
 }
 
-/**  
-
- * Calculate the terminal width of a single grapheme cluster. 
- * Based on code from the string-width library, but includes a possible-emoji 
+/**
+ * Calculate the terminal width of a single grapheme cluster.
+ * Based on code from the string-width library, but includes a possible-emoji
  * check to avoid running the RGI_Emoji regex unnecessarily.
  */
 function graphemeWidth(segment: string): number {
 	// Zero-width clusters
 	if (zeroWidthRegex.test(segment)) {
 		return 0;
-
 	}
 
 	// Emoji check with pre-filter
-	if (couldBeEmoji(segment) && rgiEmojiRegex.test(segment)) {   
+	if (couldBeEmoji(segment) && rgiEmojiRegex.test(segment)) {
 		return 2;
 	}
 
 	// Get base visible codepoint
 	const base = segment.replace(leadingNonPrintingRegex, "");
-
 	const cp = base.codePointAt(0);
 	if (cp === undefined) {
 		return 0;
 	}
 
 	// Regional indicator symbols (U+1F1E6..U+1F1FF) are often rendered as
-	// full-width emoji in terminals, even when isolated during streaming. 
+	// full-width emoji in terminals, even when isolated during streaming.
 	// Keep width conservative (2) to avoid terminal auto-wrap drift artifacts.
 	if (cp >= 0x1f1e6 && cp <= 0x1f1ff) {
 		return 2;
@@ -195,10 +183,9 @@ function graphemeWidth(segment: string): number {
 	// Trailing halfwidth/fullwidth forms
 	if (segment.length > 1) {
 		for (const char of segment.slice(1)) {
-			const c = char.codePointAt(0)!; 
-			if (c >= 0xff00 && c <= 0xffef) {   
+			const c = char.codePointAt(0)!;
+			if (c >= 0xff00 && c <= 0xffef) {
 				width += eastAsianWidth(c);
-
 			}
 		}
 	}
@@ -211,9 +198,8 @@ function graphemeWidth(segment: string): number {
  */
 export function visibleWidth(str: string): number {
 	if (str.length === 0) {
-
 		return 0;
-	}  
+	}
 
 	// Fast path: pure ASCII printable
 	if (isPrintableAscii(str)) {
@@ -221,10 +207,9 @@ export function visibleWidth(str: string): number {
 	}
 
 	// Check cache
-
 	const cached = widthCache.get(str);
 	if (cached !== undefined) {
-		return cached;   
+		return cached;
 	}
 
 	// Normalize: tabs to 3 spaces, strip ANSI escape codes
@@ -233,19 +218,17 @@ export function visibleWidth(str: string): number {
 		clean = clean.replace(/\t/g, "   ");
 	}
 	if (clean.includes("\x1b")) {
-		// Strip supported ANSI/OSC/APC escape sequences in one pass. 
-
+		// Strip supported ANSI/OSC/APC escape sequences in one pass.
 		// This covers CSI styling/cursor codes, OSC hyperlinks and prompt markers,
 		// and APC sequences like CURSOR_MARKER.
 		let stripped = "";
 		let i = 0;
 		while (i < clean.length) {
-
 			const ansi = extractAnsiCode(clean, i);
 			if (ansi) {
 				i += ansi.length;
 				continue;
-			}  
+			}
 			stripped += clean[i];
 			i++;
 		}
@@ -253,27 +236,26 @@ export function visibleWidth(str: string): number {
 	}
 
 	// Calculate width
-	let width = 0;  
+	let width = 0;
 	for (const { segment } of segmenter.segment(clean)) {
 		width += graphemeWidth(segment);
 	}
 
-	// Cache result  
+	// Cache result
 	if (widthCache.size >= WIDTH_CACHE_SIZE) {
 		const firstKey = widthCache.keys().next().value;
 		if (firstKey !== undefined) {
 			widthCache.delete(firstKey);
 		}
-
 	}
-	widthCache.set(str, width); 
+	widthCache.set(str, width);
 
 	return width;
-}   
+}
 
 /**
  * Extract ANSI escape sequences from a string at the given position.
- */ 
+ */
 export function extractAnsiCode(str: string, pos: number): { code: string; length: number } | null {
 	if (pos >= str.length || str[pos] !== "\x1b") return null;
 
@@ -283,29 +265,28 @@ export function extractAnsiCode(str: string, pos: number): { code: string; lengt
 	if (next === "[") {
 		let j = pos + 2;
 		while (j < str.length && !/[mGKHJ]/.test(str[j]!)) j++;
-		if (j < str.length) return { code: str.substring(pos, j + 1), length: j + 1 - pos }; 
-		return null;  
+		if (j < str.length) return { code: str.substring(pos, j + 1), length: j + 1 - pos };
+		return null;
 	}
 
 	// OSC sequence: ESC ] ... BEL or ESC ] ... ST (ESC \)
 	// Used for hyperlinks (OSC 8), window titles, etc.
 	if (next === "]") {
 		let j = pos + 2;
-
-		while (j < str.length) {   
+		while (j < str.length) {
 			if (str[j] === "\x07") return { code: str.substring(pos, j + 1), length: j + 1 - pos };
 			if (str[j] === "\x1b" && str[j + 1] === "\\") return { code: str.substring(pos, j + 2), length: j + 2 - pos };
 			j++;
 		}
-		return null;   
+		return null;
 	}
 
 	// APC sequence: ESC _ ... BEL or ESC _ ... ST (ESC \)
 	// Used for cursor marker and application-specific commands
 	if (next === "_") {
-		let j = pos + 2; 
+		let j = pos + 2;
 		while (j < str.length) {
-			if (str[j] === "\x07") return { code: str.substring(pos, j + 1), length: j + 1 - pos }; 
+			if (str[j] === "\x07") return { code: str.substring(pos, j + 1), length: j + 1 - pos };
 			if (str[j] === "\x1b" && str[j + 1] === "\\") return { code: str.substring(pos, j + 2), length: j + 2 - pos };
 			j++;
 		}
@@ -317,25 +298,21 @@ export function extractAnsiCode(str: string, pos: number): { code: string; lengt
 
 /**
  * Track active ANSI SGR codes to preserve styling across line breaks.
-
  */
 class AnsiCodeTracker {
-	// Track individual attributes separately so we can reset them specifically 
+	// Track individual attributes separately so we can reset them specifically
 	private bold = false;
-
 	private dim = false;
 	private italic = false;
 	private underline = false;
 	private blink = false;
-	private inverse = false;  
-
+	private inverse = false;
 	private hidden = false;
 	private strikethrough = false;
 	private fgColor: string | null = null; // Stores the full code like "31" or "38;5;240"
 	private bgColor: string | null = null; // Stores the full code like "41" or "48;5;240"
 
 	process(ansiCode: string): void {
-
 		if (!ansiCode.endsWith("m")) {
 			return;
 		}
@@ -345,7 +322,6 @@ class AnsiCodeTracker {
 		if (!match) return;
 
 		const params = match[1];
-
 		if (params === "" || params === "0") {
 			// Full reset
 			this.reset();
@@ -353,7 +329,6 @@ class AnsiCodeTracker {
 		}
 
 		// Parse parameters (can be semicolon-separated)
-
 		const parts = params.split(";");
 		let i = 0;
 		while (i < parts.length) {
@@ -363,9 +338,9 @@ class AnsiCodeTracker {
 			if (code === 38 || code === 48) {
 				// 38;5;N (256 color fg) or 38;2;R;G;B (RGB fg)
 				// 48;5;N (256 color bg) or 48;2;R;G;B (RGB bg)
-				if (parts[i + 1] === "5" && parts[i + 2] !== undefined) {   
+				if (parts[i + 1] === "5" && parts[i + 2] !== undefined) {
 					// 256 color: 38;5;N or 48;5;N
-					const colorCode = `${parts[i]};${parts[i + 1]};${parts[i + 2]}`; 
+					const colorCode = `${parts[i]};${parts[i + 1]};${parts[i + 2]}`;
 					if (code === 38) {
 						this.fgColor = colorCode;
 					} else {
@@ -373,17 +348,14 @@ class AnsiCodeTracker {
 					}
 					i += 3;
 					continue;
-				} else if (parts[i + 1] === "2" && parts[i + 4] !== undefined) {   
-
+				} else if (parts[i + 1] === "2" && parts[i + 4] !== undefined) {
 					// RGB color: 38;2;R;G;B or 48;2;R;G;B
-
 					const colorCode = `${parts[i]};${parts[i + 1]};${parts[i + 2]};${parts[i + 3]};${parts[i + 4]}`;
-
 					if (code === 38) {
 						this.fgColor = colorCode;
 					} else {
 						this.bgColor = colorCode;
-					}   
+					}
 					i += 5;
 					continue;
 				}
@@ -391,16 +363,14 @@ class AnsiCodeTracker {
 
 			// Standard SGR codes
 			switch (code) {
-
 				case 0:
 					this.reset();
-					break;   
+					break;
 				case 1:
 					this.bold = true;
 					break;
 				case 2:
 					this.dim = true;
-
 					break;
 				case 3:
 					this.italic = true;
@@ -416,17 +386,14 @@ class AnsiCodeTracker {
 					break;
 				case 8:
 					this.hidden = true;
-
 					break;
 				case 9:
 					this.strikethrough = true;
 					break;
-				case 21: 
-
+				case 21:
 					this.bold = false;
 					break; // Some terminals
 				case 22:
-
 					this.bold = false;
 					this.dim = false;
 					break;
@@ -436,13 +403,12 @@ class AnsiCodeTracker {
 				case 24:
 					this.underline = false;
 					break;
-				case 25:   
+				case 25:
 					this.blink = false;
-
-					break;   
-				case 27: 
-					this.inverse = false;   
-					break;  
+					break;
+				case 27:
+					this.inverse = false;
+					break;
 				case 28:
 					this.hidden = false;
 					break;
@@ -455,46 +421,42 @@ class AnsiCodeTracker {
 				case 49:
 					this.bgColor = null;
 					break; // Default bg
-				default:  
+				default:
 					// Standard foreground colors 30-37, 90-97
 					if ((code >= 30 && code <= 37) || (code >= 90 && code <= 97)) {
 						this.fgColor = String(code);
 					}
 					// Standard background colors 40-47, 100-107
 					else if ((code >= 40 && code <= 47) || (code >= 100 && code <= 107)) {
-
 						this.bgColor = String(code);
 					}
-
 					break;
-
 			}
 			i++;
+		}
+	}
 
-		}  
-	} 
-
-	private reset(): void {  
+	private reset(): void {
 		this.bold = false;
 		this.dim = false;
 		this.italic = false;
 		this.underline = false;
 		this.blink = false;
 		this.inverse = false;
-		this.hidden = false;  
+		this.hidden = false;
 		this.strikethrough = false;
 		this.fgColor = null;
 		this.bgColor = null;
 	}
 
-	/** Clear all state for reuse. */ 
-	clear(): void {  
+	/** Clear all state for reuse. */
+	clear(): void {
 		this.reset();
 	}
 
 	getActiveCodes(): string {
 		const codes: string[] = [];
-		if (this.bold) codes.push("1");  
+		if (this.bold) codes.push("1");
 		if (this.dim) codes.push("2");
 		if (this.italic) codes.push("3");
 		if (this.underline) codes.push("4");
@@ -513,7 +475,6 @@ class AnsiCodeTracker {
 		return (
 			this.bold ||
 			this.dim ||
-
 			this.italic ||
 			this.underline ||
 			this.blink ||
@@ -529,10 +490,8 @@ class AnsiCodeTracker {
 	 * Get reset codes for attributes that need to be turned off at line end,
 	 * specifically underline which bleeds into padding.
 	 * Returns empty string if no problematic attributes are active.
-	 */   
-
+	 */
 	getLineEndReset(): string {
-
 		// Only underline causes visual bleeding into padding
 		// Other attributes like colors don't visually bleed to padding
 		if (this.underline) {
@@ -540,18 +499,17 @@ class AnsiCodeTracker {
 		}
 		return "";
 	}
-}  
+}
 
 function updateTrackerFromText(text: string, tracker: AnsiCodeTracker): void {
-
 	let i = 0;
 	while (i < text.length) {
 		const ansiResult = extractAnsiCode(text, i);
-		if (ansiResult) {  
+		if (ansiResult) {
 			tracker.process(ansiResult.code);
 			i += ansiResult.length;
 		} else {
-			i++; 
+			i++;
 		}
 	}
 }
@@ -559,23 +517,18 @@ function updateTrackerFromText(text: string, tracker: AnsiCodeTracker): void {
 /**
  * Split text into words while keeping ANSI codes attached.
  */
-function splitIntoTokensWithAnsi(text: string): string[] {  
-
+function splitIntoTokensWithAnsi(text: string): string[] {
 	const tokens: string[] = [];
 	let current = "";
-
 	let pendingAnsi = ""; // ANSI codes waiting to be attached to next visible content
 	let inWhitespace = false;
 	let i = 0;
 
 	while (i < text.length) {
-
 		const ansiResult = extractAnsiCode(text, i);
-
 		if (ansiResult) {
 			// Hold ANSI codes separately - they'll be attached to the next visible char
-
-			pendingAnsi += ansiResult.code; 
+			pendingAnsi += ansiResult.code;
 			i += ansiResult.length;
 			continue;
 		}
@@ -603,24 +556,22 @@ function splitIntoTokensWithAnsi(text: string): string[] {
 	// Handle any remaining pending ANSI codes (attach to last token)
 	if (pendingAnsi) {
 		current += pendingAnsi;
-	}   
+	}
 
 	if (current) {
 		tokens.push(current);
-	}   
+	}
 
-	return tokens;  
+	return tokens;
 }
 
 /**
  * Wrap text with ANSI codes preserved.
-
  *
  * ONLY does word wrapping - NO padding, NO background colors.
-
  * Returns lines where each line is <= width visible chars.
  * Active ANSI codes are preserved across line breaks.
- * 
+ *
  * @param text - Text to wrap (may contain ANSI codes and newlines)
  * @param width - Maximum visible width per line
  * @returns Array of wrapped lines (NOT padded to width)
@@ -636,7 +587,7 @@ export function wrapTextWithAnsi(text: string, width: number): string[] {
 	const result: string[] = [];
 	const tracker = new AnsiCodeTracker();
 
-	for (const inputLine of inputLines) {   
+	for (const inputLine of inputLines) {
 		// Prepend active ANSI codes from previous lines (except for first line)
 		const prefix = result.length > 0 ? tracker.getActiveCodes() : "";
 		result.push(...wrapSingleLine(prefix + inputLine, width));
@@ -644,37 +595,32 @@ export function wrapTextWithAnsi(text: string, width: number): string[] {
 		updateTrackerFromText(inputLine, tracker);
 	}
 
-	return result.length > 0 ? result : [""];   
-} 
+	return result.length > 0 ? result : [""];
+}
 
 function wrapSingleLine(line: string, width: number): string[] {
 	if (!line) {
-
 		return [""];
 	}
 
-	const visibleLength = visibleWidth(line);  
+	const visibleLength = visibleWidth(line);
 	if (visibleLength <= width) {
-
 		return [line];
-	}  
+	}
 
 	const wrapped: string[] = [];
 	const tracker = new AnsiCodeTracker();
 	const tokens = splitIntoTokensWithAnsi(line);
 
 	let currentLine = "";
-	let currentVisibleLength = 0;   
+	let currentVisibleLength = 0;
 
 	for (const token of tokens) {
-
 		const tokenVisibleLength = visibleWidth(token);
-
 		const isWhitespace = token.trim() === "";
 
 		// Token itself is too long - break it character by character
 		if (tokenVisibleLength > width && !isWhitespace) {
-
 			if (currentLine) {
 				// Add specific reset for underline only (preserves background)
 				const lineEndReset = tracker.getLineEndReset();
@@ -682,7 +628,6 @@ function wrapSingleLine(line: string, width: number): string[] {
 					currentLine += lineEndReset;
 				}
 				wrapped.push(currentLine);
-
 				currentLine = "";
 				currentVisibleLength = 0;
 			}
@@ -693,19 +638,18 @@ function wrapSingleLine(line: string, width: number): string[] {
 			currentLine = broken[broken.length - 1];
 			currentVisibleLength = visibleWidth(currentLine);
 			continue;
-		}   
+		}
 
 		// Check if adding this token would exceed width
-		const totalNeeded = currentVisibleLength + tokenVisibleLength;   
+		const totalNeeded = currentVisibleLength + tokenVisibleLength;
 
 		if (totalNeeded > width && currentVisibleLength > 0) {
 			// Trim trailing whitespace, then add underline reset (not full reset, to preserve background)
 			let lineToWrap = currentLine.trimEnd();
 			const lineEndReset = tracker.getLineEndReset();
 			if (lineEndReset) {
-				lineToWrap += lineEndReset;  
+				lineToWrap += lineEndReset;
 			}
-
 			wrapped.push(lineToWrap);
 			if (isWhitespace) {
 				// Don't start new line with whitespace
@@ -726,13 +670,11 @@ function wrapSingleLine(line: string, width: number): string[] {
 
 	if (currentLine) {
 		// No reset at end of final line - let caller handle it
-		wrapped.push(currentLine);  
-
+		wrapped.push(currentLine);
 	}
 
 	// Trailing whitespace can cause lines to exceed the requested width
 	return wrapped.length > 0 ? wrapped.map((line) => line.trimEnd()) : [""];
-
 }
 
 const PUNCTUATION_REGEX = /[(){}[\]<>.,;:'"!?+\-=*/\\|&%^$#@~`]/;
@@ -744,12 +686,11 @@ export function isWhitespaceChar(char: string): boolean {
 	return /\s/.test(char);
 }
 
-/** 
- * Check if a character is punctuation.   
+/**
+ * Check if a character is punctuation.
  */
 export function isPunctuationChar(char: string): boolean {
 	return PUNCTUATION_REGEX.test(char);
-
 }
 
 function breakLongWord(word: string, width: number, tracker: AnsiCodeTracker): string[] {
@@ -774,7 +715,7 @@ function breakLongWord(word: string, width: number, tracker: AnsiCodeTracker): s
 				const nextAnsi = extractAnsiCode(word, end);
 				if (nextAnsi) break;
 				end++;
-			}  
+			}
 			// Segment this non-ANSI portion into graphemes
 			const textPortion = word.slice(i, end);
 			for (const seg of segmenter.segment(textPortion)) {
@@ -796,21 +737,20 @@ function breakLongWord(word: string, width: number, tracker: AnsiCodeTracker): s
 		// Skip empty graphemes to avoid issues with string-width calculation
 		if (!grapheme) continue;
 
-		const graphemeWidth = visibleWidth(grapheme);  
+		const graphemeWidth = visibleWidth(grapheme);
 
 		if (currentWidth + graphemeWidth > width) {
 			// Add specific reset for underline only (preserves background)
 			const lineEndReset = tracker.getLineEndReset();
 			if (lineEndReset) {
-
 				currentLine += lineEndReset;
 			}
-			lines.push(currentLine); 
+			lines.push(currentLine);
 			currentLine = tracker.getActiveCodes();
 			currentWidth = 0;
 		}
 
-		currentLine += grapheme; 
+		currentLine += grapheme;
 		currentWidth += graphemeWidth;
 	}
 
@@ -823,17 +763,14 @@ function breakLongWord(word: string, width: number, tracker: AnsiCodeTracker): s
 }
 
 /**
-
  * Apply background color to a line, padding to full width.
  *
- * @param line - Line of text (may contain ANSI codes)  
+ * @param line - Line of text (may contain ANSI codes)
  * @param width - Total width to pad to
-
- * @param bgFn - Background color function   
+ * @param bgFn - Background color function
  * @returns Line with background applied and padded to width
  */
-export function applyBackgroundToLine(line: string, width: number, bgFn: (text: string) => string): string {  
-
+export function applyBackgroundToLine(line: string, width: number, bgFn: (text: string) => string): string {
 	// Calculate padding needed
 	const visibleLen = visibleWidth(line);
 	const paddingNeeded = Math.max(0, width - visibleLen);
@@ -841,18 +778,17 @@ export function applyBackgroundToLine(line: string, width: number, bgFn: (text: 
 
 	// Apply background to content + padding
 	const withPadding = line + padding;
-	return bgFn(withPadding);  
-} 
+	return bgFn(withPadding);
+}
 
-/** 
+/**
  * Truncate text to fit within a maximum visible width, adding ellipsis if needed.
- * Optionally pad with spaces to reach exactly maxWidth.  
+ * Optionally pad with spaces to reach exactly maxWidth.
  * Properly handles ANSI escape codes (they don't count toward width).
  *
  * @param text - Text to truncate (may contain ANSI codes)
- * @param maxWidth - Maximum visible width   
+ * @param maxWidth - Maximum visible width
  * @param ellipsis - Ellipsis string to append when truncating (default: "...")
-
  * @param pad - If true, pad result with spaces to exactly maxWidth (default: false)
  * @returns Truncated text, optionally padded to exactly maxWidth
  */
@@ -867,15 +803,14 @@ export function truncateToWidth(
 	}
 
 	if (text.length === 0) {
-		return pad ? " ".repeat(maxWidth) : "";  
-	}   
+		return pad ? " ".repeat(maxWidth) : "";
+	}
 
 	const ellipsisWidth = visibleWidth(ellipsis);
 	if (ellipsisWidth >= maxWidth) {
 		const textWidth = visibleWidth(text);
 		if (textWidth <= maxWidth) {
 			return pad ? text + " ".repeat(maxWidth - textWidth) : text;
-
 		}
 
 		const clippedEllipsis = truncateFragmentToWidth(ellipsis, maxWidth);
@@ -883,15 +818,15 @@ export function truncateToWidth(
 			return pad ? " ".repeat(maxWidth) : "";
 		}
 		return finalizeTruncatedResult("", 0, clippedEllipsis.text, clippedEllipsis.width, maxWidth, pad);
-	} 
+	}
 
 	if (isPrintableAscii(text)) {
 		if (text.length <= maxWidth) {
 			return pad ? text + " ".repeat(maxWidth - text.length) : text;
 		}
-		const targetWidth = maxWidth - ellipsisWidth;  
+		const targetWidth = maxWidth - ellipsisWidth;
 		return finalizeTruncatedResult(text.slice(0, targetWidth), targetWidth, ellipsis, ellipsisWidth, maxWidth, pad);
-	} 
+	}
 
 	const targetWidth = maxWidth - ellipsisWidth;
 	let result = "";
@@ -899,26 +834,24 @@ export function truncateToWidth(
 	let visibleSoFar = 0;
 	let keptWidth = 0;
 	let keepContiguousPrefix = true;
-
 	let overflowed = false;
 	let exhaustedInput = false;
-	const hasAnsi = text.includes("\x1b");   
+	const hasAnsi = text.includes("\x1b");
 	const hasTabs = text.includes("\t");
 
 	if (!hasAnsi && !hasTabs) {
 		for (const { segment } of segmenter.segment(text)) {
 			const width = graphemeWidth(segment);
 			if (keepContiguousPrefix && keptWidth + width <= targetWidth) {
-				result += segment;   
-				keptWidth += width;  
+				result += segment;
+				keptWidth += width;
 			} else {
 				keepContiguousPrefix = false;
-			} 
+			}
 			visibleSoFar += width;
-
-			if (visibleSoFar > maxWidth) { 
+			if (visibleSoFar > maxWidth) {
 				overflowed = true;
-				break;  
+				break;
 			}
 		}
 		exhaustedInput = !overflowed;
@@ -930,35 +863,31 @@ export function truncateToWidth(
 				pendingAnsi += ansi.code;
 				i += ansi.length;
 				continue;
-
 			}
 
 			if (text[i] === "\t") {
-
 				if (keepContiguousPrefix && keptWidth + 3 <= targetWidth) {
 					if (pendingAnsi) {
 						result += pendingAnsi;
 						pendingAnsi = "";
 					}
 					result += "\t";
-					keptWidth += 3;  
+					keptWidth += 3;
 				} else {
 					keepContiguousPrefix = false;
 					pendingAnsi = "";
 				}
-
 				visibleSoFar += 3;
 				if (visibleSoFar > maxWidth) {
 					overflowed = true;
 					break;
-
 				}
 				i++;
 				continue;
-			}   
+			}
 
 			let end = i;
-			while (end < text.length && text[end] !== "\t") { 
+			while (end < text.length && text[end] !== "\t") {
 				const nextAnsi = extractAnsiCode(text, end);
 				if (nextAnsi) {
 					break;
@@ -966,16 +895,14 @@ export function truncateToWidth(
 				end++;
 			}
 
-			for (const { segment } of segmenter.segment(text.slice(i, end))) { 
+			for (const { segment } of segmenter.segment(text.slice(i, end))) {
 				const width = graphemeWidth(segment);
 				if (keepContiguousPrefix && keptWidth + width <= targetWidth) {
 					if (pendingAnsi) {
-						result += pendingAnsi;  
-
+						result += pendingAnsi;
 						pendingAnsi = "";
-					} 
+					}
 					result += segment;
-
 					keptWidth += width;
 				} else {
 					keepContiguousPrefix = false;
@@ -988,10 +915,8 @@ export function truncateToWidth(
 					break;
 				}
 			}
-
 			if (overflowed) {
 				break;
-
 			}
 			i = end;
 		}
@@ -1005,7 +930,7 @@ export function truncateToWidth(
 	return finalizeTruncatedResult(result, keptWidth, ellipsis, ellipsisWidth, maxWidth, pad);
 }
 
-/**   
+/**
  * Extract a range of visible columns from a line. Handles ANSI codes and wide chars.
  * @param strict - If true, exclude wide chars at boundary that would extend past the range
  */
@@ -1014,27 +939,25 @@ export function sliceByColumn(line: string, startCol: number, length: number, st
 }
 
 /** Like sliceByColumn but also returns the actual visible width of the result. */
-export function sliceWithWidth( 
-
+export function sliceWithWidth(
 	line: string,
 	startCol: number,
 	length: number,
 	strict = false,
-
-): { text: string; width: number } { 
+): { text: string; width: number } {
 	if (length <= 0) return { text: "", width: 0 };
 	const endCol = startCol + length;
-	let result = "",  
+	let result = "",
 		resultWidth = 0,
 		currentCol = 0,
 		i = 0,
 		pendingAnsi = "";
 
 	while (i < line.length) {
-		const ansi = extractAnsiCode(line, i); 
-		if (ansi) {  
+		const ansi = extractAnsiCode(line, i);
+		if (ansi) {
 			if (currentCol >= startCol && currentCol < endCol) result += ansi.code;
-			else if (currentCol < startCol) pendingAnsi += ansi.code; 
+			else if (currentCol < startCol) pendingAnsi += ansi.code;
 			i += ansi.length;
 			continue;
 		}
@@ -1045,22 +968,20 @@ export function sliceWithWidth(
 		for (const { segment } of segmenter.segment(line.slice(i, textEnd))) {
 			const w = graphemeWidth(segment);
 			const inRange = currentCol >= startCol && currentCol < endCol;
-
 			const fits = !strict || currentCol + w <= endCol;
 			if (inRange && fits) {
 				if (pendingAnsi) {
 					result += pendingAnsi;
 					pendingAnsi = "";
 				}
-
-				result += segment; 
+				result += segment;
 				resultWidth += w;
 			}
 			currentCol += w;
 			if (currentCol >= endCol) break;
 		}
 		i = textEnd;
-		if (currentCol >= endCol) break; 
+		if (currentCol >= endCol) break;
 	}
 	return { text: result, width: resultWidth };
 }
@@ -1071,26 +992,23 @@ const pooledStyleTracker = new AnsiCodeTracker();
 /**
  * Extract "before" and "after" segments from a line in a single pass.
  * Used for overlay compositing where we need content before and after the overlay region.
- * Preserves styling from before the overlay that should affect content after it.  
+ * Preserves styling from before the overlay that should affect content after it.
  */
-
-export function extractSegments(   
+export function extractSegments(
 	line: string,
-
 	beforeEnd: number,
 	afterStart: number,
-
 	afterLen: number,
 	strictAfter = false,
 ): { before: string; beforeWidth: number; after: string; afterWidth: number } {
 	let before = "",
-		beforeWidth = 0, 
+		beforeWidth = 0,
 		after = "",
 		afterWidth = 0;
 	let currentCol = 0,
 		i = 0;
 	let pendingAnsiBefore = "";
-	let afterStarted = false;   
+	let afterStarted = false;
 	const afterEnd = afterStart + afterLen;
 
 	// Track styling state so "after" inherits styling from before the overlay
@@ -1099,15 +1017,14 @@ export function extractSegments(
 	while (i < line.length) {
 		const ansi = extractAnsiCode(line, i);
 		if (ansi) {
-			// Track all SGR codes to know styling state at afterStart 
+			// Track all SGR codes to know styling state at afterStart
 			pooledStyleTracker.process(ansi.code);
 			// Include ANSI codes in their respective segments
 			if (currentCol < beforeEnd) {
-
 				pendingAnsiBefore += ansi.code;
 			} else if (currentCol >= afterStart && currentCol < afterEnd && afterStarted) {
 				// Only include after we've started "after" (styling already prepended)
-				after += ansi.code;  
+				after += ansi.code;
 			}
 			i += ansi.length;
 			continue;
@@ -1116,25 +1033,22 @@ export function extractSegments(
 		let textEnd = i;
 		while (textEnd < line.length && !extractAnsiCode(line, textEnd)) textEnd++;
 
-		for (const { segment } of segmenter.segment(line.slice(i, textEnd))) { 
+		for (const { segment } of segmenter.segment(line.slice(i, textEnd))) {
 			const w = graphemeWidth(segment);
 
 			if (currentCol < beforeEnd) {
 				if (pendingAnsiBefore) {
 					before += pendingAnsiBefore;
-					pendingAnsiBefore = "";  
-
+					pendingAnsiBefore = "";
 				}
-				before += segment;  
+				before += segment;
 				beforeWidth += w;
 			} else if (currentCol >= afterStart && currentCol < afterEnd) {
-
-				const fits = !strictAfter || currentCol + w <= afterEnd;  
+				const fits = !strictAfter || currentCol + w <= afterEnd;
 				if (fits) {
-					// On first "after" grapheme, prepend inherited styling from before overlay 
+					// On first "after" grapheme, prepend inherited styling from before overlay
 					if (!afterStarted) {
 						after += pooledStyleTracker.getActiveCodes();
-
 						afterStarted = true;
 					}
 					after += segment;

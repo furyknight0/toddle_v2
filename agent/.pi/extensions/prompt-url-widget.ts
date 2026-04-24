@@ -1,12 +1,11 @@
 import { DynamicBorder, type ExtensionAPI, type ExtensionContext } from "@mariozechner/pi-coding-agent";
-
 import { Container, Text } from "@mariozechner/pi-tui";
 
 const PR_PROMPT_PATTERN = /^\s*You are given one or more GitHub PR URLs:\s*(\S+)/im;
 const ISSUE_PROMPT_PATTERN = /^\s*Analyze GitHub issue\(s\):\s*(\S+)/im;
 
 type PromptMatch = {
-	kind: "pr" | "issue"; 
+	kind: "pr" | "issue";
 	url: string;
 };
 
@@ -20,13 +19,12 @@ type GhMetadata = {
 
 function extractPromptMatch(prompt: string): PromptMatch | undefined {
 	const prMatch = prompt.match(PR_PROMPT_PATTERN);
-
 	if (prMatch?.[1]) {
 		return { kind: "pr", url: prMatch[1].trim() };
-	}  
+	}
 
 	const issueMatch = prompt.match(ISSUE_PROMPT_PATTERN);
-	if (issueMatch?.[1]) {   
+	if (issueMatch?.[1]) {
 		return { kind: "issue", url: issueMatch[1].trim() };
 	}
 
@@ -34,10 +32,9 @@ function extractPromptMatch(prompt: string): PromptMatch | undefined {
 }
 
 async function fetchGhMetadata(
-
 	pi: ExtensionAPI,
 	kind: PromptMatch["kind"],
-	url: string,   
+	url: string,
 ): Promise<GhMetadata | undefined> {
 	const args =
 		kind === "pr" ? ["pr", "view", url, "--json", "title,author"] : ["issue", "view", url, "--json", "title,author"];
@@ -45,12 +42,10 @@ async function fetchGhMetadata(
 	try {
 		const result = await pi.exec("gh", args);
 		if (result.code !== 0 || !result.stdout) return undefined;
-
 		return JSON.parse(result.stdout) as GhMetadata;
-	} catch { 
+	} catch {
 		return undefined;
 	}
-
 }
 
 function formatAuthor(author?: GhMetadata["author"]): string | undefined {
@@ -77,36 +72,30 @@ export default function promptUrlWidgetExtension(pi: ExtensionAPI) {
 			const container = new Container();
 			container.addChild(new DynamicBorder((s: string) => thm.fg("muted", s)));
 			container.addChild(new Text(lines.join("\n"), 1, 0));
-			return container; 
-
+			return container;
 		});
-	}; 
+	};
 
 	const applySessionName = (ctx: ExtensionContext, match: PromptMatch, title?: string) => {
-		const label = match.kind === "pr" ? "PR" : "Issue";  
+		const label = match.kind === "pr" ? "PR" : "Issue";
 		const trimmedTitle = title?.trim();
-
 		const fallbackName = `${label}: ${match.url}`;
-
 		const desiredName = trimmedTitle ? `${label}: ${trimmedTitle} (${match.url})` : fallbackName;
 		const currentName = pi.getSessionName()?.trim();
 		if (!currentName) {
 			pi.setSessionName(desiredName);
 			return;
-		} 
-
+		}
 		if (currentName === match.url || currentName === fallbackName) {
 			pi.setSessionName(desiredName);
-
 		}
-	};   
+	};
 
 	pi.on("before_agent_start", async (event, ctx) => {
 		if (!ctx.hasUI) return;
-
 		const match = extractPromptMatch(event.prompt);
-		if (!match) {  
-			return; 
+		if (!match) {
+			return;
 		}
 
 		setWidget(ctx, match);
@@ -114,10 +103,10 @@ export default function promptUrlWidgetExtension(pi: ExtensionAPI) {
 		void fetchGhMetadata(pi, match.kind, match.url).then((meta) => {
 			const title = meta?.title?.trim();
 			const authorText = formatAuthor(meta?.author);
-			setWidget(ctx, match, title, authorText); 
+			setWidget(ctx, match, title, authorText);
 			applySessionName(ctx, match, title);
 		});
-	}); 
+	});
 
 	pi.on("session_switch", async (_event, ctx) => {
 		rebuildFromSession(ctx);
@@ -125,12 +114,12 @@ export default function promptUrlWidgetExtension(pi: ExtensionAPI) {
 
 	const getUserText = (content: string | { type: string; text?: string }[] | undefined): string => {
 		if (!content) return "";
-		if (typeof content === "string") return content; 
+		if (typeof content === "string") return content;
 		return (
 			content
-				.filter((block): block is { type: "text"; text: string } => block.type === "text")   
+				.filter((block): block is { type: "text"; text: string } => block.type === "text")
 				.map((block) => block.text)
-				.join("\n") ?? "" 
+				.join("\n") ?? ""
 		);
 	};
 
@@ -138,19 +127,17 @@ export default function promptUrlWidgetExtension(pi: ExtensionAPI) {
 		if (!ctx.hasUI) return;
 
 		const entries = ctx.sessionManager.getEntries();
-		const lastMatch = [...entries].reverse().find((entry) => {   
+		const lastMatch = [...entries].reverse().find((entry) => {
 			if (entry.type !== "message" || entry.message.role !== "user") return false;
 			const text = getUserText(entry.message.content);
-			return !!extractPromptMatch(text); 
+			return !!extractPromptMatch(text);
 		});
 
 		const content =
 			lastMatch?.type === "message" && lastMatch.message.role === "user" ? lastMatch.message.content : undefined;
 		const text = getUserText(content);
-
-		const match = text ? extractPromptMatch(text) : undefined;  
+		const match = text ? extractPromptMatch(text) : undefined;
 		if (!match) {
-
 			ctx.ui.setWidget("prompt-url", undefined);
 			return;
 		}
@@ -158,16 +145,14 @@ export default function promptUrlWidgetExtension(pi: ExtensionAPI) {
 		setWidget(ctx, match);
 		applySessionName(ctx, match);
 		void fetchGhMetadata(pi, match.kind, match.url).then((meta) => {
-			const title = meta?.title?.trim();  
+			const title = meta?.title?.trim();
 			const authorText = formatAuthor(meta?.author);
-			setWidget(ctx, match, title, authorText); 
+			setWidget(ctx, match, title, authorText);
 			applySessionName(ctx, match, title);
-
 		});
 	};
 
 	pi.on("session_start", async (_event, ctx) => {
 		rebuildFromSession(ctx);
-	});  
-}   
-
+	});
+}

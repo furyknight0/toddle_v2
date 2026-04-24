@@ -1,14 +1,14 @@
 # RPC Mode
 
-RPC mode enables headless operation of the coding agent via a JSON protocol over stdin/stdout. This is useful for embedding the agent in other applications, IDEs, or custom UIs. 
+RPC mode enables headless operation of the coding agent via a JSON protocol over stdin/stdout. This is useful for embedding the agent in other applications, IDEs, or custom UIs.
 
-**Note for Node.js/TypeScript users**: If you're building a Node.js application, consider using `AgentSession` directly from `@mariozechner/pi-coding-agent` instead of spawning a subprocess. See [`src/core/agent-session.ts`](../src/core/agent-session.ts) for the API. For a subprocess-based TypeScript client, see [`src/modes/rpc/rpc-client.ts`](../src/modes/rpc/rpc-client.ts).   
+**Note for Node.js/TypeScript users**: If you're building a Node.js application, consider using `AgentSession` directly from `@mariozechner/pi-coding-agent` instead of spawning a subprocess. See [`src/core/agent-session.ts`](../src/core/agent-session.ts) for the API. For a subprocess-based TypeScript client, see [`src/modes/rpc/rpc-client.ts`](../src/modes/rpc/rpc-client.ts).
 
 ## Starting RPC Mode
 
 ```bash
 pi --mode rpc [options]
-``` 
+```
 
 Common options:
 - `--provider <name>`: Set the LLM provider (anthropic, openai, google, etc.)
@@ -20,7 +20,6 @@ Common options:
 
 - **Commands**: JSON objects sent to stdin, one per line
 - **Responses**: JSON objects with `type: "response"` indicating command success/failure
-
 - **Events**: Agent events streamed to stdout as JSON lines
 
 All commands support an optional `id` field for request/response correlation. If provided, the corresponding response will include the same `id`.
@@ -44,14 +43,13 @@ In particular, Node `readline` is not protocol-compliant for RPC mode because it
 
 Send a user prompt to the agent. Returns immediately; events stream asynchronously.
 
-```json 
+```json
 {"id": "req-1", "type": "prompt", "message": "Hello, world!"}
 ```
 
 With images:
 ```json
 {"type": "prompt", "message": "What's in this image?", "images": [{"type": "image", "data": "base64-encoded-data", "mimeType": "image/png"}]}
-
 ```
 
 **During streaming**: If the agent is already streaming, you must specify `streamingBehavior` to queue the message:
@@ -70,7 +68,7 @@ If the agent is streaming and no `streamingBehavior` is specified, the command r
 **Input expansion**: Skill commands (`/skill:name`) and prompt templates (`/template`) are expanded before sending/queueing.
 
 Response:
-```json 
+```json
 {"id": "req-1", "type": "response", "command": "prompt", "success": true}
 ```
 
@@ -81,13 +79,12 @@ The `images` field is optional. Each image uses `ImageContent` format: `{"type":
 Queue a steering message while the agent is running. It is delivered after the current assistant turn finishes executing its tool calls, before the next LLM call. Skill commands and prompt templates are expanded. Extension commands are not allowed (use `prompt` instead).
 
 ```json
-{"type": "steer", "message": "Stop and do this instead"}   
+{"type": "steer", "message": "Stop and do this instead"}
 ```
 
-With images:   
+With images:
 ```json
-
-{"type": "steer", "message": "Look at this instead", "images": [{"type": "image", "data": "base64-encoded-data", "mimeType": "image/png"}]} 
+{"type": "steer", "message": "Look at this instead", "images": [{"type": "image", "data": "base64-encoded-data", "mimeType": "image/png"}]}
 ```
 
 The `images` field is optional. Each image uses `ImageContent` format (same as `prompt`).
@@ -116,7 +113,6 @@ The `images` field is optional. Each image uses `ImageContent` format (same as `
 
 Response:
 ```json
-
 {"type": "response", "command": "follow_up", "success": true}
 ```
 
@@ -126,18 +122,18 @@ See [set_follow_up_mode](#set_follow_up_mode) for controlling how follow-up mess
 
 Abort the current agent operation.
 
-```json   
+```json
 {"type": "abort"}
 ```
 
 Response:
 ```json
-{"type": "response", "command": "abort", "success": true}  
+{"type": "response", "command": "abort", "success": true}
 ```
 
 #### new_session
 
-Start a fresh session. Can be cancelled by a `session_before_switch` extension event handler.   
+Start a fresh session. Can be cancelled by a `session_before_switch` extension event handler.
 
 ```json
 {"type": "new_session"}
@@ -145,7 +141,6 @@ Start a fresh session. Can be cancelled by a `session_before_switch` extension e
 
 With optional parent session tracking:
 ```json
-
 {"type": "new_session", "parentSession": "/path/to/parent-session.jsonl"}
 ```
 
@@ -156,8 +151,8 @@ Response:
 
 If an extension cancelled:
 ```json
-{"type": "response", "command": "new_session", "success": true, "data": {"cancelled": true}} 
-```  
+{"type": "response", "command": "new_session", "success": true, "data": {"cancelled": true}}
+```
 
 ### State
 
@@ -179,7 +174,6 @@ Response:
     "model": {...},
     "thinkingLevel": "medium",
     "isStreaming": false,
-
     "isCompacting": false,
     "steeringMode": "all",
     "followUpMode": "one-at-a-time",
@@ -195,7 +189,7 @@ Response:
 
 The `model` field is a full [Model](#model) object or `null`. The `sessionName` field is the display name set via `set_session_name`, or omitted if not set.
 
-#### get_messages 
+#### get_messages
 
 Get all messages in the conversation.
 
@@ -209,11 +203,11 @@ Response:
   "type": "response",
   "command": "get_messages",
   "success": true,
-  "data": {"messages": [...]}  
+  "data": {"messages": [...]}
 }
-```  
+```
 
-Messages are `AgentMessage` objects (see [Message Types](#message-types)). 
+Messages are `AgentMessage` objects (see [Message Types](#message-types)).
 
 ### Model
 
@@ -230,10 +224,8 @@ Response contains the full [Model](#model) object:
 {
   "type": "response",
   "command": "set_model",
-
   "success": true,
   "data": {...}
-
 }
 ```
 
@@ -248,14 +240,13 @@ Cycle to the next available model. Returns `null` data if only one model availab
 Response:
 ```json
 {
-  "type": "response",  
-
+  "type": "response",
   "command": "cycle_model",
   "success": true,
   "data": {
     "model": {...},
     "thinkingLevel": "medium",
-    "isScoped": false 
+    "isScoped": false
   }
 }
 ```
@@ -271,22 +262,20 @@ List all configured models.
 ```
 
 Response contains an array of full [Model](#model) objects:
-
 ```json
 {
   "type": "response",
-
   "command": "get_available_models",
   "success": true,
   "data": {
     "models": [...]
-  }   
-}   
-``` 
+  }
+}
+```
 
 ### Thinking
 
-#### set_thinking_level 
+#### set_thinking_level
 
 Set the reasoning/thinking level for models that support it.
 
@@ -294,7 +283,7 @@ Set the reasoning/thinking level for models that support it.
 {"type": "set_thinking_level", "level": "high"}
 ```
 
-Levels: `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"` 
+Levels: `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`
 
 Note: `"xhigh"` is only supported by OpenAI codex-max models.
 
@@ -316,11 +305,9 @@ Response:
 {
   "type": "response",
   "command": "cycle_thinking_level",
-
   "success": true,
   "data": {"level": "high"}
 }
-
 ```
 
 ### Queue Modes
@@ -346,9 +333,8 @@ Response:
 
 Control how follow-up messages (from `follow_up`) are delivered.
 
-```json  
+```json
 {"type": "set_follow_up_mode", "mode": "one-at-a-time"}
-
 ```
 
 Modes:
@@ -367,10 +353,10 @@ Response:
 Manually compact conversation context to reduce token usage.
 
 ```json
-{"type": "compact"}  
+{"type": "compact"}
 ```
 
-With custom instructions:  
+With custom instructions:
 ```json
 {"type": "compact", "customInstructions": "Focus on code changes"}
 ```
@@ -382,39 +368,36 @@ Response:
   "command": "compact",
   "success": true,
   "data": {
-    "summary": "Summary of conversation...", 
+    "summary": "Summary of conversation...",
     "firstKeptEntryId": "abc123",
     "tokensBefore": 150000,
-    "details": {} 
-
+    "details": {}
   }
 }
 ```
 
-#### set_auto_compaction 
+#### set_auto_compaction
 
 Enable or disable automatic compaction when context is nearly full.
 
 ```json
 {"type": "set_auto_compaction", "enabled": true}
-
-```  
+```
 
 Response:
 ```json
 {"type": "response", "command": "set_auto_compaction", "success": true}
-
 ```
 
 ### Retry
 
-#### set_auto_retry   
+#### set_auto_retry
 
 Enable or disable automatic retry on transient errors (overloaded, rate limit, 5xx).
 
 ```json
 {"type": "set_auto_retry", "enabled": true}
-``` 
+```
 
 Response:
 ```json
@@ -425,12 +408,12 @@ Response:
 
 Abort an in-progress retry (cancel the delay and stop retrying).
 
-```json  
+```json
 {"type": "abort_retry"}
 ```
 
 Response:
-```json   
+```json
 {"type": "response", "command": "abort_retry", "success": true}
 ```
 
@@ -442,7 +425,7 @@ Execute a shell command and add output to conversation context.
 
 ```json
 {"type": "bash", "command": "ls -la"}
-``` 
+```
 
 Response:
 ```json
@@ -450,9 +433,8 @@ Response:
   "type": "response",
   "command": "bash",
   "success": true,
-
-  "data": { 
-    "output": "total 48\ndrwxr-xr-x ...",  
+  "data": {
+    "output": "total 48\ndrwxr-xr-x ...",
     "exitCode": 0,
     "cancelled": false,
     "truncated": false
@@ -461,34 +443,33 @@ Response:
 ```
 
 If output was truncated, includes `fullOutputPath`:
-```json  
+```json
 {
   "type": "response",
   "command": "bash",
-  "success": true,  
+  "success": true,
   "data": {
     "output": "truncated output...",
     "exitCode": 0,
     "cancelled": false,
-    "truncated": true, 
+    "truncated": true,
     "fullOutputPath": "/tmp/pi-bash-abc123.log"
   }
 }
-```   
+```
 
 **How bash results reach the LLM:**
 
 The `bash` command executes immediately and returns a `BashResult`. Internally, a `BashExecutionMessage` is created and stored in the agent's message state. This message does NOT emit an event.
 
-When the next `prompt` command is sent, all messages (including `BashExecutionMessage`) are transformed before being sent to the LLM. The `BashExecutionMessage` is converted to a `UserMessage` with this format:   
+When the next `prompt` command is sent, all messages (including `BashExecutionMessage`) are transformed before being sent to the LLM. The `BashExecutionMessage` is converted to a `UserMessage` with this format:
 
-```   
+```
 Ran `ls -la`
 \`\`\`
-total 48  
+total 48
 drwxr-xr-x ...
 \`\`\`
-
 ```
 
 This means:
@@ -505,7 +486,6 @@ Abort a running bash command.
 ```
 
 Response:
-
 ```json
 {"type": "response", "command": "abort_bash", "success": true}
 ```
@@ -523,23 +503,23 @@ Get token usage, cost statistics, and current context window usage.
 Response:
 ```json
 {
-  "type": "response",   
+  "type": "response",
   "command": "get_session_stats",
   "success": true,
-  "data": {  
+  "data": {
     "sessionFile": "/path/to/session.jsonl",
     "sessionId": "abc123",
     "userMessages": 5,
     "assistantMessages": 5,
     "toolCalls": 12,
     "toolResults": 12,
-    "totalMessages": 22,   
+    "totalMessages": 22,
     "tokens": {
       "input": 50000,
       "output": 10000,
       "cacheRead": 40000,
       "cacheWrite": 5000,
-      "total": 105000   
+      "total": 105000
     },
     "cost": 0.45,
     "contextUsage": {
@@ -549,35 +529,33 @@ Response:
     }
   }
 }
-``` 
+```
 
 `tokens` contains assistant usage totals for the current session state. `contextUsage` contains the actual current context-window estimate used for compaction and footer display.
 
-`contextUsage` is omitted when no model or context window is available. `contextUsage.tokens` and `contextUsage.percent` are `null` immediately after compaction until a fresh post-compaction assistant response provides valid usage data.   
+`contextUsage` is omitted when no model or context window is available. `contextUsage.tokens` and `contextUsage.percent` are `null` immediately after compaction until a fresh post-compaction assistant response provides valid usage data.
 
 #### export_html
 
 Export session to an HTML file.
 
 ```json
-
 {"type": "export_html"}
 ```
 
 With custom path:
 ```json
 {"type": "export_html", "outputPath": "/tmp/session.html"}
-```  
+```
 
 Response:
 ```json
 {
   "type": "response",
-
   "command": "export_html",
   "success": true,
   "data": {"path": "/tmp/session.html"}
-}   
+}
 ```
 
 #### switch_session
@@ -591,13 +569,12 @@ Load a different session file. Can be cancelled by a `session_before_switch` ext
 Response:
 ```json
 {"type": "response", "command": "switch_session", "success": true, "data": {"cancelled": false}}
-
 ```
 
 If an extension cancelled the switch:
 ```json
 {"type": "response", "command": "switch_session", "success": true, "data": {"cancelled": true}}
-```   
+```
 
 #### fork
 
@@ -605,19 +582,16 @@ Create a new fork from a previous user message. Can be cancelled by a `session_b
 
 ```json
 {"type": "fork", "entryId": "abc123"}
-
 ```
 
 Response:
-```json 
+```json
 {
   "type": "response",
   "command": "fork",
-
   "success": true,
   "data": {"text": "The original prompt text...", "cancelled": false}
 }
-
 ```
 
 If an extension cancelled the fork:
@@ -628,7 +602,6 @@ If an extension cancelled the fork:
   "success": true,
   "data": {"text": "The original prompt text...", "cancelled": true}
 }
-
 ```
 
 #### get_fork_messages
@@ -637,7 +610,6 @@ Get user messages available for forking.
 
 ```json
 {"type": "get_fork_messages"}
-
 ```
 
 Response:
@@ -649,18 +621,17 @@ Response:
   "data": {
     "messages": [
       {"entryId": "abc123", "text": "First prompt..."},
-      {"entryId": "def456", "text": "Second prompt..."} 
+      {"entryId": "def456", "text": "Second prompt..."}
     ]
-
   }
-} 
+}
 ```
 
 #### get_last_assistant_text
 
 Get the text content of the last assistant message.
 
-```json  
+```json
 {"type": "get_last_assistant_text"}
 ```
 
@@ -668,9 +639,7 @@ Response:
 ```json
 {
   "type": "response",
-
   "command": "get_last_assistant_text",
-
   "success": true,
   "data": {"text": "The assistant's response..."}
 }
@@ -684,16 +653,15 @@ Set a display name for the current session. The name appears in session listings
 
 ```json
 {"type": "set_session_name", "name": "my-feature-work"}
-``` 
+```
 
 Response:
 ```json
-{  
+{
   "type": "response",
   "command": "set_session_name",
-  "success": true  
+  "success": true
 }
-
 ```
 
 The current session name is available via `get_state` in the `sessionName` field.
@@ -706,11 +674,9 @@ Get available commands (extension commands, prompt templates, and skills). These
 
 ```json
 {"type": "get_commands"}
-
 ```
 
 Response:
-
 ```json
 {
   "type": "response",
@@ -722,17 +688,14 @@ Response:
       {"name": "fix-tests", "description": "Fix failing tests", "source": "prompt", "location": "project", "path": "/home/user/myproject/.pi/agent/prompts/fix-tests.md"},
       {"name": "skill:brave-search", "description": "Web search via Brave API", "source": "skill", "location": "user", "path": "/home/user/.pi/agent/skills/brave-search/SKILL.md"}
     ]
-  }  
+  }
 }
 ```
 
 Each command has:
-
 - `name`: Command name (invoke with `/name`)
 - `description`: Human-readable description (optional for extension commands)
-
 - `source`: What kind of command:
-
   - `"extension"`: Registered via `pi.registerCommand()` in an extension
   - `"prompt"`: Loaded from a prompt template `.md` file
   - `"skill"`: Loaded from a skill directory (name is prefixed with `skill:`)
@@ -740,30 +703,26 @@ Each command has:
   - `"user"`: User-level (`~/.pi/agent/`)
   - `"project"`: Project-level (`./.pi/agent/`)
   - `"path"`: Explicit path via CLI or settings
-
-- `path`: Absolute file path to the command source (optional)  
+- `path`: Absolute file path to the command source (optional)
 
 **Note**: Built-in TUI commands (`/settings`, `/hotkeys`, etc.) are not included. They are handled only in interactive mode and would not execute if sent via `prompt`.
 
 ## Events
 
-Events are streamed to stdout as JSON lines during agent operation. Events do NOT include an `id` field (only responses do).  
+Events are streamed to stdout as JSON lines during agent operation. Events do NOT include an `id` field (only responses do).
 
-### Event Types   
+### Event Types
 
 | Event | Description |
-|-------|-------------|   
+|-------|-------------|
 | `agent_start` | Agent begins processing |
 | `agent_end` | Agent completes (includes all generated messages) |
 | `turn_start` | New turn begins |
-
-| `turn_end` | Turn completes (includes assistant message and tool results) |  
+| `turn_end` | Turn completes (includes assistant message and tool results) |
 | `message_start` | Message begins |
-| `message_update` | Streaming update (text/thinking/toolcall deltas) |   
-
+| `message_update` | Streaming update (text/thinking/toolcall deltas) |
 | `message_end` | Message completes |
 | `tool_execution_start` | Tool begins execution |
-
 | `tool_execution_update` | Tool execution progress (streaming output) |
 | `tool_execution_end` | Tool completes |
 | `queue_update` | Pending steering/follow-up queue changed |
@@ -790,7 +749,7 @@ Emitted when the agent completes. Contains all messages generated during this ru
   "type": "agent_end",
   "messages": [...]
 }
-``` 
+```
 
 ### turn_start / turn_end
 
@@ -798,10 +757,9 @@ A turn consists of one assistant response plus any resulting tool calls and resu
 
 ```json
 {"type": "turn_start"}
-```   
+```
 
-```json  
-
+```json
 {
   "type": "turn_end",
   "message": {...},
@@ -813,8 +771,7 @@ A turn consists of one assistant response plus any resulting tool calls and resu
 
 Emitted when a message begins and completes. The `message` field contains an `AgentMessage`.
 
-```json   
-
+```json
 {"type": "message_start", "message": {...}}
 {"type": "message_end", "message": {...}}
 ```
@@ -826,7 +783,6 @@ Emitted during streaming of assistant messages. Contains both the partial messag
 ```json
 {
   "type": "message_update",
-
   "message": {...},
   "assistantMessageEvent": {
     "type": "text_delta",
@@ -837,28 +793,26 @@ Emitted during streaming of assistant messages. Contains both the partial messag
 }
 ```
 
-The `assistantMessageEvent` field contains one of these delta types: 
+The `assistantMessageEvent` field contains one of these delta types:
 
 | Type | Description |
 |------|-------------|
 | `start` | Message generation started |
 | `text_start` | Text content block started |
-| `text_delta` | Text content chunk | 
+| `text_delta` | Text content chunk |
 | `text_end` | Text content block ended |
-
 | `thinking_start` | Thinking block started |
-| `thinking_delta` | Thinking content chunk | 
+| `thinking_delta` | Thinking content chunk |
 | `thinking_end` | Thinking block ended |
 | `toolcall_start` | Tool call started |
-| `toolcall_delta` | Tool call arguments chunk | 
+| `toolcall_delta` | Tool call arguments chunk |
 | `toolcall_end` | Tool call ended (includes full `toolCall` object) |
-
 | `done` | Message complete (reason: `"stop"`, `"length"`, `"toolUse"`) |
 | `error` | Error occurred (reason: `"aborted"`, `"error"`) |
 
 Example streaming a text response:
-```json   
-{"type":"message_update","message":{...},"assistantMessageEvent":{"type":"text_start","contentIndex":0,"partial":{...}}}   
+```json
+{"type":"message_update","message":{...},"assistantMessageEvent":{"type":"text_start","contentIndex":0,"partial":{...}}}
 {"type":"message_update","message":{...},"assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Hello","partial":{...}}}
 {"type":"message_update","message":{...},"assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":" world","partial":{...}}}
 {"type":"message_update","message":{...},"assistantMessageEvent":{"type":"text_end","contentIndex":0,"content":"Hello world","partial":{...}}}
@@ -873,15 +827,14 @@ Emitted when a tool begins, streams progress, and completes execution.
   "type": "tool_execution_start",
   "toolCallId": "call_abc123",
   "toolName": "bash",
-  "args": {"command": "ls -la"}  
-} 
+  "args": {"command": "ls -la"}
+}
 ```
 
 During execution, `tool_execution_update` events stream partial results (e.g., bash output as it arrives):
 
 ```json
 {
-
   "type": "tool_execution_update",
   "toolCallId": "call_abc123",
   "toolName": "bash",
@@ -891,14 +844,14 @@ During execution, `tool_execution_update` events stream partial results (e.g., b
     "details": {"truncation": null, "fullOutputPath": null}
   }
 }
-```   
+```
 
 When complete:
 
 ```json
 {
   "type": "tool_execution_end",
-  "toolCallId": "call_abc123", 
+  "toolCallId": "call_abc123",
   "toolName": "bash",
   "result": {
     "content": [{"type": "text", "text": "total 48\n..."}],
@@ -916,8 +869,7 @@ Emitted whenever the pending steering or follow-up queue changes.
 
 ```json
 {
-  "type": "queue_update", 
-
+  "type": "queue_update",
   "steering": ["Focus on error handling"],
   "followUp": ["After that, summarize the result"]
 }
@@ -929,7 +881,7 @@ Emitted when compaction runs, whether manual or automatic.
 
 ```json
 {"type": "compaction_start", "reason": "threshold"}
-``` 
+```
 
 The `reason` field is `"manual"`, `"threshold"`, or `"overflow"`.
 
@@ -942,7 +894,6 @@ The `reason` field is `"manual"`, `"threshold"`, or `"overflow"`.
     "firstKeptEntryId": "abc123",
     "tokensBefore": 150000,
     "details": {}
-
   },
   "aborted": false,
   "willRetry": false
@@ -951,7 +902,7 @@ The `reason` field is `"manual"`, `"threshold"`, or `"overflow"`.
 
 If `reason` was `"overflow"` and compaction succeeds, `willRetry` is `true` and the agent will automatically retry the prompt.
 
-If compaction was aborted, `result` is `null` and `aborted` is `true`.  
+If compaction was aborted, `result` is `null` and `aborted` is `true`.
 
 If compaction failed (e.g., API quota exceeded), `result` is `null`, `aborted` is `false`, and `errorMessage` contains the error description.
 
@@ -965,12 +916,11 @@ Emitted when automatic retry is triggered after a transient error (overloaded, r
   "attempt": 1,
   "maxAttempts": 3,
   "delayMs": 2000,
-  "errorMessage": "529 {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}" 
+  "errorMessage": "529 {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}"
 }
 ```
 
 ```json
-
 {
   "type": "auto_retry_end",
   "success": true,
@@ -979,7 +929,7 @@ Emitted when automatic retry is triggered after a transient error (overloaded, r
 ```
 
 On final failure (max retries exceeded):
-```json  
+```json
 {
   "type": "auto_retry_end",
   "success": false,
@@ -990,16 +940,15 @@ On final failure (max retries exceeded):
 
 ### extension_error
 
-Emitted when an extension throws an error. 
+Emitted when an extension throws an error.
 
 ```json
 {
-  "type": "extension_error",   
+  "type": "extension_error",
   "extensionPath": "/path/to/extension.ts",
   "event": "tool_call",
   "error": "Error message..."
 }
-
 ```
 
 ## Extension UI Protocol
@@ -1008,7 +957,7 @@ Extensions can request user interaction via `ctx.ui.select()`, `ctx.ui.confirm()
 
 There are two categories of extension UI methods:
 
-- **Dialog methods** (`select`, `confirm`, `input`, `editor`): emit an `extension_ui_request` on stdout and block until the client sends back an `extension_ui_response` on stdin with the matching `id`. 
+- **Dialog methods** (`select`, `confirm`, `input`, `editor`): emit an `extension_ui_request` on stdout and block until the client sends back an `extension_ui_response` on stdin with the matching `id`.
 - **Fire-and-forget methods** (`notify`, `setStatus`, `setWidget`, `setTitle`, `set_editor_text`): emit an `extension_ui_request` on stdout but do not expect a response. The client can display the information or ignore it.
 
 If a dialog method includes a `timeout` field, the agent-side will auto-resolve with a default value when the timeout expires. The client does not need to track timeouts.
@@ -1034,13 +983,12 @@ All requests have `type: "extension_ui_request"`, a unique `id`, and a `method` 
 Prompt the user to choose from a list. Dialog methods with a `timeout` field include the timeout in milliseconds; the agent auto-resolves with `undefined` if the client doesn't respond in time.
 
 ```json
-
 {
-  "type": "extension_ui_request", 
+  "type": "extension_ui_request",
   "id": "uuid-1",
-  "method": "select",  
+  "method": "select",
   "title": "Allow dangerous command?",
-  "options": ["Allow", "Block"],   
+  "options": ["Allow", "Block"],
   "timeout": 10000
 }
 ```
@@ -1049,20 +997,18 @@ Expected response: `extension_ui_response` with `value` (the selected option str
 
 #### confirm
 
-Prompt the user for yes/no confirmation.   
+Prompt the user for yes/no confirmation.
 
 ```json
 {
-
   "type": "extension_ui_request",
   "id": "uuid-2",
   "method": "confirm",
   "title": "Clear session?",
   "message": "All messages will be lost.",
-
   "timeout": 5000
 }
-```   
+```
 
 Expected response: `extension_ui_response` with `confirmed: true/false` or `cancelled: true`.
 
@@ -1080,7 +1026,7 @@ Prompt the user for free-form text.
 }
 ```
 
-Expected response: `extension_ui_response` with `value` (the entered text) or `cancelled: true`.  
+Expected response: `extension_ui_response` with `value` (the entered text) or `cancelled: true`.
 
 #### editor
 
@@ -1091,9 +1037,7 @@ Open a multi-line text editor with optional prefilled content.
   "type": "extension_ui_request",
   "id": "uuid-4",
   "method": "editor",
-
   "title": "Edit some text",
-
   "prefill": "Line 1\nLine 2\nLine 3"
 }
 ```
@@ -1122,7 +1066,7 @@ Set or clear a status entry in the footer/status bar. Fire-and-forget.
 
 ```json
 {
-  "type": "extension_ui_request",   
+  "type": "extension_ui_request",
   "id": "uuid-6",
   "method": "setStatus",
   "statusKey": "my-ext",
@@ -1130,7 +1074,7 @@ Set or clear a status entry in the footer/status bar. Fire-and-forget.
 }
 ```
 
-Send `statusText: undefined` (or omit it) to clear the status entry for that key.  
+Send `statusText: undefined` (or omit it) to clear the status entry for that key.
 
 #### setWidget
 
@@ -1138,10 +1082,9 @@ Set or clear a widget (block of text lines) displayed above or below the editor.
 
 ```json
 {
-  "type": "extension_ui_request",   
+  "type": "extension_ui_request",
   "id": "uuid-7",
   "method": "setWidget",
-
   "widgetKey": "my-ext",
   "widgetLines": ["--- My Widget ---", "Line 1", "Line 2"],
   "widgetPlacement": "aboveEditor"
@@ -1154,12 +1097,11 @@ Send `widgetLines: undefined` (or omit it) to clear the widget. The `widgetPlace
 
 Set the terminal window/tab title. Fire-and-forget.
 
-```json 
-{ 
+```json
+{
   "type": "extension_ui_request",
-  "id": "uuid-8",   
+  "id": "uuid-8",
   "method": "setTitle",
-
   "title": "pi - my project"
 }
 ```
@@ -1174,23 +1116,22 @@ Set the text in the input editor. Fire-and-forget.
   "id": "uuid-9",
   "method": "set_editor_text",
   "text": "prefilled text for the user"
-
 }
 ```
 
 ### Extension UI Responses (stdin)
 
-Responses are sent for dialog methods only (`select`, `confirm`, `input`, `editor`). The `id` must match the request.  
+Responses are sent for dialog methods only (`select`, `confirm`, `input`, `editor`). The `id` must match the request.
 
 #### Value response (select, input, editor)
 
-```json  
-{"type": "extension_ui_response", "id": "uuid-1", "value": "Allow"}   
+```json
+{"type": "extension_ui_response", "id": "uuid-1", "value": "Allow"}
 ```
 
 #### Confirmation response (confirm)
 
-```json  
+```json
 {"type": "extension_ui_response", "id": "uuid-2", "confirmed": true}
 ```
 
@@ -1202,15 +1143,14 @@ Dismiss any dialog method. The extension receives `undefined` (for select/input/
 {"type": "extension_ui_response", "id": "uuid-3", "cancelled": true}
 ```
 
-## Error Handling 
+## Error Handling
 
 Failed commands return a response with `success: false`:
 
 ```json
 {
-  "type": "response", 
+  "type": "response",
   "command": "set_model",
-
   "success": false,
   "error": "Model not found: invalid/model"
 }
@@ -1222,19 +1162,16 @@ Parse errors:
 {
   "type": "response",
   "command": "parse",
-
   "success": false,
-  "error": "Failed to parse command: Unexpected token..."  
-
+  "error": "Failed to parse command: Unexpected token..."
 }
-
 ```
 
 ## Types
 
 Source files:
 - [`packages/ai/src/types.ts`](../../ai/src/types.ts) - `Model`, `UserMessage`, `AssistantMessage`, `ToolResultMessage`
-- [`packages/agent/src/types.ts`](../../agent/src/types.ts) - `AgentMessage`, `AgentEvent`   
+- [`packages/agent/src/types.ts`](../../agent/src/types.ts) - `AgentMessage`, `AgentEvent`
 - [`src/core/messages.ts`](../src/core/messages.ts) - `BashExecutionMessage`
 - [`src/modes/rpc/rpc-types.ts`](../src/modes/rpc/rpc-types.ts) - RPC command/response types, extension UI request/response types
 
@@ -1243,86 +1180,79 @@ Source files:
 ```json
 {
   "id": "claude-sonnet-4-20250514",
-  "name": "Claude Sonnet 4", 
+  "name": "Claude Sonnet 4",
   "api": "anthropic-messages",
   "provider": "anthropic",
   "baseUrl": "https://api.anthropic.com",
   "reasoning": true,
   "input": ["text", "image"],
-  "contextWindow": 200000,  
+  "contextWindow": 200000,
   "maxTokens": 16384,
-  "cost": { 
+  "cost": {
     "input": 3.0,
     "output": 15.0,
     "cacheRead": 0.3,
     "cacheWrite": 3.75
   }
 }
-```   
+```
 
 ### UserMessage
 
-```json 
+```json
 {
-
-  "role": "user",  
+  "role": "user",
   "content": "Hello!",
   "timestamp": 1733234567890,
   "attachments": []
 }
 ```
 
-The `content` field can be a string or an array of `TextContent`/`ImageContent` blocks. 
+The `content` field can be a string or an array of `TextContent`/`ImageContent` blocks.
 
 ### AssistantMessage
 
 ```json
-
 {
   "role": "assistant",
-  "content": [  
+  "content": [
     {"type": "text", "text": "Hello! How can I help?"},
     {"type": "thinking", "thinking": "User is greeting me..."},
     {"type": "toolCall", "id": "call_123", "name": "bash", "arguments": {"command": "ls"}}
   ],
   "api": "anthropic-messages",
-
-  "provider": "anthropic",  
-  "model": "claude-sonnet-4-20250514",  
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-20250514",
   "usage": {
     "input": 100,
     "output": 50,
     "cacheRead": 0,
     "cacheWrite": 0,
-
     "cost": {"input": 0.0003, "output": 0.00075, "cacheRead": 0, "cacheWrite": 0, "total": 0.00105}
   },
-
   "stopReason": "stop",
-  "timestamp": 1733234567890 
+  "timestamp": 1733234567890
 }
 ```
 
 Stop reasons: `"stop"`, `"length"`, `"toolUse"`, `"error"`, `"aborted"`
 
-### ToolResultMessage   
+### ToolResultMessage
 
 ```json
 {
   "role": "toolResult",
-  "toolCallId": "call_123", 
+  "toolCallId": "call_123",
   "toolName": "bash",
-
   "content": [{"type": "text", "text": "total 48\ndrwxr-xr-x ..."}],
   "isError": false,
-  "timestamp": 1733234567890 
+  "timestamp": 1733234567890
 }
-
 ```
 
 ### BashExecutionMessage
 
-Created by the `bash` RPC command (not by LLM tool calls): 
+Created by the `bash` RPC command (not by LLM tool calls):
 
 ```json
 {
@@ -1342,7 +1272,7 @@ Created by the `bash` RPC command (not by LLM tool calls):
 ```json
 {
   "id": "img1",
-  "type": "image",   
+  "type": "image",
   "fileName": "photo.jpg",
   "mimeType": "image/jpeg",
   "size": 102400,
@@ -1350,28 +1280,26 @@ Created by the `bash` RPC command (not by LLM tool calls):
   "extractedText": null,
   "preview": null
 }
-```   
+```
 
 ## Example: Basic Client (Python)
 
 ```python
-
 import subprocess
-
 import json
 
-proc = subprocess.Popen(   
+proc = subprocess.Popen(
     ["pi", "--mode", "rpc", "--no-session"],
-    stdin=subprocess.PIPE, 
+    stdin=subprocess.PIPE,
     stdout=subprocess.PIPE,
-    text=True  
+    text=True
 )
 
 def send(cmd):
     proc.stdin.write(json.dumps(cmd) + "\n")
     proc.stdin.flush()
 
-def read_events():   
+def read_events():
     for line in proc.stdout:
         yield json.loads(line)
 
@@ -1387,11 +1315,10 @@ for event in read_events():
     
     if event.get("type") == "agent_end":
         print()
-
         break
-```   
+```
 
-## Example: Interactive Client (Node.js) 
+## Example: Interactive Client (Node.js)
 
 See [`test/rpc-example.ts`](../test/rpc-example.ts) for a complete interactive example, or [`src/modes/rpc/rpc-client.ts`](../src/modes/rpc/rpc-client.ts) for a typed client implementation.
 
@@ -1403,11 +1330,11 @@ const { StringDecoder } = require("string_decoder");
 
 const agent = spawn("pi", ["--mode", "rpc", "--no-session"]);
 
-function attachJsonlReader(stream, onLine) {   
+function attachJsonlReader(stream, onLine) {
     const decoder = new StringDecoder("utf8");
     let buffer = "";
 
-    stream.on("data", (chunk) => {   
+    stream.on("data", (chunk) => {
         buffer += typeof chunk === "string" ? chunk : decoder.write(chunk);
 
         while (true) {
@@ -1415,20 +1342,18 @@ function attachJsonlReader(stream, onLine) {
             if (newlineIndex === -1) break;
 
             let line = buffer.slice(0, newlineIndex);
-
             buffer = buffer.slice(newlineIndex + 1);
-            if (line.endsWith("\r")) line = line.slice(0, -1);  
-            onLine(line);   
+            if (line.endsWith("\r")) line = line.slice(0, -1);
+            onLine(line);
         }
     });
 
     stream.on("end", () => {
         buffer += decoder.end();
         if (buffer.length > 0) {
-            onLine(buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer);   
+            onLine(buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer);
         }
-
-    });  
+    });
 }
 
 attachJsonlReader(agent.stdout, (line) => {
@@ -1439,9 +1364,7 @@ attachJsonlReader(agent.stdout, (line) => {
         if (assistantMessageEvent.type === "text_delta") {
             process.stdout.write(assistantMessageEvent.delta);
         }
-
     }
-
 });
 
 // Send prompt

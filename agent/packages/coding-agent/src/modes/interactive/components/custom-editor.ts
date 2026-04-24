@@ -2,7 +2,6 @@ import { Editor, type EditorOptions, type EditorTheme, type TUI } from "@marioze
 import type { AppKeybinding, KeybindingsManager } from "../../../core/keybindings.js";
 
 /**
-
  * Custom editor that handles app-level keybindings for coding-agent.
  */
 export class CustomEditor extends Editor {
@@ -10,23 +9,22 @@ export class CustomEditor extends Editor {
 	public actionHandlers: Map<AppKeybinding, () => void> = new Map();
 
 	// Special handlers that can be dynamically replaced
-	public onEscape?: () => void;   
+	public onEscape?: () => void;
 	public onCtrlD?: () => void;
 	public onPasteImage?: () => void;
-	/** Handler for extension-registered shortcuts. Returns true if handled. */   
+	/** Handler for extension-registered shortcuts. Returns true if handled. */
 	public onExtensionShortcut?: (data: string) => boolean;
 
 	constructor(tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager, options?: EditorOptions) {
-
 		super(tui, theme, options);
-		this.keybindings = keybindings; 
+		this.keybindings = keybindings;
 	}
 
 	/**
 	 * Register a handler for an app action.
 	 */
 	onAction(action: AppKeybinding, handler: () => void): void {
-		this.actionHandlers.set(action, handler);  
+		this.actionHandlers.set(action, handler);
 	}
 
 	handleInput(data: string): void {
@@ -38,7 +36,7 @@ export class CustomEditor extends Editor {
 		// Check for paste image keybinding
 		if (this.keybindings.matches(data, "app.clipboard.pasteImage")) {
 			this.onPasteImage?.();
-			return;  
+			return;
 		}
 
 		// Check app keybindings first
@@ -47,8 +45,8 @@ export class CustomEditor extends Editor {
 		if (this.keybindings.matches(data, "app.interrupt")) {
 			if (!this.isShowingAutocomplete()) {
 				// Use dynamic onEscape if set, otherwise registered handler
-				const handler = this.onEscape ?? this.actionHandlers.get("app.interrupt");  
-				if (handler) {   
+				const handler = this.onEscape ?? this.actionHandlers.get("app.interrupt");
+				if (handler) {
 					handler();
 					return;
 				}
@@ -61,7 +59,6 @@ export class CustomEditor extends Editor {
 		// Exit (Ctrl+D) - only when editor is empty
 		if (this.keybindings.matches(data, "app.exit")) {
 			if (this.getText().length === 0) {
-
 				const handler = this.onCtrlD ?? this.actionHandlers.get("app.exit");
 				if (handler) handler();
 				return;
@@ -71,9 +68,9 @@ export class CustomEditor extends Editor {
 
 		// Check all other app actions
 		for (const [action, handler] of this.actionHandlers) {
-			if (action !== "app.interrupt" && action !== "app.exit" && this.keybindings.matches(data, action)) {  
+			if (action !== "app.interrupt" && action !== "app.exit" && this.keybindings.matches(data, action)) {
 				handler();
-				return;   
+				return;
 			}
 		}
 

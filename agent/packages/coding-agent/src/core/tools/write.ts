@@ -4,7 +4,7 @@ import { type Static, Type } from "@sinclair/typebox";
 import { mkdir as fsMkdir, writeFile as fsWriteFile } from "fs/promises";
 import { dirname } from "path";
 import { keyHint } from "../../modes/interactive/components/keybinding-hints.js";
-import { getLanguageFromPath, highlightCode } from "../../modes/interactive/theme/theme.js";   
+import { getLanguageFromPath, highlightCode } from "../../modes/interactive/theme/theme.js";
 import type { ToolDefinition, ToolRenderResultOptions } from "../extensions/types.js";
 import { withFileMutationQueue } from "./file-mutation-queue.js";
 import { resolveToCwd } from "./path-utils.js";
@@ -13,8 +13,8 @@ import { wrapToolDefinition } from "./tool-definition-wrapper.js";
 
 const writeSchema = Type.Object({
 	path: Type.String({ description: "Path to the file to write (relative or absolute)" }),
-	content: Type.String({ description: "Content to write to the file" }),   
-}); 
+	content: Type.String({ description: "Content to write to the file" }),
+});
 
 export type WriteToolInput = Static<typeof writeSchema>;
 
@@ -24,14 +24,12 @@ export type WriteToolInput = Static<typeof writeSchema>;
  */
 export interface WriteOperations {
 	/** Write content to a file */
-
 	writeFile: (absolutePath: string, content: string) => Promise<void>;
-	/** Create directory recursively */   
+	/** Create directory recursively */
 	mkdir: (dir: string) => Promise<void>;
 }
 
 const defaultWriteOperations: WriteOperations = {
-
 	writeFile: (path, content) => fsWriteFile(path, content, "utf-8"),
 	mkdir: (dir) => fsMkdir(dir, { recursive: true }).then(() => {}),
 };
@@ -42,11 +40,10 @@ export interface WriteToolOptions {
 }
 
 type WriteHighlightCache = {
-	rawPath: string | null; 
+	rawPath: string | null;
 	lang: string;
 	rawContent: string;
 	normalizedLines: string[];
-
 	highlightedLines: string[];
 };
 
@@ -55,28 +52,24 @@ class WriteCallRenderComponent extends Text {
 
 	constructor() {
 		super("", 0, 0);
-	}   
-
+	}
 }
 
 const WRITE_PARTIAL_FULL_HIGHLIGHT_LINES = 50;
 
 function highlightSingleLine(line: string, lang: string): string {
-
 	const highlighted = highlightCode(line, lang);
 	return highlighted[0] ?? "";
 }
 
 function refreshWriteHighlightPrefix(cache: WriteHighlightCache): void {
-
 	const prefixCount = Math.min(WRITE_PARTIAL_FULL_HIGHLIGHT_LINES, cache.normalizedLines.length);
 	if (prefixCount === 0) return;
-
-	const prefixSource = cache.normalizedLines.slice(0, prefixCount).join("\n");  
+	const prefixSource = cache.normalizedLines.slice(0, prefixCount).join("\n");
 	const prefixHighlighted = highlightCode(prefixSource, cache.lang);
 	for (let i = 0; i < prefixCount; i++) {
 		cache.highlightedLines[i] =
-			prefixHighlighted[i] ?? highlightSingleLine(cache.normalizedLines[i] ?? "", cache.lang);  
+			prefixHighlighted[i] ?? highlightSingleLine(cache.normalizedLines[i] ?? "", cache.lang);
 	}
 }
 
@@ -96,10 +89,10 @@ function rebuildWriteHighlightCacheFull(rawPath: string | null, fileContent: str
 
 function updateWriteHighlightCacheIncremental(
 	cache: WriteHighlightCache | undefined,
-	rawPath: string | null, 
+	rawPath: string | null,
 	fileContent: string,
-): WriteHighlightCache | undefined {   
-	const lang = rawPath ? getLanguageFromPath(rawPath) : undefined;  
+): WriteHighlightCache | undefined {
+	const lang = rawPath ? getLanguageFromPath(rawPath) : undefined;
 	if (!lang) return undefined;
 	if (!cache) return rebuildWriteHighlightCacheFull(rawPath, fileContent);
 	if (cache.lang !== lang || cache.rawPath !== rawPath) return rebuildWriteHighlightCacheFull(rawPath, fileContent);
@@ -107,12 +100,9 @@ function updateWriteHighlightCacheIncremental(
 	if (fileContent.length === cache.rawContent.length) return cache;
 
 	const deltaRaw = fileContent.slice(cache.rawContent.length);
-
-	const deltaDisplay = normalizeDisplayText(deltaRaw);   
+	const deltaDisplay = normalizeDisplayText(deltaRaw);
 	const deltaNormalized = replaceTabs(deltaDisplay);
-
 	cache.rawContent = fileContent;
-
 	if (cache.normalizedLines.length === 0) {
 		cache.normalizedLines.push("");
 		cache.highlightedLines.push("");
@@ -126,7 +116,6 @@ function updateWriteHighlightCacheIncremental(
 		cache.normalizedLines.push(segments[i]);
 		cache.highlightedLines.push(highlightSingleLine(segments[i], cache.lang));
 	}
-
 	refreshWriteHighlightPrefix(cache);
 	return cache;
 }
@@ -140,7 +129,6 @@ function trimTrailingEmptyLines(lines: string[]): string[] {
 }
 
 function formatWriteCall(
-
 	args: { path?: string; file_path?: string; content?: string } | undefined,
 	options: ToolRenderResultOptions,
 	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
@@ -154,8 +142,7 @@ function formatWriteCall(
 
 	if (fileContent === null) {
 		text += `\n\n${theme.fg("error", "[invalid content arg - expected string]")}`;
-
-	} else if (fileContent) {   
+	} else if (fileContent) {
 		const lang = rawPath ? getLanguageFromPath(rawPath) : undefined;
 		const renderedLines = lang
 			? (cache?.highlightedLines ?? highlightCode(replaceTabs(normalizeDisplayText(fileContent)), lang))
@@ -163,11 +150,8 @@ function formatWriteCall(
 		const lines = trimTrailingEmptyLines(renderedLines);
 		const totalLines = lines.length;
 		const maxLines = options.expanded ? lines.length : 10;
-
 		const displayLines = lines.slice(0, maxLines);
-
 		const remaining = lines.length - maxLines;
-
 		text += `\n\n${displayLines.map((line) => (lang ? line : theme.fg("toolOutput", replaceTabs(line)))).join("\n")}`;
 		if (remaining > 0) {
 			text += `${theme.fg("muted", `\n... (${remaining} more lines, ${totalLines} total,`)} ${keyHint("app.tools.expand", "to expand")})`;
@@ -179,21 +163,19 @@ function formatWriteCall(
 
 function formatWriteResult(
 	result: { content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError?: boolean },
-	theme: typeof import("../../modes/interactive/theme/theme.js").theme,   
+	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
 ): string | undefined {
-	if (!result.isError) {  
+	if (!result.isError) {
 		return undefined;
 	}
-	const output = result.content 
+	const output = result.content
 		.filter((c) => c.type === "text")
 		.map((c) => c.text || "")
 		.join("\n");
-
 	if (!output) {
 		return undefined;
-	}  
-	return `\n${theme.fg("error", output)}`;  
-
+	}
+	return `\n${theme.fg("error", output)}`;
 }
 
 export function createWriteToolDefinition(
@@ -204,39 +186,33 @@ export function createWriteToolDefinition(
 	return {
 		name: "write",
 		label: "write",
-
 		description:
-			"Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.", 
+			"Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
 		promptSnippet: "Create or overwrite files",
 		promptGuidelines: ["Use write only for new files or complete rewrites."],
-
 		parameters: writeSchema,
 		async execute(
 			_toolCallId,
 			{ path, content }: { path: string; content: string },
-			signal?: AbortSignal,   
-			_onUpdate?,  
+			signal?: AbortSignal,
+			_onUpdate?,
 			_ctx?,
-
 		) {
-
-			const absolutePath = resolveToCwd(path, cwd);  
+			const absolutePath = resolveToCwd(path, cwd);
 			const dir = dirname(absolutePath);
 			return withFileMutationQueue(
 				absolutePath,
 				() =>
-
 					new Promise<{ content: Array<{ type: "text"; text: string }>; details: undefined }>(
 						(resolve, reject) => {
 							if (signal?.aborted) {
 								reject(new Error("Operation aborted"));
 								return;
-							} 
+							}
 							let aborted = false;
 							const onAbort = () => {
-								aborted = true;  
+								aborted = true;
 								reject(new Error("Operation aborted"));
-
 							};
 							signal?.addEventListener("abort", onAbort, { once: true });
 							(async () => {
@@ -246,25 +222,21 @@ export function createWriteToolDefinition(
 									if (aborted) return;
 									// Write the file contents.
 									await ops.writeFile(absolutePath, content);
-
 									if (aborted) return;
 									signal?.removeEventListener("abort", onAbort);
 									resolve({
-
 										content: [
 											{ type: "text", text: `Successfully wrote ${content.length} bytes to ${path}` },
 										],
-										details: undefined,   
+										details: undefined,
 									});
-								} catch (error: any) { 
+								} catch (error: any) {
 									signal?.removeEventListener("abort", onAbort);
-
 									if (!aborted) reject(error);
 								}
 							})();
-
 						},
-					), 
+					),
 			);
 		},
 		renderCall(args, theme, context) {
@@ -280,34 +252,32 @@ export function createWriteToolDefinition(
 			} else {
 				component.cache = undefined;
 			}
-			component.setText( 
+			component.setText(
 				formatWriteCall(
 					renderArgs,
 					{ expanded: context.expanded, isPartial: context.isPartial },
 					theme,
-					component.cache,  
+					component.cache,
 				),
 			);
 			return component;
-
 		},
 		renderResult(result, _options, theme, context) {
 			const output = formatWriteResult({ ...result, isError: context.isError }, theme);
 			if (!output) {
 				const component = (context.lastComponent as Container | undefined) ?? new Container();
-				component.clear();  
+				component.clear();
 				return component;
 			}
 			const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
-			text.setText(output);   
-
+			text.setText(output);
 			return text;
-		},  
+		},
 	};
-} 
+}
 
-export function createWriteTool(cwd: string, options?: WriteToolOptions): AgentTool<typeof writeSchema> { 
-	return wrapToolDefinition(createWriteToolDefinition(cwd, options)); 
+export function createWriteTool(cwd: string, options?: WriteToolOptions): AgentTool<typeof writeSchema> {
+	return wrapToolDefinition(createWriteToolDefinition(cwd, options));
 }
 
 /** Default write tool using process.cwd() for backwards compatibility. */

@@ -2,7 +2,7 @@
 
 All keyboard shortcuts can be customized via `~/.pi/agent/keybindings.json`. Each action can be bound to one or more keys.
 
-The config file uses the same namespaced keybinding ids that pi uses internally and that extension authors use in `keyHint()` and injected `keybindings` managers.  
+The config file uses the same namespaced keybinding ids that pi uses internally and that extension authors use in `keyHint()` and injected `keybindings` managers.
 
 Older configs using pre-namespaced ids such as `cursorUp` or `expandTools` are migrated automatically to the namespaced ids on startup.
 
@@ -14,30 +14,26 @@ After editing `keybindings.json`, run `/reload` in pi to apply the changes witho
 
 - **Letters:** `a-z`
 - **Digits:** `0-9`
-
 - **Special:** `escape`, `esc`, `enter`, `return`, `tab`, `space`, `backspace`, `delete`, `insert`, `clear`, `home`, `end`, `pageUp`, `pageDown`, `up`, `down`, `left`, `right`
 - **Function:** `f1`-`f12`
-
-- **Symbols:** `` ` ``, `-`, `=`, `[`, `]`, `\`, `;`, `'`, `,`, `.`, `/`, `!`, `@`, `#`, `$`, `%`, `^`, `&`, `*`, `(`, `)`, `_`, `+`, `|`, `~`, `{`, `}`, `:`, `<`, `>`, `?`   
+- **Symbols:** `` ` ``, `-`, `=`, `[`, `]`, `\`, `;`, `'`, `,`, `.`, `/`, `!`, `@`, `#`, `$`, `%`, `^`, `&`, `*`, `(`, `)`, `_`, `+`, `|`, `~`, `{`, `}`, `:`, `<`, `>`, `?`
 
 Modifier combinations: `ctrl+shift+x`, `alt+ctrl+x`, `ctrl+shift+alt+x`, `ctrl+1`, etc.
 
 ## All Actions
 
-### TUI Editor Cursor Movement 
+### TUI Editor Cursor Movement
 
 | Keybinding id | Default | Description |
 |--------|---------|-------------|
-
 | `tui.editor.cursorUp` | `up` | Move cursor up |
 | `tui.editor.cursorDown` | `down` | Move cursor down |
 | `tui.editor.cursorLeft` | `left`, `ctrl+b` | Move cursor left |
 | `tui.editor.cursorRight` | `right`, `ctrl+f` | Move cursor right |
 | `tui.editor.cursorWordLeft` | `alt+left`, `ctrl+left`, `alt+b` | Move cursor word left |
-
 | `tui.editor.cursorWordRight` | `alt+right`, `ctrl+right`, `alt+f` | Move cursor word right |
-| `tui.editor.cursorLineStart` | `home`, `ctrl+a` | Move to line start |  
-| `tui.editor.cursorLineEnd` | `end`, `ctrl+e` | Move to line end |   
+| `tui.editor.cursorLineStart` | `home`, `ctrl+a` | Move to line start |
+| `tui.editor.cursorLineEnd` | `end`, `ctrl+e` | Move to line end |
 | `tui.editor.jumpForward` | `ctrl+]` | Jump forward to character |
 | `tui.editor.jumpBackward` | `ctrl+alt+]` | Jump backward to character |
 | `tui.editor.pageUp` | `pageUp` | Scroll up by page |
@@ -47,12 +43,11 @@ Modifier combinations: `ctrl+shift+x`, `alt+ctrl+x`, `ctrl+shift+alt+x`, `ctrl+1
 
 | Keybinding id | Default | Description |
 |--------|---------|-------------|
-
 | `tui.editor.deleteCharBackward` | `backspace` | Delete character backward |
 | `tui.editor.deleteCharForward` | `delete`, `ctrl+d` | Delete character forward |
 | `tui.editor.deleteWordBackward` | `ctrl+w`, `alt+backspace` | Delete word backward |
-| `tui.editor.deleteWordForward` | `alt+d`, `alt+delete` | Delete word forward |  
-| `tui.editor.deleteToLineStart` | `ctrl+u` | Delete to line start |  
+| `tui.editor.deleteWordForward` | `alt+d`, `alt+delete` | Delete word forward |
+| `tui.editor.deleteToLineStart` | `ctrl+u` | Delete to line start |
 | `tui.editor.deleteToLineEnd` | `ctrl+k` | Delete to line end |
 
 ### TUI Input
@@ -60,26 +55,22 @@ Modifier combinations: `ctrl+shift+x`, `alt+ctrl+x`, `ctrl+shift+alt+x`, `ctrl+1
 | Keybinding id | Default | Description |
 |--------|---------|-------------|
 | `tui.input.newLine` | `shift+enter` | Insert new line |
-| `tui.input.submit` | `enter` | Submit input |  
-| `tui.input.tab` | `tab` | Tab / autocomplete |   
+| `tui.input.submit` | `enter` | Submit input |
+| `tui.input.tab` | `tab` | Tab / autocomplete |
 
-### TUI Kill Ring   
+### TUI Kill Ring
 
-| Keybinding id | Default | Description |  
+| Keybinding id | Default | Description |
 |--------|---------|-------------|
-
 | `tui.editor.yank` | `ctrl+y` | Paste most recently deleted text |
-
 | `tui.editor.yankPop` | `alt+y` | Cycle through deleted text after yank |
 | `tui.editor.undo` | `ctrl+-` | Undo last edit |
 
-### TUI Clipboard and Selection  
+### TUI Clipboard and Selection
 
 | Keybinding id | Default | Description |
-
 |--------|---------|-------------|
-| `tui.input.copy` | `ctrl+c` | Copy selection |  
-
+| `tui.input.copy` | `ctrl+c` | Copy selection |
 | `tui.select.up` | `up` | Move selection up |
 | `tui.select.down` | `down` | Move selection down |
 | `tui.select.pageUp` | `pageUp` | Page up in list |
@@ -116,19 +107,17 @@ Modifier combinations: `ctrl+shift+x`, `alt+ctrl+x`, `ctrl+shift+alt+x`, `ctrl+1
 ### Models and Thinking
 
 | Keybinding id | Default | Description |
-|--------|---------|-------------|  
+|--------|---------|-------------|
 | `app.model.select` | `ctrl+l` | Open model selector |
 | `app.model.cycleForward` | `ctrl+p` | Cycle to next model |
-
-| `app.model.cycleBackward` | `shift+ctrl+p` | Cycle to previous model | 
+| `app.model.cycleBackward` | `shift+ctrl+p` | Cycle to previous model |
 | `app.thinking.cycle` | `shift+tab` | Cycle thinking level |
-
-| `app.thinking.toggle` | `ctrl+t` | Collapse or expand thinking blocks |   
+| `app.thinking.toggle` | `ctrl+t` | Collapse or expand thinking blocks |
 
 ### Display and Message Queue
 
 | Keybinding id | Default | Description |
-|--------|---------|-------------|   
+|--------|---------|-------------|
 | `app.tools.expand` | `ctrl+o` | Collapse or expand tool output |
 | `app.message.followUp` | `alt+enter` | Queue follow-up message |
 | `app.message.dequeue` | `alt+up` | Restore queued messages to editor |
@@ -144,7 +133,7 @@ Modifier combinations: `ctrl+shift+x`, `alt+ctrl+x`, `ctrl+shift+alt+x`, `ctrl+1
 
 ## Custom Configuration
 
-Create `~/.pi/agent/keybindings.json`:   
+Create `~/.pi/agent/keybindings.json`:
 
 ```json
 {
@@ -152,7 +141,6 @@ Create `~/.pi/agent/keybindings.json`:
   "tui.editor.cursorDown": ["down", "ctrl+n"],
   "tui.editor.deleteWordBackward": ["ctrl+w", "alt+backspace"]
 }
-
 ```
 
 Each action can have a single key or an array of keys. User config overrides defaults.
@@ -168,12 +156,12 @@ Each action can have a single key or an array of keys. User config overrides def
   "tui.editor.cursorWordLeft": ["alt+left", "alt+b"],
   "tui.editor.cursorWordRight": ["alt+right", "alt+f"],
   "tui.editor.deleteCharForward": ["delete", "ctrl+d"],
-  "tui.editor.deleteCharBackward": ["backspace", "ctrl+h"],   
+  "tui.editor.deleteCharBackward": ["backspace", "ctrl+h"],
   "tui.input.newLine": ["shift+enter", "ctrl+j"]
 }
 ```
 
-### Vim Example  
+### Vim Example
 
 ```json
 {
@@ -182,7 +170,6 @@ Each action can have a single key or an array of keys. User config overrides def
   "tui.editor.cursorLeft": ["left", "alt+h"],
   "tui.editor.cursorRight": ["right", "alt+l"],
   "tui.editor.cursorWordLeft": ["alt+left", "alt+b"],
-
-  "tui.editor.cursorWordRight": ["alt+right", "alt+w"] 
+  "tui.editor.cursorWordRight": ["alt+right", "alt+w"]
 }
 ```

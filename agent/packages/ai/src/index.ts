@@ -6,24 +6,23 @@ export * from "./env-api-keys.js";
 export * from "./models.js";
 export type { BedrockOptions } from "./providers/amazon-bedrock.js";
 export type { AnthropicOptions } from "./providers/anthropic.js";
-export type { AzureOpenAIResponsesOptions } from "./providers/azure-openai-responses.js";   
+export type { AzureOpenAIResponsesOptions } from "./providers/azure-openai-responses.js";
 export * from "./providers/faux.js";
 export type { GoogleOptions } from "./providers/google.js";
 export type { GoogleGeminiCliOptions, GoogleThinkingLevel } from "./providers/google-gemini-cli.js";
-export type { GoogleVertexOptions } from "./providers/google-vertex.js";   
+export type { GoogleVertexOptions } from "./providers/google-vertex.js";
 export type { MistralOptions } from "./providers/mistral.js";
 export type { OpenAICodexResponsesOptions } from "./providers/openai-codex-responses.js";
 export type { OpenAICompletionsOptions } from "./providers/openai-completions.js";
 export type { OpenAIResponsesOptions } from "./providers/openai-responses.js";
-
 export * from "./providers/register-builtins.js";
 export * from "./stream.js";
 export * from "./types.js";
 export * from "./utils/event-stream.js";
 export * from "./utils/json-parse.js";
 export type {
-	OAuthAuthInfo, 
-	OAuthCredentials, 
+	OAuthAuthInfo,
+	OAuthCredentials,
 	OAuthLoginCallbacks,
 	OAuthPrompt,
 	OAuthProvider,
@@ -33,4 +32,4 @@ export type {
 } from "./utils/oauth/types.js";
 export * from "./utils/overflow.js";
 export * from "./utils/typebox-helpers.js";
-export * from "./utils/validation.js";   
+export * from "./utils/validation.js";

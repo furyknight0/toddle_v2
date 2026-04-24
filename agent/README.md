@@ -12,16 +12,15 @@ This is a pi-mono workspace; the harness expects `packages/coding-agent` at the 
 |---------|------|
 | [`packages/coding-agent`](packages/coding-agent) | The agent CLI invoked by the tau harness |
 | [`packages/ai`](packages/ai) | Multi-provider LLM client |
-
-| [`packages/agent`](packages/agent) | Agent runtime, tool calling, state | 
+| [`packages/agent`](packages/agent) | Agent runtime, tool calling, state |
 | [`packages/tui`](packages/tui) | Terminal UI primitives (build dependency) |
 | [`packages/pods`](packages/pods), [`mom`](packages/mom), [`web-ui`](packages/web-ui) | Unused on-chain; kept so the workspace builds |
 
-## Local development 
+## Local development
 
 ```bash
 npm install
-npm run build  
+npm run build
 ```
 
 ## License

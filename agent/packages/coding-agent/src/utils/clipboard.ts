@@ -6,15 +6,14 @@ import { clipboard } from "./clipboard-native.js";
 type NativeClipboardExecOptions = {
 	input: string;
 	timeout: number;
-	stdio: ["pipe", "ignore", "ignore"];  
+	stdio: ["pipe", "ignore", "ignore"];
 };
 
 function copyToX11Clipboard(options: NativeClipboardExecOptions): void {
 	try {
 		execSync("xclip -selection clipboard", options);
-	} catch {   
+	} catch {
 		execSync("xsel --clipboard --input", options);
-
 	}
 }
 
@@ -26,7 +25,6 @@ export async function copyToClipboard(text: string): Promise<void> {
 	try {
 		if (clipboard) {
 			await clipboard.setText(text);
-
 			return;
 		}
 	} catch {
@@ -37,7 +35,7 @@ export async function copyToClipboard(text: string): Promise<void> {
 	const p = platform();
 	const options: NativeClipboardExecOptions = { input: text, timeout: 5000, stdio: ["pipe", "ignore", "ignore"] };
 
-	try { 
+	try {
 		if (p === "darwin") {
 			execSync("pbcopy", options);
 		} else if (p === "win32") {
@@ -45,7 +43,6 @@ export async function copyToClipboard(text: string): Promise<void> {
 		} else {
 			// Linux. Try Termux, Wayland, or X11 clipboard tools.
 			if (process.env.TERMUX_VERSION) {
-
 				try {
 					execSync("termux-clipboard-set", options);
 					return;
@@ -58,23 +55,21 @@ export async function copyToClipboard(text: string): Promise<void> {
 			const hasX11Display = Boolean(process.env.DISPLAY);
 			const isWayland = isWaylandSession();
 			if (isWayland && hasWaylandDisplay) {
-				try {   
+				try {
 					// Verify wl-copy exists (spawn errors are async and won't be caught)
 					execSync("which wl-copy", { stdio: "ignore" });
 					// wl-copy with execSync hangs due to fork behavior; use spawn instead
 					const proc = spawn("wl-copy", [], { stdio: ["pipe", "ignore", "ignore"] });
-					proc.stdin.on("error", () => {   
+					proc.stdin.on("error", () => {
 						// Ignore EPIPE errors if wl-copy exits early
 					});
 					proc.stdin.write(text);
 					proc.stdin.end();
-
 					proc.unref();
 				} catch {
 					if (hasX11Display) {
 						copyToX11Clipboard(options);
 					}
-
 				}
 			} else if (hasX11Display) {
 				copyToX11Clipboard(options);

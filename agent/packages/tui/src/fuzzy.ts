@@ -1,17 +1,16 @@
 /**
  * Fuzzy matching utilities.
  * Matches if all query characters appear in order (not necessarily consecutive).
- * Lower score = better match.  
+ * Lower score = better match.
  */
 
 export interface FuzzyMatch {
-
 	matches: boolean;
 	score: number;
 }
 
 export function fuzzyMatch(query: string, text: string): FuzzyMatch {
-	const queryLower = query.toLowerCase();   
+	const queryLower = query.toLowerCase();
 	const textLower = text.toLowerCase();
 
 	const matchQuery = (normalizedQuery: string): FuzzyMatch => {
@@ -24,23 +23,20 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 		}
 
 		let queryIndex = 0;
-
 		let score = 0;
 		let lastMatchIndex = -1;
 		let consecutiveMatches = 0;
 
 		for (let i = 0; i < textLower.length && queryIndex < normalizedQuery.length; i++) {
-
 			if (textLower[i] === normalizedQuery[queryIndex]) {
-				const isWordBoundary = i === 0 || /[\s\-_./:]/.test(textLower[i - 1]!);  
+				const isWordBoundary = i === 0 || /[\s\-_./:]/.test(textLower[i - 1]!);
 
 				// Reward consecutive matches
-
 				if (lastMatchIndex === i - 1) {
 					consecutiveMatches++;
 					score -= consecutiveMatches * 5;
 				} else {
-					consecutiveMatches = 0;   
+					consecutiveMatches = 0;
 					// Penalize gaps
 					if (lastMatchIndex >= 0) {
 						score += (i - lastMatchIndex - 1) * 2;
@@ -53,11 +49,10 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 				}
 
 				// Slight penalty for later matches
-				score += i * 0.1;   
+				score += i * 0.1;
 
 				lastMatchIndex = i;
-
-				queryIndex++;  
+				queryIndex++;
 			}
 		}
 
@@ -66,7 +61,6 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 		}
 
 		return { matches: true, score };
-
 	};
 
 	const primaryMatch = matchQuery(queryLower);
@@ -83,8 +77,7 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 			: "";
 
 	if (!swappedQuery) {
-		return primaryMatch; 
-
+		return primaryMatch;
 	}
 
 	const swappedMatch = matchQuery(swappedQuery);
@@ -93,7 +86,7 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
 	}
 
 	return { matches: true, score: swappedMatch.score + 5 };
-} 
+}
 
 /**
  * Filter and sort items by fuzzy match quality (best matches first).
@@ -101,11 +94,11 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch {
  */
 export function fuzzyFilter<T>(items: T[], query: string, getText: (item: T) => string): T[] {
 	if (!query.trim()) {
-		return items;  
-	} 
+		return items;
+	}
 
 	const tokens = query
-		.trim() 
+		.trim()
 		.split(/\s+/)
 		.filter((t) => t.length > 0);
 
@@ -115,21 +108,18 @@ export function fuzzyFilter<T>(items: T[], query: string, getText: (item: T) => 
 
 	const results: { item: T; totalScore: number }[] = [];
 
-	for (const item of items) {  
+	for (const item of items) {
 		const text = getText(item);
 		let totalScore = 0;
 		let allMatch = true;
 
 		for (const token of tokens) {
-
 			const match = fuzzyMatch(token, text);
-			if (match.matches) {  
-
+			if (match.matches) {
 				totalScore += match.score;
 			} else {
 				allMatch = false;
-				break;  
-
+				break;
 			}
 		}
 
@@ -139,5 +129,5 @@ export function fuzzyFilter<T>(items: T[], query: string, getText: (item: T) => 
 	}
 
 	results.sort((a, b) => a.totalScore - b.totalScore);
-	return results.map((r) => r.item);   
+	return results.map((r) => r.item);
 }

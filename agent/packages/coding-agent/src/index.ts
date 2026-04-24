@@ -1,7 +1,7 @@
 // Core session management
 
 // Config paths
-export { getAgentDir, VERSION } from "./config.js";   
+export { getAgentDir, VERSION } from "./config.js";
 export {
 	AgentSession,
 	type AgentSessionConfig,
@@ -9,26 +9,21 @@ export {
 	type AgentSessionEventListener,
 	type ModelCycleResult,
 	type ParsedSkillBlock,
-
 	type PromptOptions,
 	parseSkillBlock,
-
 	type SessionStats,
 } from "./core/agent-session.js";
 // Auth and model registry
 export {
 	type ApiKeyCredential,
 	type AuthCredential,
-
 	AuthStorage,
-	type AuthStorageBackend,  
-	FileAuthStorageBackend,  
-
-	InMemoryAuthStorageBackend, 
-	type OAuthCredential,  
+	type AuthStorageBackend,
+	FileAuthStorageBackend,
+	InMemoryAuthStorageBackend,
+	type OAuthCredential,
 } from "./core/auth-storage.js";
 // Compaction
-
 export {
 	type BranchPreparation,
 	type BranchSummaryResult,
@@ -36,7 +31,7 @@ export {
 	type CompactionResult,
 	type CutPointResult,
 	calculateContextTokens,
-	collectEntriesForBranchSummary, 
+	collectEntriesForBranchSummary,
 	compact,
 	DEFAULT_COMPACTION_SETTINGS,
 	estimateTokens,
@@ -44,26 +39,21 @@ export {
 	findCutPoint,
 	findTurnStartIndex,
 	type GenerateBranchSummaryOptions,
-
 	generateBranchSummary,
 	generateSummary,
-
 	getLastAssistantUsage,
 	prepareBranchEntries,
 	serializeConversation,
 	shouldCompact,
-
 } from "./core/compaction/index.js";
-export { createEventBus, type EventBus, type EventBusController } from "./core/event-bus.js"; 
+export { createEventBus, type EventBus, type EventBusController } from "./core/event-bus.js";
 // Extension system
 export type {
 	AgentEndEvent,
-
 	AgentStartEvent,
 	AgentToolResult,
 	AgentToolUpdateCallback,
 	AppKeybinding,
-
 	BashToolCallEvent,
 	BeforeAgentStartEvent,
 	BeforeProviderRequestEvent,
@@ -71,7 +61,6 @@ export type {
 	CompactOptions,
 	ContextEvent,
 	ContextUsage,
-
 	CustomToolCallEvent,
 	EditToolCallEvent,
 	ExecOptions,
@@ -92,7 +81,6 @@ export type {
 	ExtensionShortcut,
 	ExtensionUIContext,
 	ExtensionUIDialogOptions,
-
 	ExtensionWidgetOptions,
 	FindToolCallEvent,
 	GrepToolCallEvent,
@@ -102,7 +90,7 @@ export type {
 	KeybindingsManager,
 	LoadExtensionsResult,
 	LsToolCallEvent,
-	MessageRenderer, 
+	MessageRenderer,
 	MessageRenderOptions,
 	ProviderConfig,
 	ProviderModelConfig,
@@ -112,12 +100,10 @@ export type {
 	ResolvedCommand,
 	SessionBeforeCompactEvent,
 	SessionBeforeForkEvent,
-
 	SessionBeforeSwitchEvent,
 	SessionBeforeTreeEvent,
 	SessionCompactEvent,
 	SessionShutdownEvent,
-
 	SessionStartEvent,
 	SessionTreeEvent,
 	SlashCommandInfo,
@@ -127,14 +113,13 @@ export type {
 	ToolCallEvent,
 	ToolCallEventResult,
 	ToolDefinition,
-	ToolInfo, 
+	ToolInfo,
 	ToolRenderResultOptions,
 	ToolResultEvent,
-
 	TurnEndEvent,
 	TurnStartEvent,
 	UserBashEvent,
-	UserBashEventResult,  
+	UserBashEventResult,
 	WidgetPlacement,
 	WriteToolCallEvent,
 } from "./core/extensions/index.js";
@@ -153,7 +138,7 @@ export {
 	wrapRegisteredTool,
 	wrapRegisteredTools,
 } from "./core/extensions/index.js";
-// Footer data provider (git branch + extension statuses - data not otherwise available to extensions) 
+// Footer data provider (git branch + extension statuses - data not otherwise available to extensions)
 export type { ReadonlyFooterDataProvider } from "./core/footer-data-provider.js";
 export { convertToLlm } from "./core/messages.js";
 export { ModelRegistry } from "./core/model-registry.js";
@@ -161,12 +146,10 @@ export type {
 	PackageManager,
 	PathMetadata,
 	ProgressCallback,
-	ProgressEvent,  
-	ResolvedPaths,   
-
+	ProgressEvent,
+	ResolvedPaths,
 	ResolvedResource,
-
-} from "./core/package-manager.js";  
+} from "./core/package-manager.js";
 export { DefaultPackageManager } from "./core/package-manager.js";
 export type { ResourceCollision, ResourceDiagnostic, ResourceLoader } from "./core/resource-loader.js";
 export { DefaultResourceLoader } from "./core/resource-loader.js";
@@ -174,7 +157,7 @@ export { DefaultResourceLoader } from "./core/resource-loader.js";
 export {
 	type AgentSessionRuntimeBootstrap,
 	AgentSessionRuntimeHost,
-	type CreateAgentSessionOptions, 
+	type CreateAgentSessionOptions,
 	type CreateAgentSessionResult,
 	type CreateAgentSessionRuntimeOptions,
 	// Factory
@@ -188,13 +171,11 @@ export {
 	createGrepTool,
 	createLsTool,
 	createReadOnlyTools,
-
 	createReadTool,
-	createWriteTool, 
+	createWriteTool,
 	type PromptTemplate,
 	// Pre-built tools (use process.cwd())
-	readOnlyTools,   
-
+	readOnlyTools,
 } from "./core/sdk.js";
 export {
 	type BranchSummaryEntry,
@@ -202,22 +183,19 @@ export {
 	type CompactionEntry,
 	CURRENT_SESSION_VERSION,
 	type CustomEntry,
-	type CustomMessageEntry,   
+	type CustomMessageEntry,
 	type FileEntry,
 	getLatestCompactionEntry,
 	type ModelChangeEntry,
 	migrateSessionEntries,
-	type NewSessionOptions, 
+	type NewSessionOptions,
 	parseSessionEntries,
-
-	type SessionContext,   
+	type SessionContext,
 	type SessionEntry,
 	type SessionEntryBase,
 	type SessionHeader,
-	type SessionInfo, 
-
-	type SessionInfoEntry,  
-
+	type SessionInfo,
+	type SessionInfoEntry,
 	SessionManager,
 	type SessionMessageEntry,
 	type ThinkingLevelChangeEntry,
@@ -226,31 +204,25 @@ export {
 	type CompactionSettings,
 	type ImageSettings,
 	type PackageSource,
-	type RetrySettings,  
+	type RetrySettings,
 	SettingsManager,
-
 } from "./core/settings-manager.js";
-
 // Skills
 export {
-	formatSkillsForPrompt, 
-
+	formatSkillsForPrompt,
 	type LoadSkillsFromDirOptions,
-
 	type LoadSkillsResult,
 	loadSkills,
 	loadSkillsFromDir,
 	type Skill,
 	type SkillFrontmatter,
 } from "./core/skills.js";
-export { createSyntheticSourceInfo } from "./core/source-info.js";   
-// Tools   
-
+export { createSyntheticSourceInfo } from "./core/source-info.js";
+// Tools
 export {
 	type BashOperations,
 	type BashSpawnContext,
 	type BashSpawnHook,
-
 	type BashToolDetails,
 	type BashToolInput,
 	type BashToolOptions,
@@ -260,7 +232,6 @@ export {
 	createBashToolDefinition,
 	createEditToolDefinition,
 	createFindToolDefinition,
-
 	createGrepToolDefinition,
 	createLocalBashOperations,
 	createLsToolDefinition,
@@ -270,15 +241,12 @@ export {
 	DEFAULT_MAX_LINES,
 	type EditOperations,
 	type EditToolDetails,
-
 	type EditToolInput,
 	type EditToolOptions,
-	editTool,  
-
+	editTool,
 	editToolDefinition,
-	type FindOperations, 
+	type FindOperations,
 	type FindToolDetails,
-
 	type FindToolInput,
 	type FindToolOptions,
 	findTool,
@@ -291,19 +259,18 @@ export {
 	grepTool,
 	grepToolDefinition,
 	type LsOperations,
-	type LsToolDetails,   
+	type LsToolDetails,
 	type LsToolInput,
 	type LsToolOptions,
 	lsTool,
 	lsToolDefinition,
 	type ReadOperations,
 	type ReadToolDetails,
-	type ReadToolInput, 
+	type ReadToolInput,
 	type ReadToolOptions,
 	readTool,
 	readToolDefinition,
-	type ToolsOptions,   
-
+	type ToolsOptions,
 	type TruncationOptions,
 	type TruncationResult,
 	truncateHead,
@@ -311,34 +278,29 @@ export {
 	truncateTail,
 	type WriteOperations,
 	type WriteToolInput,
-
 	type WriteToolOptions,
 	withFileMutationQueue,
 	writeTool,
 	writeToolDefinition,
 } from "./core/tools/index.js";
 // Main entry point
-
 export { main } from "./main.js";
-// Run modes for programmatic SDK usage  
+// Run modes for programmatic SDK usage
 export {
-	InteractiveMode,  
+	InteractiveMode,
 	type InteractiveModeOptions,
-	type PrintModeOptions,  
-	runPrintMode,  
-
+	type PrintModeOptions,
+	runPrintMode,
 	runRpcMode,
 } from "./modes/index.js";
 // UI components for extensions
 export {
-
 	ArminComponent,
 	AssistantMessageComponent,
 	BashExecutionComponent,
-	BorderedLoader,   
-
+	BorderedLoader,
 	BranchSummaryMessageComponent,
-	CompactionSummaryMessageComponent, 
+	CompactionSummaryMessageComponent,
 	CustomEditor,
 	CustomMessageComponent,
 	DynamicBorder,
@@ -349,50 +311,40 @@ export {
 	keyHint,
 	keyText,
 	LoginDialogComponent,
-
 	ModelSelectorComponent,
 	OAuthSelectorComponent,
 	type RenderDiffOptions,
-
 	rawKeyHint,
 	renderDiff,
 	SessionSelectorComponent,
-	type SettingsCallbacks,  
+	type SettingsCallbacks,
 	type SettingsConfig,
 	SettingsSelectorComponent,
 	ShowImagesSelectorComponent,
 	SkillInvocationMessageComponent,
 	ThemeSelectorComponent,
-
 	ThinkingSelectorComponent,
 	ToolExecutionComponent,
-	type ToolExecutionOptions, 
+	type ToolExecutionOptions,
 	TreeSelectorComponent,
 	truncateToVisualLines,
-
 	UserMessageComponent,
 	UserMessageSelectorComponent,
-
 	type VisualTruncateResult,
 } from "./modes/interactive/components/index.js";
-
 // Theme utilities for custom tools and extensions
 export {
 	getLanguageFromPath,
-
 	getMarkdownTheme,
-
 	getSelectListTheme,
-	getSettingsListTheme,   
-	highlightCode,  
+	getSettingsListTheme,
+	highlightCode,
 	initTheme,
 	Theme,
-	type ThemeColor, 
+	type ThemeColor,
 } from "./modes/interactive/theme/theme.js";
 // Clipboard utilities
-export { copyToClipboard } from "./utils/clipboard.js";   
-
-export { parseFrontmatter, stripFrontmatter } from "./utils/frontmatter.js";  
-// Shell utilities  
+export { copyToClipboard } from "./utils/clipboard.js";
+export { parseFrontmatter, stripFrontmatter } from "./utils/frontmatter.js";
+// Shell utilities
 export { getShellConfig } from "./utils/shell.js";
-

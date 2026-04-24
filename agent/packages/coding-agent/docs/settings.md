@@ -1,6 +1,6 @@
 # Settings
 
-Pi uses JSON settings files with project settings overriding global settings.  
+Pi uses JSON settings files with project settings overriding global settings.
 
 | Location | Scope |
 |----------|-------|
@@ -16,40 +16,35 @@ Edit directly or use `/settings` for common options.
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `defaultProvider` | string | - | Default provider (e.g., `"anthropic"`, `"openai"`) |
-| `defaultModel` | string | - | Default model ID |  
+| `defaultModel` | string | - | Default model ID |
 | `defaultThinkingLevel` | string | - | `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"` |
 | `hideThinkingBlock` | boolean | `false` | Hide thinking blocks in output |
 | `thinkingBudgets` | object | - | Custom token budgets per thinking level |
 
 #### thinkingBudgets
 
-```json 
-{   
+```json
+{
   "thinkingBudgets": {
     "minimal": 1024,
     "low": 4096,
     "medium": 10240,
-    "high": 32768  
-
+    "high": 32768
   }
 }
-
 ```
 
-### UI & Display   
+### UI & Display
 
 | Setting | Type | Default | Description |
-
 |---------|------|---------|-------------|
-| `theme` | string | `"dark"` | Theme name (`"dark"`, `"light"`, or custom) | 
+| `theme` | string | `"dark"` | Theme name (`"dark"`, `"light"`, or custom) |
 | `quietStartup` | boolean | `false` | Hide startup header |
 | `collapseChangelog` | boolean | `false` | Show condensed changelog after updates |
 | `doubleEscapeAction` | string | `"tree"` | Action for double-escape: `"tree"`, `"fork"`, or `"none"` |
 | `treeFilterMode` | string | `"default"` | Default filter for `/tree`: `"default"`, `"no-tools"`, `"user-only"`, `"labeled-only"`, `"all"` |
 | `editorPaddingX` | number | `0` | Horizontal padding for input editor (0-3) |
-
 | `autocompleteMaxVisible` | number | `5` | Max visible items in autocomplete dropdown (3-20) |
-
 | `showHardwareCursor` | boolean | `false` | Show terminal cursor |
 
 ### Compaction
@@ -61,7 +56,7 @@ Edit directly or use `/settings` for common options.
 | `compaction.keepRecentTokens` | number | `20000` | Recent tokens to keep (not summarized) |
 
 ```json
-{   
+{
   "compaction": {
     "enabled": true,
     "reserveTokens": 16384,
@@ -70,7 +65,7 @@ Edit directly or use `/settings` for common options.
 }
 ```
 
-### Branch Summary   
+### Branch Summary
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -80,12 +75,11 @@ Edit directly or use `/settings` for common options.
 ### Retry
 
 | Setting | Type | Default | Description |
-
 |---------|------|---------|-------------|
 | `retry.enabled` | boolean | `true` | Enable automatic retry on transient errors |
 | `retry.maxRetries` | number | `3` | Maximum retry attempts |
 | `retry.baseDelayMs` | number | `2000` | Base delay for exponential backoff (2s, 4s, 8s) |
-| `retry.maxDelayMs` | number | `60000` | Max server-requested delay before failing (60s) |   
+| `retry.maxDelayMs` | number | `60000` | Max server-requested delay before failing (60s) |
 
 When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's "quota will reset after 5h"), the request fails immediately with an informative error instead of waiting silently. Set to `0` to disable the cap.
 
@@ -93,7 +87,6 @@ When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's 
 {
   "retry": {
     "enabled": true,
-
     "maxRetries": 3,
     "baseDelayMs": 2000,
     "maxDelayMs": 60000
@@ -106,15 +99,15 @@ When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `steeringMode` | string | `"one-at-a-time"` | How steering messages are sent: `"all"` or `"one-at-a-time"` |
-| `followUpMode` | string | `"one-at-a-time"` | How follow-up messages are sent: `"all"` or `"one-at-a-time"` |   
+| `followUpMode` | string | `"one-at-a-time"` | How follow-up messages are sent: `"all"` or `"one-at-a-time"` |
 | `transport` | string | `"sse"` | Preferred transport for providers that support multiple transports: `"sse"`, `"websocket"`, or `"auto"` |
 
-### Terminal & Images  
+### Terminal & Images
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `terminal.showImages` | boolean | `true` | Show images in terminal (if supported) |
-| `terminal.clearOnShrink` | boolean | `false` | Clear empty rows when content shrinks (can cause flicker) |  
+| `terminal.clearOnShrink` | boolean | `false` | Clear empty rows when content shrinks (can cause flicker) |
 | `images.autoResize` | boolean | `true` | Resize images to 2000x2000 max |
 | `images.blockImages` | boolean | `false` | Block all images from being sent to LLM |
 
@@ -122,12 +115,11 @@ When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's 
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-
 | `shellPath` | string | - | Custom shell path (e.g., for Cygwin on Windows) |
 | `shellCommandPrefix` | string | - | Prefix for every bash command (e.g., `"shopt -s expand_aliases"`) |
 | `npmCommand` | string[] | - | Command argv used for npm package lookup/install operations (e.g., `["mise", "exec", "node@20", "--", "npm"]`) |
 
-```json 
+```json
 {
   "npmCommand": ["mise", "exec", "node@20", "--", "npm"]
 }
@@ -139,7 +131,7 @@ When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's 
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `sessionDir` | string | - | Directory where session files are stored. Accepts absolute or relative paths. |   
+| `sessionDir` | string | - | Directory where session files are stored. Accepts absolute or relative paths. |
 
 ```json
 { "sessionDir": ".pi/sessions" }
@@ -147,9 +139,9 @@ When a provider requests a retry delay longer than `maxDelayMs` (e.g., Google's 
 
 When multiple sources specify a session directory, `--session-dir` CLI flag takes precedence, then `sessionDir` in settings.json, then extension hooks.
 
-### Model Cycling  
+### Model Cycling
 
-| Setting | Type | Default | Description |  
+| Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `enabledModels` | string[] | - | Model patterns for Ctrl+P cycling (same format as `--models` CLI flag) |
 
@@ -157,7 +149,7 @@ When multiple sources specify a session directory, `--session-dir` CLI flag take
 {
   "enabledModels": ["claude-*", "gpt-4o", "gemini-2*"]
 }
-``` 
+```
 
 ### Markdown
 
@@ -177,13 +169,12 @@ Paths in `~/.pi/agent/settings.json` resolve relative to `~/.pi/agent`. Paths in
 | `extensions` | string[] | `[]` | Local extension file paths or directories |
 | `skills` | string[] | `[]` | Local skill file paths or directories |
 | `prompts` | string[] | `[]` | Local prompt template paths or directories |
-| `themes` | string[] | `[]` | Local theme file paths or directories |   
-
+| `themes` | string[] | `[]` | Local theme file paths or directories |
 | `enableSkillCommands` | boolean | `true` | Register skills as `/skill:name` commands |
 
 Arrays support glob patterns and exclusions. Use `!pattern` to exclude. Use `+path` to force-include an exact path and `-path` to force-exclude an exact path.
 
-#### packages  
+#### packages
 
 String form loads all resources from a package:
 
@@ -191,18 +182,16 @@ String form loads all resources from a package:
 {
   "packages": ["pi-skills", "@org/my-extension"]
 }
-``` 
+```
 
 Object form filters which resources to load:
 
 ```json
-
 {
-
   "packages": [
     {
       "source": "pi-skills",
-      "skills": ["brave-search", "transcribe"],  
+      "skills": ["brave-search", "transcribe"],
       "extensions": []
     }
   ]
@@ -214,7 +203,7 @@ See [packages.md](packages.md) for package management details.
 ## Example
 
 ```json
-{  
+{
   "defaultProvider": "anthropic",
   "defaultModel": "claude-sonnet-4-20250514",
   "defaultThinkingLevel": "medium",
@@ -242,8 +231,7 @@ Project settings (`.pi/settings.json`) override global settings. Nested objects 
 {
   "theme": "dark",
   "compaction": { "enabled": true, "reserveTokens": 16384 }
-
-}   
+}
 
 // .pi/settings.json (project)
 {
@@ -252,11 +240,7 @@ Project settings (`.pi/settings.json`) override global settings. Nested objects 
 
 // Result
 {
-
   "theme": "dark",
-
   "compaction": { "enabled": true, "reserveTokens": 8192 }
 }
-
 ```
-

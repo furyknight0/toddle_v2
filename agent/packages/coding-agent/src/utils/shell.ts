@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"; 
+import { existsSync } from "node:fs";
 import { delimiter } from "node:path";
 import { spawn, spawnSync } from "child_process";
 import { getBinDir, getSettingsPath } from "../config.js";
@@ -9,7 +9,6 @@ let cachedShellConfig: { shell: string; args: string[] } | null = null;
 /**
  * Find bash executable on PATH (cross-platform)
  */
-
 function findBashOnPath(): string | null {
 	if (process.platform === "win32") {
 		// Windows: Use 'where' and verify file exists (where can return non-existent paths)
@@ -20,26 +19,23 @@ function findBashOnPath(): string | null {
 				if (firstMatch && existsSync(firstMatch)) {
 					return firstMatch;
 				}
-
 			}
 		} catch {
 			// Ignore errors
-		}   
-		return null; 
-
+		}
+		return null;
 	}
 
-	// Unix: Use 'which' and trust its output (handles Termux and special filesystems) 
-	try { 
+	// Unix: Use 'which' and trust its output (handles Termux and special filesystems)
+	try {
 		const result = spawnSync("which", ["bash"], { encoding: "utf-8", timeout: 5000 });
-
 		if (result.status === 0 && result.stdout) {
 			const firstMatch = result.stdout.trim().split(/\r?\n/)[0];
-			if (firstMatch) { 
+			if (firstMatch) {
 				return firstMatch;
 			}
 		}
-	} catch {  
+	} catch {
 		// Ignore errors
 	}
 	return null;
@@ -60,23 +56,21 @@ export function getShellConfig(): { shell: string; args: string[] } {
 	const settings = SettingsManager.create();
 	const customShellPath = settings.getShellPath();
 
-	// 1. Check user-specified shell path   
+	// 1. Check user-specified shell path
 	if (customShellPath) {
-		if (existsSync(customShellPath)) {   
+		if (existsSync(customShellPath)) {
 			cachedShellConfig = { shell: customShellPath, args: ["-c"] };
-
 			return cachedShellConfig;
 		}
 		throw new Error(
 			`Custom shell path not found: ${customShellPath}\nPlease update shellPath in ${getSettingsPath()}`,
 		);
-
 	}
 
 	if (process.platform === "win32") {
 		// 2. Try Git Bash in known locations
-		const paths: string[] = [];   
-		const programFiles = process.env.ProgramFiles;  
+		const paths: string[] = [];
+		const programFiles = process.env.ProgramFiles;
 		if (programFiles) {
 			paths.push(`${programFiles}\\Git\\bin\\bash.exe`);
 		}
@@ -89,7 +83,6 @@ export function getShellConfig(): { shell: string; args: string[] } {
 			if (existsSync(path)) {
 				cachedShellConfig = { shell: path, args: ["-c"] };
 				return cachedShellConfig;
-
 			}
 		}
 
@@ -101,8 +94,7 @@ export function getShellConfig(): { shell: string; args: string[] } {
 		}
 
 		throw new Error(
-			`No bash shell found. Options:\n` + 
-
+			`No bash shell found. Options:\n` +
 				`  1. Install Git for Windows: https://git-scm.com/download/win\n` +
 				`  2. Add your bash to PATH (Cygwin, MSYS2, etc.)\n` +
 				`  3. Set shellPath in ${getSettingsPath()}\n\n` +
@@ -112,19 +104,18 @@ export function getShellConfig(): { shell: string; args: string[] } {
 
 	// Unix: try /bin/bash, then bash on PATH, then fallback to sh
 	if (existsSync("/bin/bash")) {
-		cachedShellConfig = { shell: "/bin/bash", args: ["-c"] }; 
+		cachedShellConfig = { shell: "/bin/bash", args: ["-c"] };
 		return cachedShellConfig;
 	}
 
 	const bashOnPath = findBashOnPath();
 	if (bashOnPath) {
 		cachedShellConfig = { shell: bashOnPath, args: ["-c"] };
-		return cachedShellConfig;  
-	}  
+		return cachedShellConfig;
+	}
 
 	cachedShellConfig = { shell: "sh", args: ["-c"] };
 	return cachedShellConfig;
-
 }
 
 export function getShellEnv(): NodeJS.ProcessEnv {
@@ -136,11 +127,9 @@ export function getShellEnv(): NodeJS.ProcessEnv {
 	const updatedPath = hasBinDir ? currentPath : [binDir, currentPath].filter(Boolean).join(delimiter);
 
 	return {
-
 		...process.env,
 		[pathKey]: updatedPath,
 	};
-
 }
 
 /**
@@ -148,10 +137,8 @@ export function getShellEnv(): NodeJS.ProcessEnv {
  * Removes characters that crash string-width or cause display issues:
  * - Control characters (except tab, newline, carriage return)
  * - Lone surrogates
-
  * - Unicode Format characters (crash string-width due to a bug)
  * - Characters with undefined code points
-
  */
 export function sanitizeBinaryOutput(str: string): string {
 	// Use Array.from to properly iterate over code points (not code units)
@@ -159,10 +146,8 @@ export function sanitizeBinaryOutput(str: string): string {
 	// codePointAt() might return undefined
 	return Array.from(str)
 		.filter((char) => {
-
 			// Filter out characters that cause string-width to crash
 			// This includes:
-
 			// - Unicode format characters
 			// - Lone surrogates (already filtered by Array.from)
 			// - Control chars except \t \n \r
@@ -171,7 +156,6 @@ export function sanitizeBinaryOutput(str: string): string {
 			const code = char.codePointAt(0);
 
 			// Skip if code point is undefined (edge case with invalid strings)
-
 			if (code === undefined) return false;
 
 			// Allow tab, newline, carriage return
@@ -186,14 +170,12 @@ export function sanitizeBinaryOutput(str: string): string {
 			return true;
 		})
 		.join("");
-
 }
 
 /**
  * Kill a process and all its children (cross-platform)
- */ 
+ */
 export function killProcessTree(pid: number): void {
-
 	if (process.platform === "win32") {
 		// Use taskkill on Windows to kill process tree
 		try {
@@ -204,11 +186,9 @@ export function killProcessTree(pid: number): void {
 		} catch {
 			// Ignore errors if taskkill fails
 		}
-
 	} else {
 		// Use SIGKILL on Unix/Linux/Mac
 		try {
-
 			process.kill(-pid, "SIGKILL");
 		} catch {
 			// Fallback to killing just the child if process group kill fails
@@ -217,8 +197,6 @@ export function killProcessTree(pid: number): void {
 			} catch {
 				// Process already dead
 			}
-
 		}
 	}
 }
-

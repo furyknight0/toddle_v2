@@ -1,19 +1,17 @@
 import type { AgentTool } from "@mariozechner/pi-agent-core";
 import { Container, Text } from "@mariozechner/pi-tui";
-import { type Static, Type } from "@sinclair/typebox";   
+import { type Static, Type } from "@sinclair/typebox";
 import { constants } from "fs";
 import { access as fsAccess, readFile as fsReadFile, writeFile as fsWriteFile } from "fs/promises";
 import { renderDiff } from "../../modes/interactive/components/diff.js";
 import type { ToolDefinition } from "../extensions/types.js";
 import {
-
 	applyEditsToNormalizedContent,
 	detectLineEnding,
 	type Edit,
 	generateDiffString,
 	normalizeToLF,
 	restoreLineEndings,
-
 	stripBom,
 } from "./edit-diff.js";
 import { withFileMutationQueue } from "./file-mutation-queue.js";
@@ -37,26 +35,22 @@ const replaceEditSchema = Type.Object(
 const editSchema = Type.Object(
 	{
 		path: Type.String({ description: "Path to the file to edit (relative or absolute)" }),
-
 		edits: Type.Array(replaceEditSchema, {
-
 			description:
 				"One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
 		}),
 	},
 	{ additionalProperties: false },
-
 );
 
-export type EditToolInput = Static<typeof editSchema>; 
+export type EditToolInput = Static<typeof editSchema>;
 type LegacyEditToolInput = EditToolInput & {
 	oldText?: unknown;
-	newText?: unknown;  
-
+	newText?: unknown;
 };
 
 export interface EditToolDetails {
-	/** Unified diff of the changes made */ 
+	/** Unified diff of the changes made */
 	diff: string;
 	/** Line number of the first change in the new file (for editor navigation) */
 	firstChangedLine?: number;
@@ -106,7 +100,6 @@ function validateEditInput(input: EditToolInput): { path: string; edits: Edit[] 
 	if (!Array.isArray(input.edits) || input.edits.length === 0) {
 		throw new Error("Edit tool input is invalid. edits must contain at least one replacement.");
 	}
-
 	return { path: input.path, edits: input.edits };
 }
 
@@ -121,7 +114,7 @@ type RenderableEditArgs = {
 function formatEditCall(
 	args: RenderableEditArgs | undefined,
 	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
-): string { 
+): string {
 	const invalidArg = invalidArgText(theme);
 	const rawPath = str(args?.file_path ?? args?.path);
 	const path = rawPath !== null ? shortenPath(rawPath) : null;
@@ -133,9 +126,7 @@ function formatEditResult(
 	args: RenderableEditArgs | undefined,
 	result: {
 		content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
-
 		details?: EditToolDetails;
-
 	},
 	theme: typeof import("../../modes/interactive/theme/theme.js").theme,
 	isError: boolean,
@@ -147,10 +138,9 @@ function formatEditResult(
 			.map((c) => c.text || "")
 			.join("\n");
 		if (!errorText) {
-
 			return undefined;
 		}
-		return `\n${theme.fg("error", errorText)}`;  
+		return `\n${theme.fg("error", errorText)}`;
 	}
 
 	const resultDiff = result.details?.diff;
@@ -161,30 +151,26 @@ function formatEditResult(
 }
 
 export function createEditToolDefinition(
-	cwd: string,   
+	cwd: string,
 	options?: EditToolOptions,
-
 ): ToolDefinition<typeof editSchema, EditToolDetails | undefined, EditRenderState> {
 	const ops = options?.operations ?? defaultEditOperations;
-	return { 
+	return {
 		name: "edit",
 		label: "edit",
 		description:
-
 			"Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
 		promptSnippet:
 			"Make precise file edits with exact text replacement, including multiple disjoint edits in one call",
 		promptGuidelines: [
-			"Use edit for precise changes (edits[].oldText must match exactly)",  
+			"Use edit for precise changes (edits[].oldText must match exactly)",
 			"When changing multiple separate locations in one file, use one edit call with multiple entries in edits[] instead of multiple edit calls",
 			"Each edits[].oldText is matched against the original file, not after earlier edits are applied. Do not emit overlapping or nested edits. Merge nearby changes into one edit.",
-
-			"Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.", 
+			"Keep edits[].oldText as small as possible while still being unique in the file. Do not pad with large unchanged regions.",
 		],
 		parameters: editSchema,
 		prepareArguments: prepareEditArguments,
-		async execute(_toolCallId, input: EditToolInput, signal?: AbortSignal, _onUpdate?, _ctx?) { 
-
+		async execute(_toolCallId, input: EditToolInput, signal?: AbortSignal, _onUpdate?, _ctx?) {
 			const { path, edits } = validateEditInput(input);
 			const absolutePath = resolveToCwd(path, cwd);
 
@@ -192,10 +178,9 @@ export function createEditToolDefinition(
 				absolutePath,
 				() =>
 					new Promise<{
-
 						content: Array<{ type: "text"; text: string }>;
 						details: EditToolDetails | undefined;
-					}>((resolve, reject) => {  
+					}>((resolve, reject) => {
 						// Check if already aborted.
 						if (signal?.aborted) {
 							reject(new Error("Operation aborted"));
@@ -205,9 +190,7 @@ export function createEditToolDefinition(
 						let aborted = false;
 
 						// Set up abort handler.
-
 						const onAbort = () => {
-
 							aborted = true;
 							reject(new Error("Operation aborted"));
 						};
@@ -217,44 +200,37 @@ export function createEditToolDefinition(
 						}
 
 						// Perform the edit operation.
-
 						void (async () => {
 							try {
-								// Check if file exists.  
+								// Check if file exists.
 								try {
 									await ops.access(absolutePath);
-
 								} catch {
 									if (signal) {
 										signal.removeEventListener("abort", onAbort);
 									}
 									reject(new Error(`File not found: ${path}`));
 									return;
-								}   
+								}
 
 								// Check if aborted before reading.
-
 								if (aborted) {
-									return;   
+									return;
 								}
 
 								// Read the file.
 								const buffer = await ops.readFile(absolutePath);
-
 								const rawContent = buffer.toString("utf-8");
 
 								// Check if aborted after reading.
 								if (aborted) {
-									return; 
-
+									return;
 								}
 
 								// Strip BOM before matching. The model will not include an invisible BOM in oldText.
-
 								const { bom, text: content } = stripBom(rawContent);
-								const originalEnding = detectLineEnding(content); 
+								const originalEnding = detectLineEnding(content);
 								const normalizedContent = normalizeToLF(content);
-
 								const { baseContent, newContent } = applyEditsToNormalizedContent(
 									normalizedContent,
 									edits,
@@ -262,17 +238,14 @@ export function createEditToolDefinition(
 								);
 
 								// Check if aborted before writing.
-
 								if (aborted) {
-									return;  
+									return;
 								}
 
 								const finalContent = bom + restoreLineEndings(newContent, originalEnding);
-
 								await ops.writeFile(absolutePath, finalContent);
 
 								// Check if aborted after writing.
-
 								if (aborted) {
 									return;
 								}
@@ -285,19 +258,16 @@ export function createEditToolDefinition(
 								const diffResult = generateDiffString(baseContent, newContent);
 								resolve({
 									content: [
-										{  
+										{
 											type: "text",
-
 											text: `Successfully replaced ${edits.length} block(s) in ${path}.`,
 										},
-
 									],
 									details: { diff: diffResult.diff, firstChangedLine: diffResult.firstChangedLine },
 								});
-							} catch (error: unknown) {   
+							} catch (error: unknown) {
 								// Clean up abort handler.
 								if (signal) {
-
 									signal.removeEventListener("abort", onAbort);
 								}
 
@@ -310,20 +280,19 @@ export function createEditToolDefinition(
 			);
 		},
 		renderCall(args, theme, context) {
-			const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);   
+			const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
 			text.setText(formatEditCall(args, theme));
 			return text;
 		},
-
-		renderResult(result, _options, theme, context) { 
-			const output = formatEditResult(context.args, result as any, theme, context.isError);  
+		renderResult(result, _options, theme, context) {
+			const output = formatEditResult(context.args, result as any, theme, context.isError);
 			if (!output) {
 				const component = (context.lastComponent as Container | undefined) ?? new Container();
 				component.clear();
 				return component;
 			}
 			const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
-			text.setText(output);   
+			text.setText(output);
 			return text;
 		},
 	};

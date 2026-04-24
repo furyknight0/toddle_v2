@@ -8,18 +8,15 @@
  * surrogates and will NOT be affected by this function.
  *
  * @param text - The text to sanitize
- * @returns The sanitized text with unpaired surrogates removed  
-
+ * @returns The sanitized text with unpaired surrogates removed
  *
  * @example
- * // Valid emoji (properly paired surrogates) are preserved 
+ * // Valid emoji (properly paired surrogates) are preserved
  * sanitizeSurrogates("Hello 🙈 World") // => "Hello 🙈 World"
-
- *  
+ *
  * // Unpaired high surrogate is removed
  * const unpaired = String.fromCharCode(0xD83D); // high surrogate without low
  * sanitizeSurrogates(`Text ${unpaired} here`) // => "Text  here"
-
  */
 export function sanitizeSurrogates(text: string): string {
 	// Replace unpaired high surrogates (0xD800-0xDBFF not followed by low surrogate)

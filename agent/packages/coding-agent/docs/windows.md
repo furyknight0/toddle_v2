@@ -8,9 +8,9 @@ Pi requires a bash shell on Windows. Checked locations (in order):
 
 For most users, [Git for Windows](https://git-scm.com/download/win) is sufficient.
 
-## Custom Shell Path 
+## Custom Shell Path
 
-```json  
+```json
 {
   "shellPath": "C:\\cygwin64\\bin\\bash.exe"
 }

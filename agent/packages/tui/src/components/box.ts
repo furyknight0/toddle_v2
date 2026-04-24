@@ -4,7 +4,6 @@ import { applyBackgroundToLine, visibleWidth } from "../utils.js";
 type RenderCache = {
 	childLines: string[];
 	width: number;
-
 	bgSample: string | undefined;
 	lines: string[];
 };
@@ -12,9 +11,8 @@ type RenderCache = {
 /**
  * Box component - a container that applies padding and background to all children
  */
-export class Box implements Component {   
+export class Box implements Component {
 	children: Component[] = [];
-
 	private paddingX: number;
 	private paddingY: number;
 	private bgFn?: (text: string) => string;
@@ -25,42 +23,38 @@ export class Box implements Component {
 	constructor(paddingX = 1, paddingY = 1, bgFn?: (text: string) => string) {
 		this.paddingX = paddingX;
 		this.paddingY = paddingY;
-		this.bgFn = bgFn;  
+		this.bgFn = bgFn;
 	}
 
 	addChild(component: Component): void {
-		this.children.push(component);   
+		this.children.push(component);
 		this.invalidateCache();
 	}
 
 	removeChild(component: Component): void {
 		const index = this.children.indexOf(component);
 		if (index !== -1) {
-
 			this.children.splice(index, 1);
-
 			this.invalidateCache();
 		}
 	}
 
 	clear(): void {
 		this.children = [];
-		this.invalidateCache();  
+		this.invalidateCache();
 	}
 
 	setBgFn(bgFn?: (text: string) => string): void {
 		this.bgFn = bgFn;
 		// Don't invalidate here - we'll detect bgFn changes by sampling output
-
 	}
 
 	private invalidateCache(): void {
 		this.cache = undefined;
 	}
 
-	private matchCache(width: number, childLines: string[], bgSample: string | undefined): boolean {  
+	private matchCache(width: number, childLines: string[], bgSample: string | undefined): boolean {
 		const cache = this.cache;
-
 		return (
 			!!cache &&
 			cache.width === width &&
@@ -71,12 +65,10 @@ export class Box implements Component {
 	}
 
 	invalidate(): void {
-		this.invalidateCache();   
+		this.invalidateCache();
 		for (const child of this.children) {
 			child.invalidate?.();
-
 		}
-
 	}
 
 	render(width: number): string[] {
@@ -90,11 +82,9 @@ export class Box implements Component {
 		// Render all children
 		const childLines: string[] = [];
 		for (const child of this.children) {
-
 			const lines = child.render(contentWidth);
 			for (const line of lines) {
 				childLines.push(leftPad + line);
-
 			}
 		}
 
@@ -106,19 +96,16 @@ export class Box implements Component {
 		const bgSample = this.bgFn ? this.bgFn("test") : undefined;
 
 		// Check cache validity
-
 		if (this.matchCache(width, childLines, bgSample)) {
-			return this.cache!.lines; 
+			return this.cache!.lines;
 		}
 
 		// Apply background and padding
-
 		const result: string[] = [];
 
 		// Top padding
 		for (let i = 0; i < this.paddingY; i++) {
-			result.push(this.applyBg("", width));   
-
+			result.push(this.applyBg("", width));
 		}
 
 		// Content
@@ -129,13 +116,13 @@ export class Box implements Component {
 		// Bottom padding
 		for (let i = 0; i < this.paddingY; i++) {
 			result.push(this.applyBg("", width));
-		} 
+		}
 
 		// Update cache
 		this.cache = { childLines, width, bgSample, lines: result };
 
 		return result;
-	} 
+	}
 
 	private applyBg(line: string, width: number): string {
 		const visLen = visibleWidth(line);

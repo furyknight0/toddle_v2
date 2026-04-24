@@ -3,7 +3,6 @@
  * Uses different OAuth credentials than google-gemini-cli for access to additional models.
  *
  * NOTE: This module uses Node.js http.createServer for the OAuth callback.
-
  * It is only intended for CLI use, not browser environments.
  */
 
@@ -12,15 +11,15 @@ import { oauthErrorHtml, oauthSuccessHtml } from "./oauth-page.js";
 import { generatePKCE } from "./pkce.js";
 import type { OAuthCredentials, OAuthLoginCallbacks, OAuthProviderInterface } from "./types.js";
 
-type AntigravityCredentials = OAuthCredentials & {  
-	projectId: string;   
+type AntigravityCredentials = OAuthCredentials & {
+	projectId: string;
 };
 
 let _createServer: typeof import("node:http").createServer | null = null;
 let _httpImportPromise: Promise<void> | null = null;
-if (typeof process !== "undefined" && (process.versions?.node || process.versions?.bun)) {   
+if (typeof process !== "undefined" && (process.versions?.node || process.versions?.bun)) {
 	_httpImportPromise = import("node:http").then((m) => {
-		_createServer = m.createServer; 
+		_createServer = m.createServer;
 	});
 }
 
@@ -42,9 +41,9 @@ const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 // Fallback project ID when discovery fails
-const DEFAULT_PROJECT_ID = "rising-fact-p41fc";  
+const DEFAULT_PROJECT_ID = "rising-fact-p41fc";
 
-function requireClientCredentials(): void {  
+function requireClientCredentials(): void {
 	if (!CLIENT_ID || !CLIENT_SECRET) {
 		throw new Error(
 			"Google Antigravity OAuth requires TAU_GOOGLE_ANTIGRAVITY_CLIENT_ID and TAU_GOOGLE_ANTIGRAVITY_CLIENT_SECRET",
@@ -66,7 +65,7 @@ async function getNodeCreateServer(): Promise<typeof import("node:http").createS
 	if (_httpImportPromise) {
 		await _httpImportPromise;
 	}
-	if (_createServer) return _createServer; 
+	if (_createServer) return _createServer;
 	throw new Error("Antigravity OAuth is only available in Node.js environments");
 }
 
@@ -74,7 +73,7 @@ async function startCallbackServer(): Promise<CallbackServerInfo> {
 	const createServer = await getNodeCreateServer();
 
 	return new Promise((resolve, reject) => {
-		let settleWait: ((value: { code: string; state: string } | null) => void) | undefined;  
+		let settleWait: ((value: { code: string; state: string } | null) => void) | undefined;
 		const waitForCodePromise = new Promise<{ code: string; state: string } | null>((resolveWait) => {
 			let settled = false;
 			settleWait = (value) => {
@@ -89,9 +88,8 @@ async function startCallbackServer(): Promise<CallbackServerInfo> {
 
 			if (url.pathname === "/oauth-callback") {
 				const code = url.searchParams.get("code");
-				const state = url.searchParams.get("state"); 
-
-				const error = url.searchParams.get("error");  
+				const state = url.searchParams.get("state");
+				const error = url.searchParams.get("error");
 
 				if (error) {
 					res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
@@ -101,13 +99,11 @@ async function startCallbackServer(): Promise<CallbackServerInfo> {
 
 				if (code && state) {
 					res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-					res.end(oauthSuccessHtml("Google authentication completed. You can close this window."));   
+					res.end(oauthSuccessHtml("Google authentication completed. You can close this window."));
 					settleWait?.({ code, state });
 				} else {
-
 					res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
 					res.end(oauthErrorHtml("Missing code or state parameter."));
-
 				}
 			} else {
 				res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
@@ -116,25 +112,23 @@ async function startCallbackServer(): Promise<CallbackServerInfo> {
 		});
 
 		server.on("error", (err) => {
-
 			reject(err);
 		});
 
 		server.listen(51121, "127.0.0.1", () => {
-			resolve({   
+			resolve({
 				server,
 				cancelWait: () => {
 					settleWait?.(null);
-				},   
+				},
 				waitForCode: () => waitForCodePromise,
 			});
-		}); 
+		});
 	});
 }
 
 /**
- * Parse redirect URL to extract code and state 
-
+ * Parse redirect URL to extract code and state
  */
 function parseRedirectUrl(input: string): { code?: string; state?: string } {
 	const value = input.trim();
@@ -154,26 +148,23 @@ function parseRedirectUrl(input: string): { code?: string; state?: string } {
 
 interface LoadCodeAssistPayload {
 	cloudaicompanionProject?: string | { id?: string };
-	currentTier?: { id?: string };   
+	currentTier?: { id?: string };
 	allowedTiers?: Array<{ id?: string; isDefault?: boolean }>;
 }
 
 /**
  * Discover or provision a project for the user
  */
-
 async function discoverProject(accessToken: string, onProgress?: (message: string) => void): Promise<string> {
 	const headers = {
 		Authorization: `Bearer ${accessToken}`,
 		"Content-Type": "application/json",
 		"User-Agent": "google-api-nodejs-client/9.15.1",
-
-		"X-Goog-Api-Client": "google-cloud-sdk vscode_cloudshelleditor/0.1",  
+		"X-Goog-Api-Client": "google-cloud-sdk vscode_cloudshelleditor/0.1",
 		"Client-Metadata": JSON.stringify({
 			ideType: "IDE_UNSPECIFIED",
-			platform: "PLATFORM_UNSPECIFIED", 
-			pluginType: "GEMINI",   
-
+			platform: "PLATFORM_UNSPECIFIED",
+			pluginType: "GEMINI",
 		}),
 	};
 
@@ -187,11 +178,11 @@ async function discoverProject(accessToken: string, onProgress?: (message: strin
 			const loadResponse = await fetch(`${endpoint}/v1internal:loadCodeAssist`, {
 				method: "POST",
 				headers,
-				body: JSON.stringify({ 
+				body: JSON.stringify({
 					metadata: {
 						ideType: "IDE_UNSPECIFIED",
 						platform: "PLATFORM_UNSPECIFIED",
-						pluginType: "GEMINI",   
+						pluginType: "GEMINI",
 					},
 				}),
 			});
@@ -202,7 +193,7 @@ async function discoverProject(accessToken: string, onProgress?: (message: strin
 				// Handle both string and object formats
 				if (typeof data.cloudaicompanionProject === "string" && data.cloudaicompanionProject) {
 					return data.cloudaicompanionProject;
-				}   
+				}
 				if (
 					data.cloudaicompanionProject &&
 					typeof data.cloudaicompanionProject === "object" &&
@@ -210,7 +201,6 @@ async function discoverProject(accessToken: string, onProgress?: (message: strin
 				) {
 					return data.cloudaicompanionProject.id;
 				}
-
 			}
 		} catch {
 			// Try next endpoint
@@ -223,17 +213,14 @@ async function discoverProject(accessToken: string, onProgress?: (message: strin
 }
 
 /**
-
  * Get user email from the access token
  */
 async function getUserEmail(accessToken: string): Promise<string | undefined> {
 	try {
 		const response = await fetch("https://www.googleapis.com/oauth2/v1/userinfo?alt=json", {
-			headers: { 
-
+			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-
 		});
 
 		if (response.ok) {
@@ -257,22 +244,18 @@ export async function refreshAntigravityToken(refreshToken: string, projectId: s
 		body: new URLSearchParams({
 			client_id: CLIENT_ID,
 			client_secret: CLIENT_SECRET,
-
 			refresh_token: refreshToken,
 			grant_type: "refresh_token",
 		}),
 	});
 
-	if (!response.ok) {  
-
+	if (!response.ok) {
 		const error = await response.text();
 		throw new Error(`Antigravity token refresh failed: ${error}`);
 	}
 
 	const data = (await response.json()) as {
-
 		access_token: string;
-
 		expires_in: number;
 		refresh_token?: string;
 	};
@@ -281,12 +264,11 @@ export async function refreshAntigravityToken(refreshToken: string, projectId: s
 		refresh: data.refresh_token || refreshToken,
 		access: data.access_token,
 		expires: Date.now() + data.expires_in * 1000 - 5 * 60 * 1000,
-
 		projectId,
 	};
 }
 
-/**   
+/**
  * Login with Antigravity OAuth
  *
  * @param onAuth - Callback with URL and optional instructions
@@ -295,23 +277,21 @@ export async function refreshAntigravityToken(refreshToken: string, projectId: s
  *                            Races with browser callback - whichever completes first wins.
  */
 export async function loginAntigravity(
-	onAuth: (info: { url: string; instructions?: string }) => void,   
+	onAuth: (info: { url: string; instructions?: string }) => void,
 	onProgress?: (message: string) => void,
 	onManualCodeInput?: () => Promise<string>,
 ): Promise<OAuthCredentials> {
 	requireClientCredentials();
-
 	const { verifier, challenge } = await generatePKCE();
 
 	// Start local server for callback
 	onProgress?.("Starting local server for OAuth callback...");
-	const server = await startCallbackServer(); 
+	const server = await startCallbackServer();
 
 	let code: string | undefined;
 
 	try {
 		// Build authorization URL
-
 		const authParams = new URLSearchParams({
 			client_id: CLIENT_ID,
 			response_type: "code",
@@ -342,9 +322,8 @@ export async function loginAntigravity(
 			const manualPromise = onManualCodeInput()
 				.then((input) => {
 					manualInput = input;
-
 					server.cancelWait();
-				})   
+				})
 				.catch((err) => {
 					manualError = err instanceof Error ? err : new Error(String(err));
 					server.cancelWait();
@@ -363,9 +342,7 @@ export async function loginAntigravity(
 					throw new Error("OAuth state mismatch - possible CSRF attack");
 				}
 				code = result.code;
-
 			} else if (manualInput) {
-
 				// Manual input won
 				const parsed = parseRedirectUrl(manualInput);
 				if (parsed.state && parsed.state !== verifier) {
@@ -377,14 +354,12 @@ export async function loginAntigravity(
 			// If still no code, wait for manual promise and try that
 			if (!code) {
 				await manualPromise;
-
 				if (manualError) {
 					throw manualError;
 				}
-
 				if (manualInput) {
 					const parsed = parseRedirectUrl(manualInput);
-					if (parsed.state && parsed.state !== verifier) { 
+					if (parsed.state && parsed.state !== verifier) {
 						throw new Error("OAuth state mismatch - possible CSRF attack");
 					}
 					code = parsed.code;
@@ -397,7 +372,6 @@ export async function loginAntigravity(
 				if (result.state !== verifier) {
 					throw new Error("OAuth state mismatch - possible CSRF attack");
 				}
-
 				code = result.code;
 			}
 		}
@@ -411,19 +385,17 @@ export async function loginAntigravity(
 		const tokenResponse = await fetch(TOKEN_URL, {
 			method: "POST",
 			headers: {
-				"Content-Type": "application/x-www-form-urlencoded",   
-
+				"Content-Type": "application/x-www-form-urlencoded",
 			},
 			body: new URLSearchParams({
 				client_id: CLIENT_ID,
-
-				client_secret: CLIENT_SECRET, 
+				client_secret: CLIENT_SECRET,
 				code,
 				grant_type: "authorization_code",
 				redirect_uri: REDIRECT_URI,
 				code_verifier: verifier,
 			}),
-		}); 
+		});
 
 		if (!tokenResponse.ok) {
 			const error = await tokenResponse.text();
@@ -431,20 +403,20 @@ export async function loginAntigravity(
 		}
 
 		const tokenData = (await tokenResponse.json()) as {
-			access_token: string; 
-			refresh_token: string;   
+			access_token: string;
+			refresh_token: string;
 			expires_in: number;
-		}; 
+		};
 
 		if (!tokenData.refresh_token) {
-			throw new Error("No refresh token received. Please try again.");  
+			throw new Error("No refresh token received. Please try again.");
 		}
 
 		// Get user email
 		onProgress?.("Getting user info...");
 		const email = await getUserEmail(tokenData.access_token);
 
-		// Discover project   
+		// Discover project
 		const projectId = await discoverProject(tokenData.access_token, onProgress);
 
 		// Calculate expiry time (current time + expires_in seconds - 5 min buffer)
@@ -452,28 +424,26 @@ export async function loginAntigravity(
 
 		const credentials: OAuthCredentials = {
 			refresh: tokenData.refresh_token,
-			access: tokenData.access_token,   
+			access: tokenData.access_token,
 			expires: expiresAt,
-			projectId,   
+			projectId,
 			email,
 		};
 
 		return credentials;
 	} finally {
 		server.server.close();
-
 	}
 }
 
-export const antigravityOAuthProvider: OAuthProviderInterface = {   
-	id: "google-antigravity",   
+export const antigravityOAuthProvider: OAuthProviderInterface = {
+	id: "google-antigravity",
 	name: "Antigravity (Gemini 3, Claude, GPT-OSS)",
-	usesCallbackServer: true, 
+	usesCallbackServer: true,
 
-	async login(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {  
-
-		return loginAntigravity(callbacks.onAuth, callbacks.onProgress, callbacks.onManualCodeInput); 
-	},  
+	async login(callbacks: OAuthLoginCallbacks): Promise<OAuthCredentials> {
+		return loginAntigravity(callbacks.onAuth, callbacks.onProgress, callbacks.onManualCodeInput);
+	},
 
 	async refreshToken(credentials: OAuthCredentials): Promise<OAuthCredentials> {
 		const creds = credentials as AntigravityCredentials;
@@ -484,8 +454,7 @@ export const antigravityOAuthProvider: OAuthProviderInterface = {
 	},
 
 	getApiKey(credentials: OAuthCredentials): string {
-		const creds = credentials as AntigravityCredentials; 
+		const creds = credentials as AntigravityCredentials;
 		return JSON.stringify({ token: creds.access, projectId: creds.projectId });
 	},
 };
-

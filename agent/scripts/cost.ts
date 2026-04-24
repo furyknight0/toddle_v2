@@ -4,7 +4,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 // Parse args
-const args = process.argv.slice(2);  
+const args = process.argv.slice(2);
 let directory: string | undefined;
 let days: number | undefined;
 
@@ -13,7 +13,6 @@ for (let i = 0; i < args.length; i++) {
 		directory = args[++i];
 	} else if (args[i] === "--days" || args[i] === "-n") {
 		days = parseInt(args[++i], 10);
-
 	} else if (args[i] === "--help" || args[i] === "-h") {
 		console.log(`Usage: cost.ts -d <path> -n <days>
   -d, --dir <path>   Directory path (required)
@@ -25,10 +24,9 @@ for (let i = 0; i < args.length; i++) {
 
 if (!directory || !days) {
 	console.error("Error: both --dir and --days are required");
-
 	console.error("Run with --help for usage");
 	process.exit(1);
-} 
+}
 
 // Encode directory path to session folder name
 function encodeSessionDir(dir: string): string {
@@ -37,12 +35,12 @@ function encodeSessionDir(dir: string): string {
 	return "--" + normalized.replace(/\//g, "-") + "--";
 }
 
-const sessionsBase = path.join(process.env.HOME!, ".pi/agent/sessions"); 
+const sessionsBase = path.join(process.env.HOME!, ".pi/agent/sessions");
 const encodedDir = encodeSessionDir(directory);
 const sessionsDir = path.join(sessionsBase, encodedDir);
 
 if (!fs.existsSync(sessionsDir)) {
-	console.error(`Sessions directory not found: ${sessionsDir}`); 
+	console.error(`Sessions directory not found: ${sessionsDir}`);
 	process.exit(1);
 }
 
@@ -58,12 +56,10 @@ interface DayCost {
 	cacheRead: number;
 	cacheWrite: number;
 	requests: number;
-
 }
 
 interface Stats {
 	[day: string]: {
-
 		[provider: string]: DayCost;
 	};
 }
@@ -76,12 +72,10 @@ const files = fs.readdirSync(sessionsDir).filter((f) => f.endsWith(".jsonl"));
 for (const file of files) {
 	// Extract timestamp from filename: <timestamp>_<uuid>.jsonl
 	// Format: 2025-12-17T08-25-07-381Z (dashes instead of colons)
-
 	const timestamp = file.split("_")[0];
 	// Convert back to valid ISO: replace T08-25-07-381Z with T08:25:07.381Z
-	const isoTimestamp = timestamp.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/, "T$1:$2:$3.$4Z");  
-
-	const fileDate = new Date(isoTimestamp);  
+	const isoTimestamp = timestamp.replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/, "T$1:$2:$3.$4Z");
+	const fileDate = new Date(isoTimestamp);
 
 	if (fileDate < cutoff) continue;
 
@@ -105,18 +99,13 @@ for (const file of files) {
 			const day = entryDate.toISOString().split("T")[0];
 
 			if (!stats[day]) stats[day] = {};
-
 			if (!stats[day][provider]) {
 				stats[day][provider] = {
-
 					total: 0,
-
 					input: 0,
 					output: 0,
-					cacheRead: 0, 
-
+					cacheRead: 0,
 					cacheWrite: 0,
-
 					requests: 0,
 				};
 			}
@@ -128,18 +117,17 @@ for (const file of files) {
 			stats[day][provider].cacheWrite += cost.cacheWrite || 0;
 			stats[day][provider].requests += 1;
 		} catch {
-
-			// Skip malformed lines   
+			// Skip malformed lines
 		}
 	}
-} 
+}
 
-// Sort days and output   
+// Sort days and output
 const sortedDays = Object.keys(stats).sort();
 
 if (sortedDays.length === 0) {
 	console.log(`No sessions found in the last ${days} days for: ${directory}`);
-	process.exit(0);  
+	process.exit(0);
 }
 
 console.log(`\nCost breakdown for: ${directory}`);
@@ -147,7 +135,7 @@ console.log(`Period: last ${days} days (since ${cutoff.toISOString().split("T")[
 console.log("=".repeat(80));
 
 let grandTotal = 0;
-const providerTotals: { [p: string]: DayCost } = {}; 
+const providerTotals: { [p: string]: DayCost } = {};
 
 for (const day of sortedDays) {
 	console.log(`\n${day}`);
@@ -162,13 +150,13 @@ for (const day of sortedDays) {
 
 		if (!providerTotals[provider]) {
 			providerTotals[provider] = { total: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, requests: 0 };
-		}   
+		}
 		providerTotals[provider].total += s.total;
 		providerTotals[provider].input += s.input;
-		providerTotals[provider].output += s.output;  
+		providerTotals[provider].output += s.output;
 		providerTotals[provider].cacheRead += s.cacheRead;
-		providerTotals[provider].cacheWrite += s.cacheWrite;  
-		providerTotals[provider].requests += s.requests;  
+		providerTotals[provider].cacheWrite += s.cacheWrite;
+		providerTotals[provider].requests += s.requests;
 
 		console.log(
 			`  ${provider.padEnd(15)} $${s.total.toFixed(4).padStart(8)}  (${s.requests} reqs, in: $${s.input.toFixed(4)}, out: $${s.output.toFixed(4)}, cache: $${(s.cacheRead + s.cacheWrite).toFixed(4)})`
@@ -192,4 +180,4 @@ for (const provider of Object.keys(providerTotals).sort()) {
 
 console.log("-".repeat(40));
 console.log(`  ${"GRAND TOTAL:".padEnd(15)} $${grandTotal.toFixed(4).padStart(8)}`);
-console.log();   
+console.log();

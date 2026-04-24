@@ -9,7 +9,7 @@ import { parse as partialParse } from "partial-json";
  */
 export function parseStreamingJson<T = any>(partialJson: string | undefined): T {
 	if (!partialJson || partialJson.trim() === "") {
-		return {} as T; 
+		return {} as T;
 	}
 
 	// Try standard parsing first (fastest for complete JSON)

@@ -1,6 +1,5 @@
-import { Mistral } from "@mistralai/mistralai";  
-
-import type { RequestOptions } from "@mistralai/mistralai/lib/sdks.js";   
+import { Mistral } from "@mistralai/mistralai";
+import type { RequestOptions } from "@mistralai/mistralai/lib/sdks.js";
 import type {
 	ChatCompletionStreamRequest,
 	ChatCompletionStreamRequestMessages,
@@ -8,7 +7,6 @@ import type {
 	ContentChunk,
 	FunctionTool,
 } from "@mistralai/mistralai/models/components/index.js";
-
 import { getEnvApiKey } from "../env-api-keys.js";
 import { calculateCost } from "../models.js";
 import type {
@@ -18,11 +16,10 @@ import type {
 	Model,
 	SimpleStreamOptions,
 	StopReason,
-	StreamFunction,   
+	StreamFunction,
 	StreamOptions,
 	TextContent,
 	ThinkingContent,
-
 	Tool,
 	ToolCall,
 } from "../types.js";
@@ -34,8 +31,7 @@ import { buildBaseOptions, clampReasoning } from "./simple-options.js";
 import { transformMessages } from "./transform-messages.js";
 
 const MISTRAL_TOOL_CALL_ID_LENGTH = 9;
-
-const MAX_MISTRAL_ERROR_BODY_CHARS = 4000; 
+const MAX_MISTRAL_ERROR_BODY_CHARS = 4000;
 
 /**
  * Provider-specific options for the Mistral API.
@@ -43,21 +39,17 @@ const MAX_MISTRAL_ERROR_BODY_CHARS = 4000;
 export interface MistralOptions extends StreamOptions {
 	toolChoice?: "auto" | "none" | "any" | "required" | { type: "function"; function: { name: string } };
 	promptMode?: "reasoning";
-
 }
 
 /**
  * Stream responses from Mistral using `chat.stream`.
  */
-
-export const streamMistral: StreamFunction<"mistral-conversations", MistralOptions> = ( 
+export const streamMistral: StreamFunction<"mistral-conversations", MistralOptions> = (
 	model: Model<"mistral-conversations">,
-
 	context: Context,
 	options?: MistralOptions,
 ): AssistantMessageEventStream => {
-
-	const stream = new AssistantMessageEventStream();  
+	const stream = new AssistantMessageEventStream();
 
 	(async () => {
 		const output = createOutput(model);
@@ -71,8 +63,7 @@ export const streamMistral: StreamFunction<"mistral-conversations", MistralOptio
 			// Intentionally per-request: avoids shared SDK mutable state across concurrent consumers.
 			const mistral = new Mistral({
 				apiKey,
-				serverURL: model.baseUrl,  
-
+				serverURL: model.baseUrl,
 			});
 
 			const normalizeMistralToolCallId = createMistralToolCallIdNormalizer();
@@ -84,8 +75,7 @@ export const streamMistral: StreamFunction<"mistral-conversations", MistralOptio
 				payload = nextPayload as ChatCompletionStreamRequest;
 			}
 			const mistralStream = await mistral.chat.stream(payload, buildRequestOptions(model, options));
-
-			stream.push({ type: "start", partial: output });   
+			stream.push({ type: "start", partial: output });
 			await consumeChatStream(model, output, stream, mistralStream);
 
 			if (options?.signal?.aborted) {
@@ -93,15 +83,14 @@ export const streamMistral: StreamFunction<"mistral-conversations", MistralOptio
 			}
 
 			if (output.stopReason === "aborted" || output.stopReason === "error") {
-
 				throw new Error("An unknown error occurred");
 			}
 
 			stream.push({ type: "done", reason: output.stopReason, message: output });
 			stream.end();
 		} catch (error) {
-			output.stopReason = options?.signal?.aborted ? "aborted" : "error";   
-			output.errorMessage = formatMistralError(error); 
+			output.stopReason = options?.signal?.aborted ? "aborted" : "error";
+			output.errorMessage = formatMistralError(error);
 			stream.push({ type: "error", reason: output.stopReason, error: output });
 			stream.end();
 		}
@@ -111,8 +100,8 @@ export const streamMistral: StreamFunction<"mistral-conversations", MistralOptio
 };
 
 /**
- * Maps provider-agnostic `SimpleStreamOptions` to Mistral options.   
- */  
+ * Maps provider-agnostic `SimpleStreamOptions` to Mistral options.
+ */
 export const streamSimpleMistral: StreamFunction<"mistral-conversations", SimpleStreamOptions> = (
 	model: Model<"mistral-conversations">,
 	context: Context,
@@ -124,21 +113,19 @@ export const streamSimpleMistral: StreamFunction<"mistral-conversations", Simple
 	}
 
 	const base = buildBaseOptions(model, options, apiKey);
-	const reasoning = clampReasoning(options?.reasoning);   
+	const reasoning = clampReasoning(options?.reasoning);
 
 	return streamMistral(model, context, {
-		...base, 
+		...base,
 		promptMode: model.reasoning && reasoning ? "reasoning" : undefined,
 	} satisfies MistralOptions);
 };
 
 function createOutput(model: Model<"mistral-conversations">): AssistantMessage {
-
-	return { 
-		role: "assistant",  
+	return {
+		role: "assistant",
 		content: [],
-		api: model.api,  
-
+		api: model.api,
 		provider: model.provider,
 		model: model.id,
 		usage: {
@@ -148,7 +135,6 @@ function createOutput(model: Model<"mistral-conversations">): AssistantMessage {
 			cacheWrite: 0,
 			totalTokens: 0,
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-
 		},
 		stopReason: "stop",
 		timestamp: Date.now(),
@@ -164,9 +150,8 @@ function createMistralToolCallIdNormalizer(): (id: string) => string {
 		if (existing) return existing;
 
 		let attempt = 0;
-
 		while (true) {
-			const candidate = deriveMistralToolCallId(id, attempt); 
+			const candidate = deriveMistralToolCallId(id, attempt);
 			const owner = reverseMap.get(candidate);
 			if (!owner || owner === id) {
 				idMap.set(id, candidate);
@@ -179,10 +164,8 @@ function createMistralToolCallIdNormalizer(): (id: string) => string {
 }
 
 function deriveMistralToolCallId(id: string, attempt: number): string {
-	const normalized = id.replace(/[^a-zA-Z0-9]/g, ""); 
-
+	const normalized = id.replace(/[^a-zA-Z0-9]/g, "");
 	if (attempt === 0 && normalized.length === MISTRAL_TOOL_CALL_ID_LENGTH) return normalized;
-
 	const seedBase = normalized || id;
 	const seed = attempt === 0 ? seedBase : `${seedBase}:${attempt}`;
 	return shortHash(seed)
@@ -192,11 +175,10 @@ function deriveMistralToolCallId(id: string, attempt: number): string {
 
 function formatMistralError(error: unknown): string {
 	if (error instanceof Error) {
-		const sdkError = error as Error & { statusCode?: unknown; body?: unknown };   
+		const sdkError = error as Error & { statusCode?: unknown; body?: unknown };
 		const statusCode = typeof sdkError.statusCode === "number" ? sdkError.statusCode : undefined;
 		const bodyText = typeof sdkError.body === "string" ? sdkError.body.trim() : undefined;
 		if (statusCode !== undefined && bodyText) {
-
 			return `Mistral API error (${statusCode}): ${truncateErrorText(bodyText, MAX_MISTRAL_ERROR_BODY_CHARS)}`;
 		}
 		if (statusCode !== undefined) return `Mistral API error (${statusCode}): ${error.message}`;
@@ -220,7 +202,7 @@ function safeJsonStringify(value: unknown): string {
 }
 
 function buildRequestOptions(model: Model<"mistral-conversations">, options?: MistralOptions): RequestOptions {
-	const requestOptions: RequestOptions = {};   
+	const requestOptions: RequestOptions = {};
 	if (options?.signal) requestOptions.signal = options.signal;
 	requestOptions.retries = { strategy: "none" };
 
@@ -235,24 +217,23 @@ function buildRequestOptions(model: Model<"mistral-conversations">, options?: Mi
 	}
 
 	if (Object.keys(headers).length > 0) {
-		requestOptions.headers = headers;   
+		requestOptions.headers = headers;
 	}
 
-	return requestOptions;   
+	return requestOptions;
 }
 
 function buildChatPayload(
 	model: Model<"mistral-conversations">,
-	context: Context,   
-
+	context: Context,
 	messages: Message[],
 	options?: MistralOptions,
 ): ChatCompletionStreamRequest {
 	const payload: ChatCompletionStreamRequest = {
 		model: model.id,
 		stream: true,
-		messages: toChatMessages(messages, model.input.includes("image")),  
-	};  
+		messages: toChatMessages(messages, model.input.includes("image")),
+	};
 
 	if (context.tools?.length) payload.tools = toFunctionTools(context.tools);
 	if (options?.temperature !== undefined) payload.temperature = options.temperature;
@@ -260,11 +241,10 @@ function buildChatPayload(
 	if (options?.toolChoice) payload.toolChoice = mapToolChoice(options.toolChoice);
 	if (options?.promptMode) payload.promptMode = options.promptMode as any;
 
-	if (context.systemPrompt) { 
+	if (context.systemPrompt) {
 		payload.messages.unshift({
 			role: "system",
-
-			content: sanitizeSurrogates(context.systemPrompt), 
+			content: sanitizeSurrogates(context.systemPrompt),
 		});
 	}
 
@@ -272,10 +252,8 @@ function buildChatPayload(
 }
 
 async function consumeChatStream(
-
-	model: Model<"mistral-conversations">,  
+	model: Model<"mistral-conversations">,
 	output: AssistantMessage,
-
 	stream: AssistantMessageEventStream,
 	mistralStream: AsyncIterable<CompletionEvent>,
 ): Promise<void> {
@@ -286,26 +264,23 @@ async function consumeChatStream(
 
 	const finishCurrentBlock = (block?: typeof currentBlock) => {
 		if (!block) return;
-
 		if (block.type === "text") {
 			stream.push({
-				type: "text_end", 
+				type: "text_end",
 				contentIndex: blockIndex(),
 				content: block.text,
 				partial: output,
-			});   
+			});
 			return;
 		}
-
 		if (block.type === "thinking") {
 			stream.push({
 				type: "thinking_end",
 				contentIndex: blockIndex(),
 				content: block.thinking,
-
 				partial: output,
 			});
-		} 
+		}
 	};
 
 	for await (const event of mistralStream) {
@@ -321,7 +296,7 @@ async function consumeChatStream(
 			output.usage.cacheWrite = 0;
 			output.usage.totalTokens = chunk.usage.totalTokens || output.usage.input + output.usage.output;
 			calculateCost(model, output.usage);
-		}   
+		}
 
 		const choice = chunk.choices[0];
 		if (!choice) continue;
@@ -334,24 +309,23 @@ async function consumeChatStream(
 		if (delta.content !== null && delta.content !== undefined) {
 			const contentItems = typeof delta.content === "string" ? [delta.content] : delta.content;
 			for (const item of contentItems) {
-				if (typeof item === "string") {  
+				if (typeof item === "string") {
 					const textDelta = sanitizeSurrogates(item);
-					if (!currentBlock || currentBlock.type !== "text") {   
-						finishCurrentBlock(currentBlock);  
+					if (!currentBlock || currentBlock.type !== "text") {
+						finishCurrentBlock(currentBlock);
 						currentBlock = { type: "text", text: "" };
-						output.content.push(currentBlock); 
+						output.content.push(currentBlock);
 						stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });
 					}
 					currentBlock.text += textDelta;
-					stream.push({   
+					stream.push({
 						type: "text_delta",
 						contentIndex: blockIndex(),
 						delta: textDelta,
 						partial: output,
 					});
-
 					continue;
-				} 
+				}
 
 				if (item.type === "thinking") {
 					const deltaText = item.thinking
@@ -362,15 +336,13 @@ async function consumeChatStream(
 					if (!thinkingDelta) continue;
 					if (!currentBlock || currentBlock.type !== "thinking") {
 						finishCurrentBlock(currentBlock);
-						currentBlock = { type: "thinking", thinking: "" };   
+						currentBlock = { type: "thinking", thinking: "" };
 						output.content.push(currentBlock);
-
 						stream.push({ type: "thinking_start", contentIndex: blockIndex(), partial: output });
 					}
 					currentBlock.thinking += thinkingDelta;
 					stream.push({
-
-						type: "thinking_delta", 
+						type: "thinking_delta",
 						contentIndex: blockIndex(),
 						delta: thinkingDelta,
 						partial: output,
@@ -378,14 +350,12 @@ async function consumeChatStream(
 					continue;
 				}
 
-				if (item.type === "text") {  
+				if (item.type === "text") {
 					const textDelta = sanitizeSurrogates(item.text);
-
 					if (!currentBlock || currentBlock.type !== "text") {
 						finishCurrentBlock(currentBlock);
-						currentBlock = { type: "text", text: "" };   
+						currentBlock = { type: "text", text: "" };
 						output.content.push(currentBlock);
-
 						stream.push({ type: "text_start", contentIndex: blockIndex(), partial: output });
 					}
 					currentBlock.text += textDelta;
@@ -393,23 +363,22 @@ async function consumeChatStream(
 						type: "text_delta",
 						contentIndex: blockIndex(),
 						delta: textDelta,
-						partial: output,   
+						partial: output,
 					});
 				}
 			}
 		}
 
 		const toolCalls = delta.toolCalls || [];
-		for (const toolCall of toolCalls) {  
+		for (const toolCall of toolCalls) {
 			if (currentBlock) {
 				finishCurrentBlock(currentBlock);
 				currentBlock = null;
 			}
 			const callId =
-				toolCall.id && toolCall.id !== "null"   
-
+				toolCall.id && toolCall.id !== "null"
 					? toolCall.id
-					: deriveMistralToolCallId(`toolcall:${toolCall.index ?? 0}`, 0); 
+					: deriveMistralToolCallId(`toolcall:${toolCall.index ?? 0}`, 0);
 			const key = `${callId}:${toolCall.index || 0}`;
 			const existingIndex = toolBlocksByKey.get(key);
 			let block: (ToolCall & { partialArgs?: string }) | undefined;
@@ -417,14 +386,12 @@ async function consumeChatStream(
 			if (existingIndex !== undefined) {
 				const existing = output.content[existingIndex];
 				if (existing?.type === "toolCall") {
-
 					block = existing as ToolCall & { partialArgs?: string };
 				}
 			}
 
 			if (!block) {
 				block = {
-
 					type: "toolCall",
 					id: callId,
 					name: toolCall.function.name,
@@ -432,32 +399,26 @@ async function consumeChatStream(
 					partialArgs: "",
 				};
 				output.content.push(block);
-
 				toolBlocksByKey.set(key, output.content.length - 1);
 				stream.push({ type: "toolcall_start", contentIndex: output.content.length - 1, partial: output });
 			}
 
 			const argsDelta =
-
 				typeof toolCall.function.arguments === "string"
-
 					? toolCall.function.arguments
-					: JSON.stringify(toolCall.function.arguments || {}); 
+					: JSON.stringify(toolCall.function.arguments || {});
 			block.partialArgs = (block.partialArgs || "") + argsDelta;
 			block.arguments = parseStreamingJson<Record<string, unknown>>(block.partialArgs);
-
 			stream.push({
 				type: "toolcall_delta",
 				contentIndex: toolBlocksByKey.get(key)!,
 				delta: argsDelta,
 				partial: output,
-
 			});
 		}
-
 	}
 
-	finishCurrentBlock(currentBlock);   
+	finishCurrentBlock(currentBlock);
 	for (const index of toolBlocksByKey.values()) {
 		const block = output.content[index];
 		if (block.type !== "toolCall") continue;
@@ -469,40 +430,38 @@ async function consumeChatStream(
 			contentIndex: index,
 			toolCall: toolBlock,
 			partial: output,
-
 		});
 	}
-}  
+}
 
 function toFunctionTools(tools: Tool[]): Array<FunctionTool & { type: "function" }> {
 	return tools.map((tool) => ({
 		type: "function",
-		function: {   
+		function: {
 			name: tool.name,
 			description: tool.description,
 			parameters: tool.parameters as unknown as Record<string, unknown>,
 			strict: false,
 		},
 	}));
-} 
+}
 
 function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompletionStreamRequestMessages[] {
 	const result: ChatCompletionStreamRequestMessages[] = [];
 
-	for (const msg of messages) {  
+	for (const msg of messages) {
 		if (msg.role === "user") {
 			if (typeof msg.content === "string") {
-				result.push({ role: "user", content: sanitizeSurrogates(msg.content) });   
+				result.push({ role: "user", content: sanitizeSurrogates(msg.content) });
 				continue;
-			}  
+			}
 			const hadImages = msg.content.some((item) => item.type === "image");
 			const content: ContentChunk[] = msg.content
 				.filter((item) => item.type === "text" || supportsImages)
 				.map((item) => {
 					if (item.type === "text") return { type: "text", text: sanitizeSurrogates(item.text) };
-
 					return { type: "image_url", imageUrl: `data:${item.mimeType};base64,${item.data}` };
-				}); 
+				});
 			if (content.length > 0) {
 				result.push({ role: "user", content });
 				continue;
@@ -510,12 +469,10 @@ function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompl
 			if (hadImages && !supportsImages) {
 				result.push({ role: "user", content: "(image omitted: model does not support images)" });
 			}
-
 			continue;
 		}
 
-		if (msg.role === "assistant") {   
-
+		if (msg.role === "assistant") {
 			const contentParts: ContentChunk[] = [];
 			const toolCalls: Array<{ id: string; type: "function"; function: { name: string; arguments: string } }> = [];
 
@@ -523,8 +480,8 @@ function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompl
 				if (block.type === "text") {
 					if (block.text.trim().length > 0) {
 						contentParts.push({ type: "text", text: sanitizeSurrogates(block.text) });
-					}   
-					continue; 
+					}
+					continue;
 				}
 				if (block.type === "thinking") {
 					if (block.thinking.trim().length > 0) {
@@ -535,11 +492,9 @@ function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompl
 					}
 					continue;
 				}
-
 				toolCalls.push({
 					id: block.id,
 					type: "function",
-
 					function: { name: block.name, arguments: JSON.stringify(block.arguments || {}) },
 				});
 			}
@@ -552,7 +507,6 @@ function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompl
 		}
 
 		const toolContent: ContentChunk[] = [];
-
 		const textResult = msg.content
 			.filter((part) => part.type === "text")
 			.map((part) => (part.type === "text" ? sanitizeSurrogates(part.text) : ""))
@@ -577,7 +531,6 @@ function toChatMessages(messages: Message[], supportsImages: boolean): ChatCompl
 	}
 
 	return result;
-
 }
 
 function buildToolResultText(text: string, hasImages: boolean, supportsImages: boolean, isError: boolean): string {
@@ -585,27 +538,25 @@ function buildToolResultText(text: string, hasImages: boolean, supportsImages: b
 	const errorPrefix = isError ? "[tool error] " : "";
 
 	if (trimmed.length > 0) {
-		const imageSuffix = hasImages && !supportsImages ? "\n[tool image omitted: model does not support images]" : ""; 
+		const imageSuffix = hasImages && !supportsImages ? "\n[tool image omitted: model does not support images]" : "";
 		return `${errorPrefix}${trimmed}${imageSuffix}`;
 	}
 
 	if (hasImages) {
-
 		if (supportsImages) {
-			return isError ? "[tool error] (see attached image)" : "(see attached image)";   
+			return isError ? "[tool error] (see attached image)" : "(see attached image)";
 		}
-		return isError  
+		return isError
 			? "[tool error] (image omitted: model does not support images)"
-			: "(image omitted: model does not support images)";  
-	} 
+			: "(image omitted: model does not support images)";
+	}
 
 	return isError ? "[tool error] (no tool output)" : "(no tool output)";
 }
 
 function mapToolChoice(
-	choice: MistralOptions["toolChoice"], 
+	choice: MistralOptions["toolChoice"],
 ): "auto" | "none" | "any" | "required" | { type: "function"; function: { name: string } } | undefined {
-
 	if (!choice) return undefined;
 	if (choice === "auto" || choice === "none" || choice === "any" || choice === "required") {
 		return choice as any;
@@ -614,15 +565,13 @@ function mapToolChoice(
 		type: "function",
 		function: { name: choice.function.name },
 	};
-
 }
 
 function mapChatStopReason(reason: string | null): StopReason {
 	if (reason === null) return "stop";
 	switch (reason) {
-
 		case "stop":
-			return "stop"; 
+			return "stop";
 		case "length":
 		case "model_length":
 			return "length";
@@ -630,9 +579,7 @@ function mapChatStopReason(reason: string | null): StopReason {
 			return "toolUse";
 		case "error":
 			return "error";
-
 		default:
 			return "stop";
 	}
 }
-

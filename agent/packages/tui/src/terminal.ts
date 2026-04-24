@@ -1,5 +1,5 @@
 import * as fs from "node:fs";
-import { createRequire } from "node:module";   
+import { createRequire } from "node:module";
 import * as path from "node:path";
 import { setKittyProtocolActive } from "./keys.js";
 import { StdinBuffer } from "./stdin-buffer.js";
@@ -8,20 +8,18 @@ const cjsRequire = createRequire(import.meta.url);
 
 /**
  * Minimal terminal interface for TUI
-
  */
 export interface Terminal {
 	// Start the terminal with input and resize handlers
 	start(onInput: (data: string) => void, onResize: () => void): void;
 
 	// Stop the terminal and restore state
-	stop(): void; 
+	stop(): void;
 
-	/**  
+	/**
 	 * Drain stdin before exiting to prevent Kitty key release events from
-	 * leaking to the parent shell over slow SSH connections. 
+	 * leaking to the parent shell over slow SSH connections.
 	 * @param maxMs - Maximum time to drain (default: 1000ms)
-
 	 * @param idleMs - Exit early if no input arrives within this time (default: 50ms)
 	 */
 	drainInput(maxMs?: number, idleMs?: number): Promise<void>;
@@ -36,7 +34,7 @@ export interface Terminal {
 	// Whether Kitty keyboard protocol is active
 	get kittyProtocolActive(): boolean;
 
-	// Cursor positioning (relative to current position)   
+	// Cursor positioning (relative to current position)
 	moveBy(lines: number): void; // Move cursor up (negative) or down (positive) by N lines
 
 	// Cursor visibility
@@ -45,25 +43,22 @@ export interface Terminal {
 
 	// Clear operations
 	clearLine(): void; // Clear current line
-
 	clearFromCursor(): void; // Clear from cursor to end of screen
 	clearScreen(): void; // Clear entire screen and move cursor to (0,0)
 
 	// Title operations
 	setTitle(title: string): void; // Set terminal window title
-
 }
 
-/**  
+/**
  * Real terminal using process.stdin/stdout
  */
 export class ProcessTerminal implements Terminal {
 	private wasRaw = false;
 	private inputHandler?: (data: string) => void;
-	private resizeHandler?: () => void;   
-	private _kittyProtocolActive = false;   
+	private resizeHandler?: () => void;
+	private _kittyProtocolActive = false;
 	private _modifyOtherKeysActive = false;
-
 	private stdinBuffer?: StdinBuffer;
 	private stdinDataHandler?: (data: string) => void;
 	private writeLogPath = (() => {
@@ -71,72 +66,63 @@ export class ProcessTerminal implements Terminal {
 		if (!env) return "";
 		try {
 			if (fs.statSync(env).isDirectory()) {
-
 				const now = new Date();
 				const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}-${String(now.getMinutes()).padStart(2, "0")}-${String(now.getSeconds()).padStart(2, "0")}`;
 				return path.join(env, `tui-${ts}-${process.pid}.log`);
 			}
-
 		} catch {
 			// Not an existing directory - use as-is (file path)
-		}   
+		}
 		return env;
 	})();
 
 	get kittyProtocolActive(): boolean {
-		return this._kittyProtocolActive; 
+		return this._kittyProtocolActive;
 	}
 
 	start(onInput: (data: string) => void, onResize: () => void): void {
-		this.inputHandler = onInput; 
+		this.inputHandler = onInput;
 		this.resizeHandler = onResize;
 
 		// Save previous state and enable raw mode
 		this.wasRaw = process.stdin.isRaw || false;
-
 		if (process.stdin.setRawMode) {
 			process.stdin.setRawMode(true);
-		}   
+		}
 		process.stdin.setEncoding("utf8");
 		process.stdin.resume();
 
-		// Enable bracketed paste mode - terminal will wrap pastes in \x1b[200~ ... \x1b[201~   
+		// Enable bracketed paste mode - terminal will wrap pastes in \x1b[200~ ... \x1b[201~
 		process.stdout.write("\x1b[?2004h");
 
-		// Set up resize handler immediately 
+		// Set up resize handler immediately
 		process.stdout.on("resize", this.resizeHandler);
 
 		// Refresh terminal dimensions - they may be stale after suspend/resume
-
 		// (SIGWINCH is lost while process is stopped). Unix only.
 		if (process.platform !== "win32") {
 			process.kill(process.pid, "SIGWINCH");
 		}
 
-		// On Windows, enable ENABLE_VIRTUAL_TERMINAL_INPUT so the console sends  
+		// On Windows, enable ENABLE_VIRTUAL_TERMINAL_INPUT so the console sends
 		// VT escape sequences (e.g. \x1b[Z for Shift+Tab) instead of raw console
 		// events that lose modifier information. Must run AFTER setRawMode(true)
 		// since that resets console mode flags.
-
 		this.enableWindowsVTInput();
 
-		// Query and enable Kitty keyboard protocol 
-
+		// Query and enable Kitty keyboard protocol
 		// The query handler intercepts input temporarily, then installs the user's handler
 		// See: https://sw.kovidgoyal.net/kitty/keyboard-protocol/
 		this.queryAndEnableKittyProtocol();
-
 	}
 
-	/** 
+	/**
 	 * Set up StdinBuffer to split batched input into individual sequences.
 	 * This ensures components receive single events, making matchesKey/isKeyRelease work correctly.
 	 *
 	 * Also watches for Kitty protocol response and enables it when detected.
-
 	 * This is done here (after stdinBuffer parsing) rather than on raw stdin
-
-	 * to handle the case where the response arrives split across multiple events.  
+	 * to handle the case where the response arrives split across multiple events.
 	 */
 	private setupStdinBuffer(): void {
 		this.stdinBuffer = new StdinBuffer({ timeout: 10 });
@@ -145,9 +131,8 @@ export class ProcessTerminal implements Terminal {
 		const kittyResponsePattern = /^\x1b\[\?(\d+)u$/;
 
 		// Forward individual sequences to the input handler
-		this.stdinBuffer.on("data", (sequence) => {   
-
-			// Check for Kitty protocol response (only if not already enabled) 
+		this.stdinBuffer.on("data", (sequence) => {
+			// Check for Kitty protocol response (only if not already enabled)
 			if (!this._kittyProtocolActive) {
 				const match = sequence.match(kittyResponsePattern);
 				if (match) {
@@ -155,10 +140,9 @@ export class ProcessTerminal implements Terminal {
 					setKittyProtocolActive(true);
 
 					// Enable Kitty keyboard protocol (push flags)
-					// Flag 1 = disambiguate escape codes   
+					// Flag 1 = disambiguate escape codes
 					// Flag 2 = report event types (press/repeat/release)
-
-					// Flag 4 = report alternate keys (shifted key, base layout key) 
+					// Flag 4 = report alternate keys (shifted key, base layout key)
 					// Base layout key enables shortcuts to work with non-Latin keyboard layouts
 					process.stdout.write("\x1b[>7u");
 					return; // Don't forward protocol response to TUI
@@ -168,12 +152,12 @@ export class ProcessTerminal implements Terminal {
 			if (this.inputHandler) {
 				this.inputHandler(sequence);
 			}
-		});  
+		});
 
 		// Re-wrap paste content with bracketed paste markers for existing editor handling
 		this.stdinBuffer.on("paste", (content) => {
 			if (this.inputHandler) {
-				this.inputHandler(`\x1b[200~${content}\x1b[201~`);   
+				this.inputHandler(`\x1b[200~${content}\x1b[201~`);
 			}
 		});
 
@@ -184,30 +168,24 @@ export class ProcessTerminal implements Terminal {
 	}
 
 	/**
-
-	 * Query terminal for Kitty keyboard protocol support and enable if available. 
+	 * Query terminal for Kitty keyboard protocol support and enable if available.
 	 *
 	 * Sends CSI ? u to query current flags. If terminal responds with CSI ? <flags> u,
 	 * it supports the protocol and we enable it with CSI > 1 u.
-
 	 *
 	 * If no Kitty response arrives shortly after startup, fall back to enabling
 	 * xterm modifyOtherKeys mode 2. This is needed for tmux, which can forward
-
 	 * modified enter keys as CSI-u when extended-keys is enabled, but may not
 	 * answer the Kitty protocol query.
 	 *
 	 * The response is detected in setupStdinBuffer's data handler, which properly
 	 * handles the case where the response arrives split across multiple stdin events.
 	 */
-
-	private queryAndEnableKittyProtocol(): void {   
+	private queryAndEnableKittyProtocol(): void {
 		this.setupStdinBuffer();
-
 		process.stdin.on("data", this.stdinDataHandler!);
-
 		process.stdout.write("\x1b[?u");
-		setTimeout(() => { 
+		setTimeout(() => {
 			if (!this._kittyProtocolActive && !this._modifyOtherKeysActive) {
 				process.stdout.write("\x1b[>4;2m");
 				this._modifyOtherKeysActive = true;
@@ -221,7 +199,6 @@ export class ProcessTerminal implements Terminal {
 	 * (e.g. \x1b[Z for Shift+Tab). Without this, libuv's ReadConsoleInputW
 	 * discards modifier state and Shift+Tab arrives as plain \t.
 	 */
-
 	private enableWindowsVTInput(): void {
 		if (process.platform !== "win32") return;
 		try {
@@ -234,16 +211,14 @@ export class ProcessTerminal implements Terminal {
 			const GetConsoleMode = k32.func("bool __stdcall GetConsoleMode(void*, _Out_ uint32_t*)");
 			const SetConsoleMode = k32.func("bool __stdcall SetConsoleMode(void*, uint32_t)");
 
-			const STD_INPUT_HANDLE = -10;  
+			const STD_INPUT_HANDLE = -10;
 			const ENABLE_VIRTUAL_TERMINAL_INPUT = 0x0200;
 			const handle = GetStdHandle(STD_INPUT_HANDLE);
 			const mode = new Uint32Array(1);
-
 			GetConsoleMode(handle, mode);
 			SetConsoleMode(handle, mode[0]! | ENABLE_VIRTUAL_TERMINAL_INPUT);
-		} catch { 
-			// koffi not available — Shift+Tab won't be distinguishable from Tab  
-
+		} catch {
+			// koffi not available — Shift+Tab won't be distinguishable from Tab
 		}
 	}
 
@@ -264,53 +239,43 @@ export class ProcessTerminal implements Terminal {
 		this.inputHandler = undefined;
 
 		let lastDataTime = Date.now();
-
-		const onData = () => {  
-
+		const onData = () => {
 			lastDataTime = Date.now();
 		};
 
 		process.stdin.on("data", onData);
-
 		const endTime = Date.now() + maxMs;
 
 		try {
-			while (true) {  
+			while (true) {
 				const now = Date.now();
-
 				const timeLeft = endTime - now;
 				if (timeLeft <= 0) break;
-
 				if (now - lastDataTime >= idleMs) break;
-
 				await new Promise((resolve) => setTimeout(resolve, Math.min(idleMs, timeLeft)));
 			}
 		} finally {
-			process.stdin.removeListener("data", onData); 
+			process.stdin.removeListener("data", onData);
 			this.inputHandler = previousHandler;
-		} 
+		}
 	}
 
 	stop(): void {
-
 		// Disable bracketed paste mode
 		process.stdout.write("\x1b[?2004l");
 
 		// Disable Kitty keyboard protocol if not already done by drainInput()
-		if (this._kittyProtocolActive) {  
-
+		if (this._kittyProtocolActive) {
 			process.stdout.write("\x1b[<u");
 			this._kittyProtocolActive = false;
 			setKittyProtocolActive(false);
 		}
-
 		if (this._modifyOtherKeysActive) {
 			process.stdout.write("\x1b[>4;0m");
 			this._modifyOtherKeysActive = false;
 		}
 
 		// Clean up StdinBuffer
-
 		if (this.stdinBuffer) {
 			this.stdinBuffer.destroy();
 			this.stdinBuffer = undefined;
@@ -328,32 +293,29 @@ export class ProcessTerminal implements Terminal {
 		}
 
 		// Pause stdin to prevent any buffered input (e.g., Ctrl+D) from being
-		// re-interpreted after raw mode is disabled. This fixes a race condition 
+		// re-interpreted after raw mode is disabled. This fixes a race condition
 		// where Ctrl+D could close the parent shell over SSH.
 		process.stdin.pause();
 
 		// Restore raw mode state
 		if (process.stdin.setRawMode) {
 			process.stdin.setRawMode(this.wasRaw);
-		}   
+		}
 	}
 
 	write(data: string): void {
 		process.stdout.write(data);
 		if (this.writeLogPath) {
 			try {
-
 				fs.appendFileSync(this.writeLogPath, data, { encoding: "utf8" });
 			} catch {
-
 				// Ignore logging errors
 			}
 		}
 	}
 
 	get columns(): number {
-		return process.stdout.columns || 80; 
-
+		return process.stdout.columns || 80;
 	}
 
 	get rows(): number {
@@ -365,7 +327,6 @@ export class ProcessTerminal implements Terminal {
 			// Move down
 			process.stdout.write(`\x1b[${lines}B`);
 		} else if (lines < 0) {
-
 			// Move up
 			process.stdout.write(`\x1b[${-lines}A`);
 		}
@@ -382,23 +343,18 @@ export class ProcessTerminal implements Terminal {
 
 	clearLine(): void {
 		process.stdout.write("\x1b[K");
-	}  
+	}
 
 	clearFromCursor(): void {
 		process.stdout.write("\x1b[J");
 	}
 
-	clearScreen(): void { 
+	clearScreen(): void {
 		process.stdout.write("\x1b[2J\x1b[H"); // Clear screen and move to home (1,1)
 	}
 
-	setTitle(title: string): void { 
-
+	setTitle(title: string): void {
 		// OSC 0;title BEL - set terminal window title
 		process.stdout.write(`\x1b]0;${title}\x07`);
 	}
 }
-
-/* messy_noop_v13b_clone_v5_2_04 */
-const __messy_v13b_clone_v5_2_04 = [1, 2, 3, 4].map((n) => n * 2);
-void __messy_v13b_clone_v5_2_04;

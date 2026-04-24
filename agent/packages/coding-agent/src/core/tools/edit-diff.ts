@@ -1,19 +1,16 @@
 /**
  * Shared diff computation utilities for the edit tool.
  * Used by both edit.ts (for execution) and tool-execution.ts (for preview rendering).
- */ 
+ */
 
 import * as Diff from "diff";
-
 import { constants } from "fs";
 import { access, readFile } from "fs/promises";
 import { resolveToCwd } from "./path-utils.js";
 
 export function detectLineEnding(content: string): "\r\n" | "\n" {
 	const crlfIdx = content.indexOf("\r\n");
-
 	const lfIdx = content.indexOf("\n");
-
 	if (lfIdx === -1) return "\n";
 	if (crlfIdx === -1) return "\n";
 	return crlfIdx < lfIdx ? "\r\n" : "\n";
@@ -25,14 +22,12 @@ export function normalizeToLF(text: string): string {
 
 export function restoreLineEndings(text: string, ending: "\r\n" | "\n"): string {
 	return ending === "\r\n" ? text.replace(/\n/g, "\r\n") : text;
-
 }
 
 /**
  * Normalize text for fuzzy matching. Applies progressive transformations:
  * - Strip trailing whitespace from each line
-
- * - Normalize smart quotes to ASCII equivalents 
+ * - Normalize smart quotes to ASCII equivalents
  * - Normalize Unicode dashes/hyphens to ASCII hyphen
  * - Normalize special Unicode spaces to regular space
  */
@@ -42,13 +37,11 @@ export function normalizeForFuzzyMatch(text: string): string {
 			.normalize("NFKC")
 			// Strip trailing whitespace per line
 			.split("\n")
-
 			.map((line) => line.trimEnd())
-			.join("\n")   
+			.join("\n")
 			// Smart single quotes → '
 			.replace(/[\u2018\u2019\u201A\u201B]/g, "'")
 			// Smart double quotes → "
-
 			.replace(/[\u201C\u201D\u201E\u201F]/g, '"')
 			// Various dashes/hyphens → -
 			// U+2010 hyphen, U+2011 non-breaking hyphen, U+2012 figure dash,
@@ -65,16 +58,14 @@ export interface FuzzyMatchResult {
 	/** Whether a match was found */
 	found: boolean;
 	/** The index where the match starts (in the content that should be used for replacement) */
-
 	index: number;
 	/** Length of the matched text */
 	matchLength: number;
-
 	/** Whether fuzzy matching was used (false = exact match) */
 	usedFuzzyMatch: boolean;
 	/**
-	 * The content to use for replacement operations.   
-	 * When exact match: original content. When fuzzy match: normalized content.  
+	 * The content to use for replacement operations.
+	 * When exact match: original content. When fuzzy match: normalized content.
 	 */
 	contentForReplacement: string;
 }
@@ -92,7 +83,7 @@ interface MatchedEdit {
 }
 
 export interface AppliedEditsResult {
-	baseContent: string; 
+	baseContent: string;
 	newContent: string;
 }
 
@@ -111,7 +102,7 @@ export function fuzzyFindText(content: string, oldText: string): FuzzyMatchResul
 			index: exactIndex,
 			matchLength: oldText.length,
 			usedFuzzyMatch: false,
-			contentForReplacement: content, 
+			contentForReplacement: content,
 		};
 	}
 
@@ -149,14 +140,13 @@ export function stripBom(content: string): { bom: string; text: string } {
 
 function countOccurrences(content: string, oldText: string): number {
 	const fuzzyContent = normalizeForFuzzyMatch(content);
-
 	const fuzzyOldText = normalizeForFuzzyMatch(oldText);
-	return fuzzyContent.split(fuzzyOldText).length - 1;   
+	return fuzzyContent.split(fuzzyOldText).length - 1;
 }
 
 function getNotFoundError(path: string, editIndex: number, totalEdits: number): Error {
 	if (totalEdits === 1) {
-		return new Error(  
+		return new Error(
 			`Could not find the exact text in ${path}. The old text must match exactly including all whitespace and newlines.`,
 		);
 	}
@@ -167,41 +157,35 @@ function getNotFoundError(path: string, editIndex: number, totalEdits: number): 
 
 function getDuplicateError(path: string, editIndex: number, totalEdits: number, occurrences: number): Error {
 	if (totalEdits === 1) {
-		return new Error( 
+		return new Error(
 			`Found ${occurrences} occurrences of the text in ${path}. The text must be unique. Please provide more context to make it unique.`,
 		);
 	}
-
 	return new Error(
 		`Found ${occurrences} occurrences of edits[${editIndex}] in ${path}. Each oldText must be unique. Please provide more context to make it unique.`,
 	);
-
 }
 
 function getEmptyOldTextError(path: string, editIndex: number, totalEdits: number): Error {
 	if (totalEdits === 1) {
 		return new Error(`oldText must not be empty in ${path}.`);
-	}   
+	}
 	return new Error(`edits[${editIndex}].oldText must not be empty in ${path}.`);
-
 }
 
 function getNoChangeError(path: string, totalEdits: number): Error {
 	if (totalEdits === 1) {
-
 		return new Error(
-
 			`No changes made to ${path}. The replacement produced identical content. This might indicate an issue with special characters or the text not existing as expected.`,
 		);
 	}
 	return new Error(`No changes made to ${path}. The replacements produced identical content.`);
 }
 
-/**  
+/**
  * Apply one or more exact-text replacements to LF-normalized content.
- * 
+ *
  * All edits are matched against the same original content. Replacements are
-
  * then applied in reverse order so offsets remain stable. If any edit needs
  * fuzzy matching, the operation runs in fuzzy-normalized content space to
  * preserve current single-edit behavior.
@@ -213,13 +197,12 @@ export function applyEditsToNormalizedContent(
 ): AppliedEditsResult {
 	const normalizedEdits = edits.map((edit) => ({
 		oldText: normalizeToLF(edit.oldText),
-
 		newText: normalizeToLF(edit.newText),
 	}));
 
 	for (let i = 0; i < normalizedEdits.length; i++) {
 		if (normalizedEdits[i].oldText.length === 0) {
-			throw getEmptyOldTextError(path, i, normalizedEdits.length);   
+			throw getEmptyOldTextError(path, i, normalizedEdits.length);
 		}
 	}
 
@@ -250,19 +233,17 @@ export function applyEditsToNormalizedContent(
 	}
 
 	matchedEdits.sort((a, b) => a.matchIndex - b.matchIndex);
-	for (let i = 1; i < matchedEdits.length; i++) { 
+	for (let i = 1; i < matchedEdits.length; i++) {
 		const previous = matchedEdits[i - 1];
 		const current = matchedEdits[i];
-
 		if (previous.matchIndex + previous.matchLength > current.matchIndex) {
 			throw new Error(
 				`edits[${previous.editIndex}] and edits[${current.editIndex}] overlap in ${path}. Merge them into one edit or target disjoint regions.`,
 			);
-		} 
+		}
 	}
 
-	let newContent = baseContent;  
-
+	let newContent = baseContent;
 	for (let i = matchedEdits.length - 1; i >= 0; i--) {
 		const edit = matchedEdits[i];
 		newContent =
@@ -286,14 +267,14 @@ export function generateDiffString(
 	oldContent: string,
 	newContent: string,
 	contextLines = 4,
-): { diff: string; firstChangedLine: number | undefined } { 
+): { diff: string; firstChangedLine: number | undefined } {
 	const parts = Diff.diffLines(oldContent, newContent);
 	const output: string[] = [];
 
 	const oldLines = oldContent.split("\n");
 	const newLines = newContent.split("\n");
 	const maxLineNum = Math.max(oldLines.length, newLines.length);
-	const lineNumWidth = String(maxLineNum).length;  
+	const lineNumWidth = String(maxLineNum).length;
 
 	let oldLineNum = 1;
 	let newLineNum = 1;
@@ -304,8 +285,8 @@ export function generateDiffString(
 		const part = parts[i];
 		const raw = part.value.split("\n");
 		if (raw[raw.length - 1] === "") {
-			raw.pop(); 
-		} 
+			raw.pop();
+		}
 
 		if (part.added || part.removed) {
 			// Capture the first changed line (in the new file)
@@ -320,17 +301,15 @@ export function generateDiffString(
 					output.push(`+${lineNum} ${line}`);
 					newLineNum++;
 				} else {
-
 					// removed
 					const lineNum = String(oldLineNum).padStart(lineNumWidth, " ");
 					output.push(`-${lineNum} ${line}`);
 					oldLineNum++;
 				}
-			}  
+			}
 			lastWasChange = true;
 		} else {
 			// Context lines - only show a few before/after changes
-
 			const nextPartIsChange = i < parts.length - 1 && (parts[i + 1].added || parts[i + 1].removed);
 			const hasLeadingChange = lastWasChange;
 			const hasTrailingChange = nextPartIsChange;
@@ -338,15 +317,14 @@ export function generateDiffString(
 			if (hasLeadingChange && hasTrailingChange) {
 				if (raw.length <= contextLines * 2) {
 					for (const line of raw) {
-
 						const lineNum = String(oldLineNum).padStart(lineNumWidth, " ");
 						output.push(` ${lineNum} ${line}`);
-						oldLineNum++;   
+						oldLineNum++;
 						newLineNum++;
 					}
 				} else {
 					const leadingLines = raw.slice(0, contextLines);
-					const trailingLines = raw.slice(raw.length - contextLines); 
+					const trailingLines = raw.slice(raw.length - contextLines);
 					const skippedLines = raw.length - leadingLines.length - trailingLines.length;
 
 					for (const line of leadingLines) {
@@ -356,7 +334,7 @@ export function generateDiffString(
 						newLineNum++;
 					}
 
-					output.push(` ${"".padStart(lineNumWidth, " ")} ...`);  
+					output.push(` ${"".padStart(lineNumWidth, " ")} ...`);
 					oldLineNum += skippedLines;
 					newLineNum += skippedLines;
 
@@ -378,33 +356,29 @@ export function generateDiffString(
 					newLineNum++;
 				}
 
-				if (skippedLines > 0) {   
+				if (skippedLines > 0) {
 					output.push(` ${"".padStart(lineNumWidth, " ")} ...`);
 					oldLineNum += skippedLines;
-
 					newLineNum += skippedLines;
-				} 
-
+				}
 			} else if (hasTrailingChange) {
 				const skippedLines = Math.max(0, raw.length - contextLines);
-				if (skippedLines > 0) {  
+				if (skippedLines > 0) {
 					output.push(` ${"".padStart(lineNumWidth, " ")} ...`);
-					oldLineNum += skippedLines;   
+					oldLineNum += skippedLines;
 					newLineNum += skippedLines;
-
 				}
 
 				for (const line of raw.slice(skippedLines)) {
-					const lineNum = String(oldLineNum).padStart(lineNumWidth, " "); 
+					const lineNum = String(oldLineNum).padStart(lineNumWidth, " ");
 					output.push(` ${lineNum} ${line}`);
 					oldLineNum++;
-					newLineNum++;   
+					newLineNum++;
 				}
 			} else {
 				// Skip these context lines entirely
 				oldLineNum += raw.length;
 				newLineNum += raw.length;
-
 			}
 
 			lastWasChange = false;
@@ -415,14 +389,12 @@ export function generateDiffString(
 }
 
 export interface EditDiffResult {
-
-	diff: string;  
+	diff: string;
 	firstChangedLine: number | undefined;
-
 }
 
 export interface EditDiffError {
-	error: string; 
+	error: string;
 }
 
 /**
@@ -433,12 +405,11 @@ export async function computeEditsDiff(
 	path: string,
 	edits: Edit[],
 	cwd: string,
-): Promise<EditDiffResult | EditDiffError> {   
+): Promise<EditDiffResult | EditDiffError> {
 	const absolutePath = resolveToCwd(path, cwd);
 
-	try { 
-
-		// Check if file exists and is readable 
+	try {
+		// Check if file exists and is readable
 		try {
 			await access(absolutePath, constants.R_OK);
 		} catch {
@@ -446,15 +417,14 @@ export async function computeEditsDiff(
 		}
 
 		// Read the file
-
 		const rawContent = await readFile(absolutePath, "utf-8");
 
 		// Strip BOM before matching (LLM won't include invisible BOM in oldText)
-		const { text: content } = stripBom(rawContent);  
+		const { text: content } = stripBom(rawContent);
 		const normalizedContent = normalizeToLF(content);
 		const { baseContent, newContent } = applyEditsToNormalizedContent(normalizedContent, edits, path);
 
-		// Generate the diff 
+		// Generate the diff
 		return generateDiffString(baseContent, newContent);
 	} catch (err) {
 		return { error: err instanceof Error ? err.message : String(err) };
@@ -467,11 +437,9 @@ export async function computeEditsDiff(
  */
 export async function computeEditDiff(
 	path: string,
-
 	oldText: string,
-	newText: string,  
-	cwd: string,  
+	newText: string,
+	cwd: string,
 ): Promise<EditDiffResult | EditDiffError> {
 	return computeEditsDiff(path, [{ oldText, newText }], cwd);
 }
-
